@@ -1,0 +1,17 @@
+# Compiled classes and build output
+classes/
+dist/
+*.class
+
+# Logs
+log/
+*.log
+
+# IntelliJ per-user workspace files
+*.iws
+.idea/workspace.xml
+.idea/shelf/
+
+# OS files
+Thumbs.db
+.DS_Store

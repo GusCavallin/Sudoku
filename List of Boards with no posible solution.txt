@@ -1,0 +1,60 @@
+* No possible solution:
+44434276 --> Still failing with Solver version 6.0
+76697101 --> Still failing with Solver version 6.0
+1132615699 --> Still failing with Solver version 6.0
+1621574000 --> Still failing with Solver version 6.0
+1671068102 --> Still failing with Solver version 6.0
+
+
+All these have been fixed with Solver version 6.0. See: SudokuGame_8807856689649613867_fixes_version6.0.log
+242413571
+439616271
+978217600
+985277395
+1206811076
+1356640512
+1420030977
+2087720391
+
+NullPointerException!!!  --> Fixed!
+1603218302
+
+60 empty cells (extremely laborious):
+580872092
+1867938098
+1881436159
+
+59 empty cells (very laborious):
+0
+100234816
+148292198
+181395257
+339601729
+455677350
+466750768
+542936560
+579599725
+647355179
+729369322
+828426692 -- This board is generated with 59 empty cells at once (without the ReductionsEvaluator)!
+915189397
+972668847
+979077586
+987679180
+999346402
+1195188081
+1202999862
+1292245173
+1457232469
+1555244777
+1576586456
+1622415061
+1625110488
+1737763406
+1779827913
+1844576144
+1893236719
+1920022042
+1997425096
+2002808078
+2038455854

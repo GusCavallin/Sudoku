@@ -1,8 +1,10 @@
 package sudoku.ui;
 
 import sudoku.model.AbstractBoard;
+import sudoku.model.Board;
 
 import java.io.Serializable;
+import java.util.Arrays;
 
 /**
  * Created by Gustavo on 11/21/2014.
@@ -56,6 +58,27 @@ public class Game
             auxiliaryCells = new int[boardDimension][boardDimension][numberOfAuxiliaryCells];
         }
     }
+
+    /**
+     * True when both games have the same initial board, current board and auxiliary cells.
+     * Board names are ignored.
+     */
+    public boolean hasSameContentAs(Game other)
+    {
+        return other != null
+                && sameCells(initialBoard, other.initialBoard)
+                && sameCells(currentBoard, other.currentBoard)
+                && Arrays.deepEquals(auxiliaryCells, other.auxiliaryCells);
+    }
+
+    private static boolean sameCells(AbstractBoard a, AbstractBoard b)
+    {
+        if (a == null || b == null) {
+            return a == b;
+        }
+        return new Board(a).equals(new Board(b));
+    }
+
     public static String getSuggestedFilename(String boardName)
     {
         return (boardName != null? boardName:"Game") + "." + GAME_FILE_EXTENSION;

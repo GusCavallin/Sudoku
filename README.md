@@ -23,7 +23,7 @@ mvn clean package
 ```
 
 ```bash
-java -jar target/sudoku-8.6.0.jar
+java -jar target/sudoku-8.6.1.jar
 ```
 
 On Windows, after building once, you can also double-click `Sudoku.bat`. It starts the

@@ -6,7 +6,7 @@
 
     <groupId>io.github.guscavallin</groupId>
     <artifactId>sudoku</artifactId>
-    <version>8.6.0</version>
+    <version>8.6.1</version>
     <packaging>jar</packaging>
 
     <name>Sudoku</name>

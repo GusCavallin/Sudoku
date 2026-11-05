@@ -3,7 +3,7 @@ title: Sudoku Changelog
 author: Gustavo Cavallin
 co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
 created: 2026-11-05
-covers: 1.0 (2006-07-13) to 8.6.0 (2026-11-05)
+covers: 1.0 (2006-07-13) to 8.6.1 (2026-11-05)
 sources: _Zips version archives, VERSION constants and code comments
 ---
 
@@ -21,6 +21,16 @@ See [docs/CHANGELOG-NOTES.md](docs/CHANGELOG-NOTES.md) for sources, method
 and judgement calls.
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
+
+## [8.6.1] - 2026-11-05
+No more needless "ignore current changes" prompts.
+
+### Fixed
+- Quit, Generate random board, Clear initial board, Restart game and Show solution asked "Are you sure… (and ignore current changes)?" every time, even right after saving. They now ask only when the game on screen differs from the last one saved, opened, created or generated. The `sudoku.confirm_*` settings still turn each prompt off completely.
+- After *Save board as...*, pencil marks still count as unsaved, because board files do not store them.
+
+### Added
+- `Game.hasSameContentAs()` compares initial board, current board and pencil marks, ignoring board names. 8 new tests (82 in total).
 
 ## [8.6.0] - 2026-11-05
 Builds with Maven, runs on current Java versions, and has automated tests. Requires Java 21 or later.

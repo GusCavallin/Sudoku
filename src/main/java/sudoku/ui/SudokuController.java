@@ -35,6 +35,7 @@ public class SudokuController
     private final StatusListener statusListener;
     private Dimension oldQuadrantDimension;
     private boolean solutionShown = false;
+    private Game savedState; // The game as last saved, opened, created or generated. null = unknown.
     private File lastUsedGameFolder;
     private File lastUsedBoardFolder;
 
@@ -51,6 +52,7 @@ public class SudokuController
         resetInitialBoard();
         this.statusListener = statusListener;
         setStatus("Welcome to Sudoku!");
+        markSaved(); // The empty starting board has nothing to lose.
     }
 
     boolean isCurrentBoardFull()
@@ -138,6 +140,7 @@ public class SudokuController
                 // log.println("New Dimension: " + w + ", " + h);
                 operationDone = true;
                 resetSolutionShown();
+                markSaved();
             }
         } else {
             log.debug("New board operation cancelled.");
@@ -166,6 +169,7 @@ public class SudokuController
             oldQuadrantDimension = quadrantDimension;
         }
         setStatus(game.currentBoard, "is shown. Empty cells: " + boardView.countEmptyCells());
+        markSaved();
     }
 
     public boolean generate()
@@ -193,7 +197,7 @@ public class SudokuController
     {
         int response = JOptionPane.YES_OPTION;
 
-        if (sudokuProperties.getConfirmGenerateRandom()) {
+        if (sudokuProperties.getConfirmGenerateRandom() && hasUnsavedChanges()) {
             response = showStandardConfirmDialog("generate a random board");
         }
 
@@ -293,6 +297,7 @@ public class SudokuController
                 setStatus(game.currentBoard, "board loaded. Empty cells: " + game.currentBoard.countEmptyCells());
                 solutionShown = boardView.isFull();
                 lastUsedBoardFolder = file.getParentFile();
+                markSaved();
                 return true;
             } catch (Exception exc) {
                 log.println(exc);
@@ -325,6 +330,7 @@ public class SudokuController
                 setStatus(game.currentBoard, "game loaded. Empty cells: " + game.currentBoard.countEmptyCells());
                 solutionShown = boardView.isFull();
                 lastUsedGameFolder = file.getParentFile();
+                markSaved();
                 return true;
             } catch (Exception exc) {
                 log.println(exc);
@@ -365,6 +371,12 @@ public class SudokuController
                     SudokuXmlFormat.writeBoard(game.currentBoard, file);  // Stores current game.
                     setStatus(game.currentBoard, "board saved.");
                     lastUsedBoardFolder = file.getParentFile();
+                    // A board file has no auxiliary cells: any on screen are still unsaved.
+                    markSaved();
+                    if (savedState != null) {
+                        savedState.auxiliaryCells = null;
+                        savedState.initAuxiliaryCells(savedState.currentBoard.getDimension(), BoardView.NUMBER_OF_AUXILIARY_CELLS);
+                    }
                 } catch (Exception exc) {
                     showErrorMessage(exc);
                 }
@@ -404,6 +416,7 @@ public class SudokuController
                     SudokuXmlFormat.writeGame(game, file);  // Stores current game.
                     setStatus(game.currentBoard, "game saved.");
                     lastUsedGameFolder = file.getParentFile();
+                    markSaved();
                 } catch (Exception exc) {
                     showErrorMessage(exc);
                 }
@@ -427,7 +440,7 @@ public class SudokuController
     {
         int response = JOptionPane.YES_OPTION;
 
-        if (sudokuProperties.getConfirmRestartGame()) {
+        if (sudokuProperties.getConfirmRestartGame() && hasUnsavedChanges()) {
             response = showStandardConfirmDialog("restart the game"); // Restart the game?
         }
 
@@ -482,7 +495,7 @@ public class SudokuController
     {
         int response = JOptionPane.YES_OPTION;
 
-        if (sudokuProperties.getConfirmClearInitialBoard()) {
+        if (sudokuProperties.getConfirmClearInitialBoard() && hasUnsavedChanges()) {
             response = showStandardConfirmDialog("clear the initial board"); // Restart the game?
         }
 
@@ -550,7 +563,7 @@ public class SudokuController
     boolean showSolution()
     {
         int response = JOptionPane.YES_OPTION;
-        if (sudokuProperties.getConfirmShowSolution()) {
+        if (sudokuProperties.getConfirmShowSolution() && hasUnsavedChanges()) {
             response = showStandardConfirmDialog("see the solution");
         }
 
@@ -591,7 +604,7 @@ public class SudokuController
     void quitGame()
     {
         int response = JOptionPane.YES_OPTION;
-        if (sudokuProperties.getConfirmQuitGame()) {
+        if (sudokuProperties.getConfirmQuitGame() && hasUnsavedChanges()) {
             response = showStandardConfirmDialog("quit Sudoku");
         }
 
@@ -622,6 +635,48 @@ public class SudokuController
     public void setStatus(String message)
     {
         statusListener.setStatus(message);
+    }
+
+    /**
+     * The game as it is on screen: initial board, current board and auxiliary cells.
+     * This is what "Save game in progress" would save.
+     */
+    private Game captureScreen()
+            throws SudokuException
+    {
+        Game state = new Game(game.initialBoard == null ? null : new Board(game.initialBoard), null, null);
+        boardView.updateCurrentGame(state);
+        return state;
+    }
+
+    /**
+     * Remembers the game on screen as saved, so leaving it does not ask to ignore changes.
+     */
+    private void markSaved()
+    {
+        try {
+            savedState = captureScreen();
+        } catch (SudokuException exc) {
+            log.println(exc);
+            savedState = null;
+        }
+    }
+
+    /**
+     * True when the game on screen differs from the last saved, opened, created or generated one.
+     * When in doubt, it says there are changes, so the confirmation is still shown.
+     */
+    private boolean hasUnsavedChanges()
+    {
+        if (savedState == null) {
+            return true;
+        }
+        try {
+            return !captureScreen().hasSameContentAs(savedState);
+        } catch (SudokuException exc) {
+            log.println(exc);
+            return true;
+        }
     }
 
     private int showStandardConfirmDialog(String action)

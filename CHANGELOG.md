@@ -3,7 +3,7 @@ title: Sudoku Changelog
 author: Gustavo Cavallin
 co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
 created: 2026-11-05
-covers: 1.0 (2006-07-13) to 8.5.1 (2022-02-01)
+covers: 1.0 (2006-07-13) to 8.6.0 (2026-11-05)
 sources: _Zips version archives, VERSION constants and code comments
 ---
 
@@ -21,6 +21,35 @@ See [docs/CHANGELOG-NOTES.md](docs/CHANGELOG-NOTES.md) for sources, method
 and judgement calls.
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
+
+## [8.6.0] - 2026-11-05
+Builds with Maven, runs on current Java versions, and has automated tests. Requires Java 21 or later.
+
+### Added
+- Maven build (`pom.xml`). `mvn clean package` produces a runnable `target/sudoku-<version>.jar` (`java -jar`), built for Java 21.
+- 74 JUnit 5 tests (`mvn test`, about 4 seconds): every saved puzzle solves to its saved solution with the expected difficulty, generator and clue-reduction results for known seeds, board basics, and file format compatibility. Test boards live in `src/test/resources`.
+- `README.md` with build and run instructions, the menus, all settings and how the solver works.
+- `Sudoku.bat` starts the built game on Windows with a double-click, without a console window. It checks for Java 21+ and the jar first.
+- `mvn compile exec:java` runs the game from the sources.
+- `LICENSE`: the project is licensed under the PolyForm Noncommercial License 1.0.0.
+- `sudoku.io.SudokuXmlFormat` reads and writes board (`.xml`) and game (`.gxml`) files with the JDK's built-in XML parser. It keeps the same file format, including pre-2006 `sudokusolver.model.Board` files, so all existing files open, and old versions can open new ones. DTDs and external entities are disabled when reading.
+- `Game` constructor taking initial board, current board and auxiliary cells, plus getters.
+
+### Changed
+- Sources moved to Maven's layout: `src/main/java` and `src/test/java`.
+- Callers use `SudokuXmlFormat` instead of `store()` / `load()` on the board and game classes.
+- `AbstractBoard.quadrantDimension` and `Board.board` are now `final`.
+- The test programs became JUnit tests: `SolverTest` moved to `sudoku.solver`, `GeneratorTest` became `BoardGeneratorTest`, and the three interactive Swing dialog programs became `DialogDemo`, `MyJOptionPaneDemo` and `OptionPaneMultipleDemo`.
+- IntelliJ now builds the project from `pom.xml`.
+
+### Fixed
+- Saving and loading boards and games crashed on Java 17 and later, because XStream 1.1.2 reaches into private JDK classes.
+- Boards saved before `hashCode` was added to the file loaded with a hash of 0. It is now calculated when the board is read.
+
+### Removed
+- XStream 1.1.2. The project has no external dependencies.
+- `AbstractBoard.store()` / `load()` and `Game.store()` / `load()`.
+- The hand-made build: `bin/generateSudokuJar.bat`, `bin/runSudokuClasses.bat`, `resources/manifest.mf`, and the old IntelliJ files `Sudoku.ipr`, `Sudoku.iml` and `.idea/modules.xml`.
 
 ## [8.5.1] - 2022-02-01
 Cleanup to remove compiler warnings, and tests reorganized.

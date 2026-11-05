@@ -296,7 +296,7 @@ public class Sudoku
     private static final String SAVE_STEP_BY_STEP_SOLUTION = "Save step-by-step solution";
     private static final String ABOUT = "About";
 
-    public static final String VERSION = "8.5.1";
+    public static final String VERSION = "8.6.0";
 //    public static final String VERSION_DATE = "April 6, 2011"; // 6.0
 //    public static final String VERSION_DATE = "November 8, 2014"; // 6.1
 //    public static final String VERSION_DATE = "November 10, 2014"; // 6.5 - Updated solver.
@@ -305,5 +305,6 @@ public class Sudoku
 //    public static final String VERSION_DATE = "January 19, 2016"; // 8.1 - Added default game path (a game property). Added Save Board action.
 //    public static final String VERSION_DATE = "September 20, 2018"; // 8.3 - Fixed problem with "Set initial board" after showing solution. Fixed menu shortcuts. Now, you cannot set initial board on full board. Other SudokuController fixes. Menus are not capitalized now.
 //    public static final String VERSION_DATE = "October 12, 2018"; // 8.5 - last used folder added. Default settings were specified (no property file needed).
-    public static final String VERSION_DATE = "February 1, 2022"; // 8.5.1 - Some minor changes to remove warnings
+//    public static final String VERSION_DATE = "February 1, 2022"; // 8.5.1 - Some minor changes to remove warnings
+    public static final String VERSION_DATE = "November 5, 2026"; // 8.6.0 - Builds with Maven and runs on Java 21+. XStream replaced by a built-in XML reader/writer. JUnit tests.
 }

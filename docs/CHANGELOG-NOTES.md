@@ -14,7 +14,8 @@ the method and the judgement calls, so the history can be checked or redone.
 
 ## Sources
 
-1. **Version archives** in `C:\Users\Gustavo\IdeaProjects\- Games -\_Zips`:
+1. **Version archives** in the author's `_Zips` folder, next to the project folder
+   (not part of this repository):
    25 Sudoku archives (24 `.zip`, 1 `.rar`), from `SudokuSolver.zip`
    (2006-07-13) to `Sudoku_v8.5.zip` (zipped 2022-02-10).
 2. **Version constants** in the code: `VERSION` in the runner/solver

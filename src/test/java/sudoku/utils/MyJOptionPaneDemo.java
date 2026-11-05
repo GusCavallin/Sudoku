@@ -11,7 +11,7 @@ import java.awt.event.ActionListener;
  * Date: 4/1/11
  * Time: 11:45 AM
  */
-class MyJOptionPaneTest extends JOptionPane
+class MyJOptionPaneDemo extends JOptionPane
 {
     public static String showInputDialog(final String message)
     {

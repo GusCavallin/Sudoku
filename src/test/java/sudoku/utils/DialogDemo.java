@@ -9,11 +9,11 @@ import java.awt.*;
  * Date: 4/1/11
  * Time: 11:44 AM
  */
-class DialogTest extends JFrame
+class DialogDemo extends JFrame
 {
     final JLabel lbl = new JLabel("Text entered = ");
 
-    public DialogTest()
+    public DialogDemo()
     {
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setTitle("Dialog Testing");
@@ -23,7 +23,7 @@ class DialogTest extends JFrame
         main.add(lbl,BorderLayout.CENTER);
         JButton btn = new JButton("Get some text");
         btn.addActionListener(event -> lbl.setText("<html>Text entered = <br>"+
-                new MyJOptionPaneTest().showInputDialog("Enter some text").replaceAll("\\n","<br>")+
+                new MyJOptionPaneDemo().showInputDialog("Enter some text").replaceAll("\\n","<br>")+
                 "</html>"));
         main.add(btn,BorderLayout.SOUTH);
         getContentPane().add(main);
@@ -31,7 +31,7 @@ class DialogTest extends JFrame
 
     public static void main(String[] args)
     {
-        new DialogTest().setVisible(true);
+        new DialogDemo().setVisible(true);
     }
 }
 

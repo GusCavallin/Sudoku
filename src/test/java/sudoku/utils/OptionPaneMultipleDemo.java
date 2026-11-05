@@ -8,9 +8,9 @@ import javax.swing.*;
  * Date: 4/1/11
  * Time: 11:43 AM
  */
-public class OptionPaneMultipleTest extends JFrame
+public class OptionPaneMultipleDemo extends JFrame
 {
-	public OptionPaneMultipleTest()
+	public OptionPaneMultipleDemo()
 	{
 		JTextField firstName = new JTextField();
 		JTextField lastName = new JPasswordField();
@@ -49,7 +49,7 @@ public class OptionPaneMultipleTest extends JFrame
 
 	public static void main(String[] args)
 	{
-		JFrame frame = new OptionPaneMultipleTest();
+		JFrame frame = new OptionPaneMultipleDemo();
 		frame.setDefaultCloseOperation( EXIT_ON_CLOSE );
 		frame.setAlwaysOnTop(true);
 		frame.pack();

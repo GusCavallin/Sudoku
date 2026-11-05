@@ -1,220 +1,112 @@
 package sudoku.generator;
 
-import sudoku.io.SudokuXmlFormat;
-import sudoku.generator.ReductionsEvaluator;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import sudoku.TestBoards;
 import sudoku.model.AbstractBoard;
 import sudoku.model.Board;
 import sudoku.model.BoardComplexity;
-import sudoku.model.breadthfirst.TreeNode;
-import sudoku.model.exceptions.InconsistentBoardException;
-import sudoku.model.exceptions.InvalidValueOnCellException;
 import sudoku.model.exceptions.SudokuException;
 import sudoku.solver.Solver;
-import sudoku.solver.exceptions.SolverException;
 import sudoku.utils.Log;
-import sudoku.utils.RandomGenerator;
+import sudoku.utils.Point;
 
-import java.awt.*;
-import java.io.File;
-import java.io.IOException;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * In this test the ReductionsEvaluator actually works as a board generator.
- * Given a full board it removes cells until it reached the minimum set of cells required to reach to a solution.
- * This shows that from a single solution board there can be several initial boards.
+ * Here the ReductionsEvaluator works as a board generator: given a full board, it removes cells
+ * while the board still leads to the same solution. This shows that one solution board
+ * can come from several initial boards.
  *
  * @author Gustavo Cavallin
  * Date: May 19, 2009
- * Time: 1:16:32 PM
  */
-public class ReductionsEvaluatorTest
+class ReductionsEvaluatorTest
 {
-    private static AbstractBoard reducedBoard;
-    private static final Log log = Log.generateLog();
+    /**
+     * A full board from the original test program.
+     */
+    private static Board automorphic()
+    {
+        return TestBoards.fromRows("Automorphic",
+                "413572689",
+                "762389514",
+                "958461372",
+                "346718925",
+                "279654138",
+                "581293467",
+                "837946251",
+                "695127843",
+                "124835796");
+    }
 
     /**
-      4 1 3 | 5 7 2 | 6 8 9
-      7 6 2 | 3 8 9 | 5 1 4
-      9 5 8 | 4 6 1 | 3 7 2
-     -------+-------+-------
-      3 4 6 | 7 1 8 | 9 2 5
-      2 7 9 | 6 5 4 | 1 3 8
-      5 8 1 | 2 9 3 | 4 6 7
-     -------+-------+-------
-      8 3 7 | 9 4 6 | 2 5 1
-      6 9 5 | 1 2 7 | 8 4 3
-      1 2 4 | 8 3 5 | 7 9 6
+     * Reduces a full board and checks that the result still solves back to it.
+     *
+     * @return the reduced board
      */
-    private static Board testBoard()
+    private static AbstractBoard reduceAndCheck(Board solution, long seed) throws SudokuException
     {
-        Board board = new Board("Automorphic", new Dimension(3, 3));
-        try {
-            board.setCell(0, 0, 4);
-            board.setCell(0, 1, 1);
-            board.setCell(0, 2, 3);
-            board.setCell(0, 3, 5);
-            board.setCell(0, 4, 7);
-            board.setCell(0, 5, 2);
-            board.setCell(0, 6, 6);
-            board.setCell(0, 7, 8);
-            board.setCell(0, 8, 9);
+        // BoardComplexity.DIFFICULT never finishes, so the original test used MODERATE.
+        ReductionsEvaluator evaluator = new ReductionsEvaluator(solution, BoardComplexity.MODERATE, 2, seed, Log.ignoreLog());
+        evaluator.searchRandomMatrixReductions();
+        AbstractBoard reduced = evaluator.getDeepestNode().getAbstractBoard();
 
-            board.setCell(1, 0, 7);
-            board.setCell(1, 1, 6);
-            board.setCell(1, 2, 2);
-            board.setCell(1, 3, 3);
-            board.setCell(1, 4, 8);
-            board.setCell(1, 5, 9);
-            board.setCell(1, 6, 5);
-            board.setCell(1, 7, 1);
-            board.setCell(1, 8, 4);
+        Solver solver = new Solver(reduced);
+        solver.solve();
+        assertEquals(solution, solver.getBoard(), "the reduced board should solve back to the original solution");
 
-            board.setCell(2, 0, 9);
-            board.setCell(2, 1, 5);
-            board.setCell(2, 2, 8);
-            board.setCell(2, 3, 4);
-            board.setCell(2, 4, 6);
-            board.setCell(2, 5, 1);
-            board.setCell(2, 6, 3);
-            board.setCell(2, 7, 7);
-            board.setCell(2, 8, 2);
-
-            board.setCell(3, 0, 3);
-            board.setCell(3, 1, 4);
-            board.setCell(3, 2, 6);
-            board.setCell(3, 3, 7);
-            board.setCell(3, 4, 1);
-            board.setCell(3, 5, 8);
-            board.setCell(3, 6, 9);
-            board.setCell(3, 7, 2);
-            board.setCell(3, 8, 5);
-
-            board.setCell(4, 0, 2);
-            board.setCell(4, 1, 7);
-            board.setCell(4, 2, 9);
-            board.setCell(4, 3, 6);
-            board.setCell(4, 4, 5);
-            board.setCell(4, 5, 4);
-            board.setCell(4, 6, 1);
-            board.setCell(4, 7, 3);
-            board.setCell(4, 8, 8);
-
-            board.setCell(5, 0, 5);
-            board.setCell(5, 1, 8);
-            board.setCell(5, 2, 1);
-            board.setCell(5, 3, 2);
-            board.setCell(5, 4, 9);
-            board.setCell(5, 5, 3);
-            board.setCell(5, 6, 4);
-            board.setCell(5, 7, 6);
-            board.setCell(5, 8, 7);
-
-            board.setCell(6, 0, 8);
-            board.setCell(6, 1, 3);
-            board.setCell(6, 2, 7);
-            board.setCell(6, 3, 9);
-            board.setCell(6, 4, 4);
-            board.setCell(6, 5, 6);
-            board.setCell(6, 6, 2);
-            board.setCell(6, 7, 5);
-            board.setCell(6, 8, 1);
-
-            board.setCell(7, 0, 6);
-            board.setCell(7, 1, 9);
-            board.setCell(7, 2, 5);
-            board.setCell(7, 3, 1);
-            board.setCell(7, 4, 2);
-            board.setCell(7, 5, 7);
-            board.setCell(7, 6, 8);
-            board.setCell(7, 7, 4);
-            board.setCell(7, 8, 3);
-
-            board.setCell(8, 0, 1);
-            board.setCell(8, 1, 2);
-            board.setCell(8, 2, 4);
-            board.setCell(8, 3, 8);
-            board.setCell(8, 4, 3);
-            board.setCell(8, 5, 5);
-            board.setCell(8, 6, 7);
-            board.setCell(8, 7, 9);
-            board.setCell(8, 8, 6);
-
-            System.out.println("*** Solution Board: " + board);
-            SudokuXmlFormat.writeBoard(board, new File("out\\boards\\" + board.getName() + "_Solved.xml"));
-        } catch (InvalidValueOnCellException | IOException exc) {
-            exc.printStackTrace();
-        }
-        return board;
+        return reduced;
     }
 
-    private static Board loadAndSolve() throws IOException, SudokuException
+    @Test
+    void automorphicBoardMatchesSavedFile()
     {
-//            File boardFile = new File("out\\boards\\Evil Puzzle 703,621,537.xml");
-        File boardFile = new File("out\\boards\\Sudoku_diabolical-aw.xml");
+        Board board = automorphic();
 
-        AbstractBoard board = SudokuXmlFormat.readBoard(boardFile);
-        log.println("*** Initial Board (empty cells: " + board.countEmptyCells() + "): " + board);
-        System.out.println("*** Initial Board (empty cells: " + board.countEmptyCells() + "): " + board);
-
-        Solver s = new Solver(board);
-        s.solve();
-        Board solutionBoard = s.getBoard();
-        log.println("*** Solution Board: " + solutionBoard);
-        log.flush();
-
-        return solutionBoard;
+        assertTrue(board.isSolved());
+        assertEquals(TestBoards.board("Automorphic_Solved.xml"), board);
     }
 
-    private static int testReductionsEvaluator(Board solutionBoard, long randomSeed)
-            throws SudokuException
+    /**
+     * Seed 2059181683 was found by the original test after 428 random attempts:
+     * it is the first one that reaches 59 or more empty cells.
+     */
+    @ParameterizedTest(name = "seed {0} -> {1} empty cells")
+    @CsvSource({
+            "0,          56",
+            "2059181683, 60",
+    })
+    void reducesAutomorphicBoard(long seed, int expectedEmptyCells) throws SudokuException
     {
-        // TODO: BoardComplexity.DIFFICULT never finishes!
-        ReductionsEvaluator re = new ReductionsEvaluator(solutionBoard, BoardComplexity.MODERATE, 2, randomSeed, log);   // TODO: Max depth: 1
-        re.searchRandomMatrixReductions();
-        TreeNode tn = re.getDeepestNode();
+        AbstractBoard reduced = reduceAndCheck(automorphic(), seed);
 
-        log.println("*** Reduced Board (empty cells: " + tn.getAbstractBoard().countEmptyCells() + "): " + tn.getAbstractBoard());
-        System.out.println("*** Reduced Board (empty cells: " + tn.getAbstractBoard().countEmptyCells() + "): " + tn.getAbstractBoard());
-        reducedBoard = tn.getAbstractBoard();
-
-        Solver s = new Solver(reducedBoard);
-        s.solve();
-        Board solutionReducedBoard = s.getBoard();
-        System.out.println("*** Solution (empty cells: " + tn.getAbstractBoard().countEmptyCells() + ", steps: " + s.getNumberOfSteps() + ").");
-        log.println("*** Solution Reduced Board (empty cells: " + tn.getAbstractBoard().countEmptyCells() + ", steps: " + s.getNumberOfSteps() + "): " + solutionReducedBoard);
-        log.println("*** Is Solution Reduced Board == Solution Board? " + solutionBoard.equals(solutionReducedBoard));
-        return tn.getAbstractBoard().countEmptyCells();
+        assertEquals(expectedEmptyCells, reduced.countEmptyCells());
     }
 
-    public static void main(String[] args)
+    @Test
+    void reducesSolutionOfDiabolicalPuzzle() throws SudokuException
     {
-        try {
-            log.println("=== Test ReductionsEvaluator ===");
-            Board solutionBoard = loadAndSolve();
-            testReductionsEvaluator(solutionBoard, 0);
+        Board puzzle = TestBoards.board("Sudoku_diabolical-aw.xml");
+        Solver solver = new Solver(puzzle);
+        solver.solve();
 
-            log.println("*** Finding best initial board for Automorphic board ***");
-            System.out.println("*** Finding best initial board for Automorphic board ***");
+        AbstractBoard reduced = reduceAndCheck(solver.getBoard(), 0);
 
-            solutionBoard = testBoard();
-            int emptyCells = testReductionsEvaluator(solutionBoard, 0);
-            RandomGenerator rg = new RandomGenerator(0L);
-            int i = 0;
-            while (emptyCells < 59) {
-                // With new RandomGenerator(0L):
-                // ++++++ ReductionsEvaluator Attempt: 428  -  seed: 2059181683
-                int seed = rg.nextInt(Integer.MAX_VALUE);
-                log.println("++++++ ReductionsEvaluator Attempt: " + ++i + "  -  seed: " + seed);
-                System.out.println("++++++ ReductionsEvaluator Attempt: " + ++i + "  -  seed: " + seed);
-                emptyCells = testReductionsEvaluator(solutionBoard, seed);
-            }
-            SudokuXmlFormat.writeBoard(reducedBoard, new File("out\\boards\\" + reducedBoard.getName() + "_" + emptyCells + "empty.xml"));
+        assertEquals(56, reduced.countEmptyCells());
+    }
 
-            log.println("=== Test ReductionsEvaluator COMPLETE ===");
-        } catch (Exception exc) {
-            exc.printStackTrace();
-        } finally {
-            log.close();
-        }
+    @Test
+    void findsRedundantCellsOfPuzzle145() throws SudokuException
+    {
+        Board puzzle = TestBoards.board("Sudoku_145.xml");
+        ReductionsEvaluator evaluator = new ReductionsEvaluator(puzzle, BoardComplexity.DIFFICULT, 2, Log.ignoreLog());
+
+        List<Point> redundant = evaluator.getAllRedundantCellList();
+
+        assertEquals(List.of(new Point(0, 4), new Point(1, 6), new Point(3, 7), new Point(4, 1)), redundant);
     }
 }

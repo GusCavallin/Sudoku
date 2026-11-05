@@ -1,4 +1,5 @@
 # Compiled classes and build output
+target/
 classes/
 dist/
 *.class

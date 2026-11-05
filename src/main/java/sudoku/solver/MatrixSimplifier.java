@@ -1,5 +1,6 @@
 package sudoku.solver;
 
+import sudoku.io.SudokuXmlFormat;
 import sudoku.model.*;
 import sudoku.model.exceptions.InconsistentBoardException;
 import sudoku.solver.exceptions.AlreadyFilledCellException;
@@ -90,7 +91,7 @@ public class MatrixSimplifier
     private void generateSolutionStep()
     {
         try {
-            matrix.getBoard().store(new java.io.File(stepByStepDirectory, matrix.getName() + " (" + matrix.getNumberOfSteps() + ").xml"));
+            SudokuXmlFormat.writeBoard(matrix.getBoard(), new java.io.File(stepByStepDirectory, matrix.getName() + " (" + matrix.getNumberOfSteps() + ").xml"));
         } catch (IOException e) {
             e.printStackTrace();  // TODO !!!
         }

@@ -8,17 +8,8 @@ import sudoku.model.exceptions.InvalidValueOnCellException;
 
 import java.awt.Dimension;
 import java.io.Serializable;
-import java.io.File;
-import java.io.IOException;
-import java.io.BufferedWriter;
-import java.io.FileWriter;
-import java.io.BufferedReader;
-import java.io.FileReader;
 import java.util.ArrayList;
 import java.util.List;
-
-import com.thoughtworks.xstream.XStream;
-import com.thoughtworks.xstream.io.xml.DomDriver;
 
 /**
  * @author Gustavo Cavallin
@@ -28,7 +19,7 @@ import com.thoughtworks.xstream.io.xml.DomDriver;
 public abstract class AbstractBoard
         implements Serializable
 {
-    protected Dimension quadrantDimension; // quadrantDimension cannot be final because com.thoughtworks.xstream.XStream access it.
+    protected final Dimension quadrantDimension;
     protected String name;
     protected int hashCode = 0;
 
@@ -169,27 +160,6 @@ public abstract class AbstractBoard
     public Board getBoard()
     {
         return new Board(this);
-    }
-
-    public void store(File file)
-            throws IOException
-    {
-        XStream xStream = new XStream(new DomDriver());
-
-        BufferedWriter bw = new BufferedWriter(new FileWriter(file));
-        xStream.toXML(this, bw);
-        bw.close();
-    }
-
-    public static AbstractBoard load(File file)
-        throws IOException
-    {
-        XStream xStream = new XStream(new DomDriver());
-        xStream.alias("sudokusolver.model.Board", Board.class); // Workaround to read old Boards.
-        BufferedReader br = new BufferedReader(new FileReader(file));
-        AbstractBoard b = (AbstractBoard)xStream.fromXML(br);
-        br.close();
-        return b;
     }
 
     protected int getCellHashCode(int x, int y)

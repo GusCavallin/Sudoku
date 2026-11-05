@@ -1,10 +1,8 @@
 package sudoku.ui;
 
-import com.thoughtworks.xstream.XStream;
-import com.thoughtworks.xstream.io.xml.DomDriver;
 import sudoku.model.AbstractBoard;
 
-import java.io.*;
+import java.io.Serializable;
 
 /**
  * Created by Gustavo on 11/21/2014.
@@ -27,44 +25,37 @@ public class Game
         initAuxiliaryCells(initialBoard.getDimension(), BoardView.NUMBER_OF_AUXILIARY_CELLS);
     }
 
+    /**
+     * Restores a saved game. See {@link sudoku.io.SudokuXmlFormat}.
+     */
+    public Game(AbstractBoard initialBoard, AbstractBoard currentBoard, int[][][] auxiliaryCells)
+    {
+        this.initialBoard = initialBoard;
+        this.currentBoard = currentBoard;
+        this.auxiliaryCells = auxiliaryCells;
+    }
+
+    public AbstractBoard getInitialBoard()
+    {
+        return initialBoard;
+    }
+
+    public AbstractBoard getCurrentBoard()
+    {
+        return currentBoard;
+    }
+
+    public int[][][] getAuxiliaryCells()
+    {
+        return auxiliaryCells;
+    }
+
     public void initAuxiliaryCells(int boardDimension, int numberOfAuxiliaryCells)
     {
         if (auxiliaryCells == null || boardDimension != auxiliaryCells.length || numberOfAuxiliaryCells != auxiliaryCells[0][0].length) {
             auxiliaryCells = new int[boardDimension][boardDimension][numberOfAuxiliaryCells];
         }
     }
-//    public void setInitialBoard(AbstractBoard initialBoard)
-//    {
-//        this.initialBoard = initialBoard;
-//    }
-//
-//    public AbstractBoard getInitialBoard()
-//    {
-//        return initialBoard;
-//    }
-
-    public void store(File file)
-            throws IOException
-    {
-        XStream xStream = new XStream(new DomDriver());
-
-        BufferedWriter bw = new BufferedWriter(new FileWriter(file));
-        xStream.toXML(this, bw);
-        bw.close();
-    }
-
-    public static Game load(File file)
-            throws IOException
-    {
-        XStream xStream = new XStream(new DomDriver());
-
-        BufferedReader br = new BufferedReader(new FileReader(file));
-        Game game = (Game)xStream.fromXML(br);
-        br.close();
-
-        return game;
-    }
-
     public static String getSuggestedFilename(String boardName)
     {
         return (boardName != null? boardName:"Game") + "." + GAME_FILE_EXTENSION;

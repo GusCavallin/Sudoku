@@ -1,5 +1,6 @@
 package sudoku.model;
 
+import sudoku.io.SudokuXmlFormat;
 import sudoku.model.exceptions.InvalidValueOnCellException;
 
 import java.awt.*;
@@ -78,7 +79,7 @@ public class BoardTest
             System.out.println("--------------------------------------------------");
             board = testBoard();
             System.out.println(board);
-            board.store(new File(INITIAL_BOARD_PATH, "test.xml"));
+            SudokuXmlFormat.writeBoard(board, new File(INITIAL_BOARD_PATH, "test.xml"));
         } catch (InvalidValueOnCellException | IOException exc) {
             exc.printStackTrace();
         }

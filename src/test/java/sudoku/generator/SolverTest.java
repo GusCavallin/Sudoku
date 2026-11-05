@@ -1,7 +1,7 @@
 package sudoku.generator;
 
+import sudoku.io.SudokuXmlFormat;
 import sudoku.model.Board;
-import sudoku.model.AbstractBoard;
 import sudoku.model.BoardComplexity;
 import sudoku.model.breadthfirst.TreeNode;
 import sudoku.model.exceptions.SudokuException;
@@ -35,9 +35,9 @@ public class SolverTest
     {
         this.boardFile = boardFile;
         System.out.println("--- Loading: " + boardFile);
-        this.board = (Board)AbstractBoard.load(boardFile);
+        this.board = SudokuXmlFormat.readBoard(boardFile);
         if (UPDATE_XML) {
-            board.store(boardFile);
+            SudokuXmlFormat.writeBoard(board, boardFile);
         }
 
         System.out.println("Initial " + board);
@@ -67,7 +67,7 @@ public class SolverTest
             File file = new File(outputFolder, filename);
             System.out.print("Storing result to: " + file + "... ");
             if (!file.exists() || UPDATE_XML) {
-                solver.getBoard().store(file);
+                SudokuXmlFormat.writeBoard(solver.getBoard(), file);
                 System.out.println("DONE.");
             } else {
                 System.out.println("File already exists.");
@@ -80,7 +80,7 @@ public class SolverTest
     private void testSolution() throws IOException
     {
         File solvedBoardFile = new File(boardFile.getParentFile(), boardFile.getName().replace(".xml", "_Solved.xml"));
-        Board solvedBoard = (Board)AbstractBoard.load(solvedBoardFile);
+        Board solvedBoard = SudokuXmlFormat.readBoard(solvedBoardFile);
         if (solver.getBoard().equals(solvedBoard)) {
             System.out.println("=== Solution is equal to previously found solution in '" + solvedBoardFile.getName() + "'.");
         } else {

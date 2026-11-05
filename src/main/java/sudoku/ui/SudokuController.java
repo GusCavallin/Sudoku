@@ -1,5 +1,6 @@
 package sudoku.ui;
 
+import sudoku.io.SudokuXmlFormat;
 import sudoku.generator.BoardGenerator;
 import sudoku.model.AbstractBoard;
 import sudoku.model.Board;
@@ -282,7 +283,7 @@ public class SudokuController
             File file = fileChooser.getSelectedFile();
             //This is where a real application would open the file.
             try {
-                game.currentBoard = Board.load(file);
+                game.currentBoard = SudokuXmlFormat.readBoard(file);
                 quadrantDimension = game.currentBoard.getQuadrantDimension();
                 game.initialBoard = game.currentBoard; // TODO: A Board just opened will be considered as an INITIAL BOARD. This is a Workaround [see IB]
                 log.println(game.currentBoard);
@@ -315,7 +316,7 @@ public class SudokuController
         if (returnVal == JFileChooser.APPROVE_OPTION) {
             File file = fileChooser.getSelectedFile();
             try {
-                game = Game.load(file);
+                game = SudokuXmlFormat.readGame(file);
                 quadrantDimension = game.currentBoard.getQuadrantDimension();
                 log.println(game.currentBoard);
                 if (boardView.updateView(game)) {
@@ -361,7 +362,7 @@ public class SudokuController
                 try {
                     boardView.updateCurrentGame(game);
                     log.println(game.currentBoard);
-                    game.currentBoard.store(file);  // Stores current game.
+                    SudokuXmlFormat.writeBoard(game.currentBoard, file);  // Stores current game.
                     setStatus(game.currentBoard, "board saved.");
                     lastUsedBoardFolder = file.getParentFile();
                 } catch (Exception exc) {
@@ -400,7 +401,7 @@ public class SudokuController
                 try {
                     boardView.updateCurrentGame(game);
                     log.println(game.currentBoard);
-                    game.store(file);  // Stores current game.
+                    SudokuXmlFormat.writeGame(game, file);  // Stores current game.
                     setStatus(game.currentBoard, "game saved.");
                     lastUsedGameFolder = file.getParentFile();
                 } catch (Exception exc) {

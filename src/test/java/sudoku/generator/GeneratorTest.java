@@ -1,5 +1,6 @@
 package sudoku.generator;
 
+import sudoku.io.SudokuXmlFormat;
 import sudoku.generator.exceptions.BoardHasNoSolutionException;
 import sudoku.generator.exceptions.BoardOfInterestException;
 import sudoku.generator.exceptions.NoMoreOpenCellsException;
@@ -56,7 +57,7 @@ public class GeneratorTest
 
         File tempFile = new File(INITIAL_BOARD_PATH, board.getName() + " (v" + Solver.VERSION + ").xml");
         if (!tempFile.exists() || UPDATE_XML) {
-            board.store(tempFile);
+            SudokuXmlFormat.writeBoard(board, tempFile);
         }
 
         Solver solver = new Solver(board, solverComplexity, 3, Log.generateLog());
@@ -95,7 +96,7 @@ public class GeneratorTest
 
         board.setName("Reduced " + board.getName());
         tempFile = new File(INITIAL_BOARD_PATH, board.getName() + " (v" + Solver.VERSION + ").xml");
-        board.store(tempFile);
+        SudokuXmlFormat.writeBoard(board, tempFile);
 
         solver = new Solver(board, solverComplexity, 3, Log.generateLog());
         System.out.println("\nRunning Solver:");

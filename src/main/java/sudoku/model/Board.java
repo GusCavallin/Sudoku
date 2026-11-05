@@ -14,7 +14,7 @@ import sudoku.model.exceptions.InvalidValueOnCellException;
 public class Board
         extends AbstractBoard
 {
-    private int[][] board; // board cannot be final because com.thoughtworks.xstream.XStream access it.
+    private final int[][] board;
 
 //    public Board(int quadrantWidth, int quadrantHeight)
 //    {

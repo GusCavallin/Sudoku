@@ -1,5 +1,6 @@
 package sudoku.generator;
 
+import sudoku.io.SudokuXmlFormat;
 import sudoku.generator.ReductionsEvaluator;
 import sudoku.model.AbstractBoard;
 import sudoku.model.Board;
@@ -139,7 +140,7 @@ public class ReductionsEvaluatorTest
             board.setCell(8, 8, 6);
 
             System.out.println("*** Solution Board: " + board);
-            board.store(new File("out\\boards\\" + board.getName() + "_Solved.xml"));
+            SudokuXmlFormat.writeBoard(board, new File("out\\boards\\" + board.getName() + "_Solved.xml"));
         } catch (InvalidValueOnCellException | IOException exc) {
             exc.printStackTrace();
         }
@@ -151,7 +152,7 @@ public class ReductionsEvaluatorTest
 //            File boardFile = new File("out\\boards\\Evil Puzzle 703,621,537.xml");
         File boardFile = new File("out\\boards\\Sudoku_diabolical-aw.xml");
 
-        AbstractBoard board = Board.load(boardFile);
+        AbstractBoard board = SudokuXmlFormat.readBoard(boardFile);
         log.println("*** Initial Board (empty cells: " + board.countEmptyCells() + "): " + board);
         System.out.println("*** Initial Board (empty cells: " + board.countEmptyCells() + "): " + board);
 
@@ -207,7 +208,7 @@ public class ReductionsEvaluatorTest
                 System.out.println("++++++ ReductionsEvaluator Attempt: " + ++i + "  -  seed: " + seed);
                 emptyCells = testReductionsEvaluator(solutionBoard, seed);
             }
-            reducedBoard.store(new File("out\\boards\\" + reducedBoard.getName() + "_" + emptyCells + "empty.xml"));
+            SudokuXmlFormat.writeBoard(reducedBoard, new File("out\\boards\\" + reducedBoard.getName() + "_" + emptyCells + "empty.xml"));
 
             log.println("=== Test ReductionsEvaluator COMPLETE ===");
         } catch (Exception exc) {

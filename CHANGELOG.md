@@ -1,0 +1,349 @@
+---
+title: Sudoku Changelog
+author: Gustavo Cavallin
+co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+created: 2026-11-05
+covers: 1.0 (2006-07-13) to 8.5.1 (2022-02-01)
+sources: _Zips version archives, VERSION constants and code comments
+---
+
+# Changelog
+
+All notable changes to the Sudoku project (solver, board generator and Swing game).
+
+This history was rebuilt in 2026 from the version archives in `_Zips`, the
+`VERSION` / `VERSION_DATE` constants and the author's comments in the code.
+Dates come from `VERSION_DATE` where it exists, otherwise from the archive's
+file date. There are no archives for 1.2, 5.2 or 5.4; 8.3 has no archive
+either, so its entry is reconstructed from the author's version notes and the
+8.1 → 8.5 diff. Items marked *(likely)* are inferred rather than certain.
+See [docs/CHANGELOG-NOTES.md](docs/CHANGELOG-NOTES.md) for sources, method
+and judgement calls.
+
+Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
+
+## [8.5.1] - 2022-02-01
+Cleanup to remove compiler warnings, and tests reorganized.
+
+### Added
+- `sudoku.font_size` property. The font size was hard-coded (24) before.
+- Built-in defaults for `sudoku.quadrant_dimension.width/height`.
+- `ReductionsEvaluator` accepts a random seed, so `GeneratorTest` can run the generator with specific seeds.
+- `Solver.getNumberOfSteps()`.
+- New `SolverTest` and `BoardTest`.
+
+### Changed
+- Test classes renamed to the `*Test` convention: `TestGame` → `GeneratorTest`, `TestReductionsEvaluator` → `ReductionsEvaluatorTest`, `DialogTesting` → `DialogTest`, and the `MyJOptionPane` / `OptionPaneMultiple` prototypes moved to `test/` as `*Test`.
+- `BoardGenerator` no longer resets the complexity to `SOLUTION_NOT_FOUND` when a step fails; it keeps the last complexity.
+- Code modernized: generics with the diamond operator, `final` fields, try-with-resources, typed `JComboBox<Integer>`.
+- `Matrix` methods renamed for clarity (`setFullCell3D` → `setCellAsFull3D`, `setBlockedCell3D` → `setCell3DAsBlocked`).
+- Javadoc headers unified to `@author Gustavo Cavallin` with a `Date:` line. Typos fixed ("Sodoku" → "Sudoku").
+
+## [8.5] - 2018-10-12
+Remembered folders and built-in default settings.
+
+### Added
+- The app remembers the last folder used, separately for boards and games. `sudoku.default_game_path` is used only until one is set.
+- Built-in defaults for all settings, so no property file is needed.
+- `sudoku.confirm_restart_game` and `sudoku.confirm_clear_initial_board` properties, and a confirmation for *Clear initial board*.
+- The version is written to the log at start-up.
+
+### Changed
+- `Generator` renamed to `BoardGenerator` and `Evaluator` to `ReductionsEvaluator`. `TreeManager` result codes became the `InsertResult` enum.
+- `BoardGenerator` solves both the full and the reduced board and logs a warning if their solutions differ.
+- Properties renamed: `retry_on_generate_error` → `retry_on_generation_error`, `confirm_show_initial_board` → `confirm_restart_game`.
+- Tests moved to a separate `test/` source folder. Java 8 syntax (lambdas, switch on strings). Font size 30 → 24. Some of this may date from 8.3.
+
+### Fixed
+- The generator's debug board capture could fire even when turned off.
+
+## [8.3] - 2018-09-20
+Menu and controller fixes. *(Reconstructed; no archive.)*
+
+### Fixed
+- *Set as initial board* after *Show solution* now shows the new initial board.
+- *Restart game* no longer saves the shown solution as the game in progress.
+- Conflicting menu shortcuts: Alt+S and Alt+H were each assigned twice. Restart is now Alt+E, Check progress Alt+P and Show solution Alt+X.
+- *Clear initial board* is disabled on a full board.
+
+### Changed
+- Menu labels use sentence case ("Restart game", "Save game in progress as...").
+- Clearer status and dialog messages, for example ones that include the file name and empty-cell count.
+
+## [8.1] - 2016-01-19
+Default game folder and Save Board.
+
+### Added
+- `sudoku.default_game_path` property: every open and save dialog starts there.
+- *Save Board As...* (Alt+A) is back, for saving just the board as `.xml`.
+- A notes text area at the bottom of the window (not saved).
+
+### Changed
+- Property handling moved into a new `SudokuProperties` class.
+- Font size 42 → 30 (42 suits a 4K display, 30 a 2048×1152 one).
+
+## [8.0] - 2014-11-21
+Games can be saved and resumed.
+
+### Added
+- `Game` class: initial board, current board and auxiliary cells, saved as XML in `*.gxml` files.
+- *Open Game...* (Alt+O) and *Save Game As...* (Alt+S).
+- *Resume Game* brings back the game in progress after *Show Solution* or *Restart Game*.
+
+### Changed
+- *Show Initial Board* renamed *Restart Game*; *New Board...* renamed *New Game...*.
+- *Set As Initial Board* is enabled only when there is no initial board.
+
+### Removed
+- *Save Board As...*, replaced by *Save Game As...* (restored in 8.1).
+
+## [7.0] - 2014-11-17
+The board has auxiliary cells.
+
+### Added
+- Three small auxiliary fields beside every cell for pencil marks. They are locked on the initial board's cells.
+- New colours: initial cells grey-blue, wrong entries yellow, auxiliary fields slightly darker than their cell.
+- `SizeChangeListener`, so the window resizes when the board size changes.
+
+## [6.5] - 2014-11-10
+Updated solver (internal solver version 5.5 → 6.0).
+
+### Added
+- New "hidden single" rule in `MatrixSimplifier`: when a value has only one open cell left in a row or column, that cell gets the value.
+- `Matrix.isCell3DOpen()`, so cells that are already full are no longer counted as candidates.
+- `BoardOfInterestException`, for capturing a specific generated board while debugging.
+
+### Changed
+- `Matrix.getCell3D` / `setCell3D` renamed to `getValue` / `setValue`.
+
+## [6.1] - 2014-11-08
+Larger fonts and more generator diagnostics.
+
+### Added
+- `Utils.setDefaultFont()` sets one font size for all of Swing (42 at the time).
+- More detailed generator logging, including the temporary board when a step fails.
+
+### Changed
+- `BoardView` setup split into smaller methods. The test board path is now relative (`out\boards`).
+
+## [6.0] - 2011-04-06
+Model-view-controller (MVC) redesign, boards of any size, configurable difficulty.
+
+### Added
+- *New Board...* dialog with name and quadrant width/height (2–5). Opening a board of a different size resizes the grid and window.
+- Config keys `generator_difficulty_level` (default MODERATE), `generate_on_start_up`, and more confirmation flags.
+- Open/Save dialogs filter `*.xml`. Boards are generated on a background thread, with status shown in the status bar.
+
+### Changed
+- `Sudoku` is now a `JFrame`. Logic moved into `SudokuController`, `TextFieldMatrix` became `BoardView`, and a `StatusListener` interface was added.
+- *Set As Initial Board* solves the board before accepting it. Menu items are enabled based on game state.
+- App version (`Sudoku.VERSION`) is now separate from the solver version (`Solver.VERSION`, still 5.5).
+
+## [5.5] - 2011-03-21
+Config file, jar packaging and non-square quadrants.
+
+### Added
+- `conf/sudoku.config` for confirmation dialogs, retry on generation error and quadrant size.
+- A random board is generated at start-up; failed seeds are retried.
+- Jar packaging: `bin/generateSudokuJar.bat`, a manifest with `Main-Class: sudoku.ui.Sudoku`, and `dist/sudoku.jar`.
+- `VERSION_DATE`, shown in the About dialog.
+
+### Changed
+- *Save Board* is now *Save Board As...*. Logs go to `log/`.
+- `IntTextField` accepts only values from 1 to the board dimension.
+
+### Fixed
+- Width and height were swapped in the quadrant layout, which broke non-square quadrants (for example 2×3).
+
+## [5.3.1] - 2009-05-20
+Tools for evaluating board difficulty.
+
+### Added
+- `RandomGenerator` wrapper for seeds. `StopWatch` prints readable times ("1m 5s 200ms").
+- `Log` types (ignore, file, stdout). New `TestEvaluator` harness.
+
+## [5.3.0] - 2009-05-18
+Step-by-step solutions.
+
+### Added
+- *Save Step-by-Step Solution*: writes one XML board per solving step into `stepByStep/`.
+- `NumberOfSteps` counts solver passes. Step and empty-cell counts appear in the logs and status bar.
+- `StopWatch` utility and a `bin/runSudoku.bat` launcher.
+
+### Changed
+- `BoardEvaluator` renamed to `Evaluator`.
+- A cell marked wrong turns white again as soon as you edit it.
+
+## [5.1] - 2009-02-22
+Polish and robustness.
+
+### Added
+- `InvalidValueOnCellException`: `Board.setCell` rejects values out of range.
+- Errors such as a failed save or generation are shown in dialogs.
+
+### Changed
+- Menu labels: *New/Open/Save Board*, *Check Progress*. Larger cell font.
+
+## [5.0] - 2009-02-21
+Menus, and a generator that no longer gets stuck.
+
+### Added
+- Menu bar: **File**, **Game** and **About**, with Alt-key shortcuts.
+- `NoMoreOpenCellsException`: generation stops cleanly when no candidate cell works, and asks for another seed.
+
+### Changed
+- The generator picks from a shrinking list of open cells instead of picking at random again and again, which could loop forever.
+- Grid code moved into `TextFieldMatrix`. A completely blocked cell now throws `CellCompletelyBlockedException`. Axis numbers became the `DimensionAxis` enum.
+
+### Removed
+- The button panels, replaced by the menus.
+
+## [4.0] - 2009-02-21
+A playable board.
+
+### Added
+- `IntTextField` for number-only input. The grid is laid out as quadrant panels.
+- Given cells are bold, grey and read-only. Wrong entries are highlighted.
+- *Check Solution* reports mistakes or "You have N to go!".
+- Status line, buttons enabled by game state, and a confirmation before discarding entries.
+- Timestamped log files *(likely why the archive says "remove large log files!")*.
+
+### Changed
+- `EmptyQuadrantException` renamed to `NoRoomInQuadrantException`.
+
+## [3.0] - 2009-02-19
+First graphical game, after a two-and-a-half-year gap. Moved to Java 5.
+
+### Added
+- `sudoku.ui.Sudoku` Swing window: New, Open, Save, Generate, Generate Random, Show / Set As / Clear Initial Board, Show Solution. *Check Solution* is still a placeholder.
+- `BoardComplexity` enum (Easy, Moderate, Difficult, Solution Not Found).
+- `SudokuException` base class for all exceptions.
+- Generation in two steps: add random clues, then remove redundant ones.
+
+### Changed
+- The generator picks a random empty cell and one of its possible values.
+- Tree classes moved to `sudoku.model.breadthfirst`. `RunGame` became `TestGame`.
+- Java 5 generics, enums and for-each loops.
+
+## [2.2] - 2006-08-29
+Detects puzzles with more than one solution.
+
+### Added
+- `AlternativeSolutionFoundException`: breadth-first search collects all solutions and fails when two differ.
+- Configurable search depth (`maxDepth`), default 1.
+- `BreadthFirst` skips duplicate positions using `TreeManager`.
+
+## [2.1] - 2006-08-28
+Clue removal keeps the original solution.
+
+### Added
+- Tree nodes store their solution. `TreeManager.insertInto()` reports duplicates and different solutions.
+- `maxComplexity` for `Solver` and `BoardEvaluator`, to keep reduced puzzles at a target difficulty.
+
+### Fixed
+- A removed clue that changes the board's solution is now rejected.
+- Redundant cells are found from the current board, not always the original one.
+
+## [2.0] - 2006-08-24
+The generator removes clues to make smaller puzzles.
+
+### Added
+- Random clue removal, keeping the deepest reduction found. Results saved as `Reduced Generated Board #N.xml`.
+- `TreeManager` with a set of visited boards. `Board.equals` / `hashCode`.
+
+### Removed
+- The exhaustive reduction search (the author called the random approach "not a very good" way to find a minimal board).
+
+## [1.8] - 2006-08-23
+Searching every way a board can be reduced.
+
+### Added
+- `BoardEvaluator.searchMatrixReductions()` builds a tree of clue removals.
+- Tree classes: `TreeNode`, `MatrixTreeNode`, `BoardTreeNode`.
+
+### Changed
+- `Matrix` extends `AbstractBoard`; its 3-D methods gained a `3D` suffix.
+- XML save/load moved up to `AbstractBoard`.
+
+### Removed
+- `BreadthFirstNode`, replaced by `MatrixTreeNode`.
+
+## [1.7] - 2006-08-22
+Finding redundant clues.
+
+### Added
+- Shared board methods in `AbstractBoard`: `isSolved()`, `getFilledCells()`.
+- `BoardEvaluator.searchAllRedundantCells()` lists clues that can be removed.
+- An XStream alias so old `sudokusolver.model.Board` files still load.
+
+### Changed
+- Breadth-first search capped at depth 1.
+
+### Fixed
+- The redundant-cell scan skipped cells when moving to a new row.
+
+## [1.6] - 2006-08-22
+Renamed to Sudoku, with a puzzle generator.
+
+### Added
+- `Generator`: builds a board from a random seed by adding cells until it is solvable within a maximum difficulty.
+- `BoardEvaluator`: finds clues that can be removed with the board still solvable.
+- Depth limit for `BreadthFirst`. `Solver.getStepsToSolution()`.
+- `Log` utility and `InconsistentBoardException`.
+
+### Changed
+- Package `sudokusolver` renamed to `sudoku`; `control` split into `solver` and `generator`.
+- Copying a `Matrix` is faster.
+
+## [1.5] - 2006-08-17
+Solver pipeline and difficulty rating.
+
+### Added
+- `MatrixSimplifier`: the logic-only solving loop, moved out of `Solver`.
+- Difficulty: Easy, Moderate (pair rules needed), Difficult (search needed).
+- `SolverException` base class. Sample puzzles in `boards/`.
+
+### Changed
+- `Solver.solve()` simplifies first, then falls back to `BreadthFirst`.
+
+### Removed
+- `ImprovedSolver`.
+
+## [1.4] - 2006-08-16
+Trial-and-error search for puzzles logic alone can't solve.
+
+### Added
+- `SimpleBreadthFirst`: tries each 50/50 candidate on a copy of the matrix and re-runs the solver.
+- Checked exceptions (`EmptyQuadrantException`, `AlreadyFilledCellException`) to detect contradictions.
+- Solved boards saved as `*_Solved.xml`.
+
+## [1.3] - 2006-08-16
+Matrix extracted from the solver.
+
+### Added
+- `Matrix` model class with the 3-D representation.
+- `ModificationTracker` / `ModificationListener` to track which quadrants and values changed.
+
+### Changed
+- The test driver runs a batch of boards, including a "diabolical" one.
+
+## [1.1] - 2006-07-19
+A working solver with XML board files.
+
+### Added
+- `Solver`: quadrant, row and column deduction, plus pair techniques.
+- `AbstractBoard` and `InProgressBoard` (candidates per cell).
+- XML save/load with XStream.
+- `Point3D` and `Utils` helpers.
+
+### Changed
+- `Representation` replaced by `Solver`. `setCell` arguments changed to `(x, y, value)`.
+
+## [1.0] - 2006-07-13
+First prototype, named SudokuSolver.
+
+### Added
+- `Board`: a grid with any quadrant size, printed as text.
+- `Representation`: a 3-D matrix where each depth is one value. Placing a value blocks its row, column, quadrant and cell.
+- Quadrant evaluation: a value with only one open spot in a quadrant is filled.
+- `RunGame` test driver with a sample puzzle.

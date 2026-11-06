@@ -91,11 +91,15 @@ every cell is open, blocked or filled. It applies logic rules (one spot left in 
 box, row or column; pairs that line up; cells sharing the same two candidates) until
 nothing changes. If the puzzle still isn't solved, it tries each 50/50 guess and
 searches breadth-first. Puzzles are rated **Easy** (basic rules), **Moderate**
-(pair rules needed) or **Difficult** (search needed).
+(the box pair rule needed) or **Difficult** (search needed).
+
+![How the solver classes work together](docs/solver-classes.svg)
 
 The generator adds random clues until the board can be solved within the target
 difficulty. Then it removes clues, one at a time in random order, as long as the
 puzzle still solves to the same board.
+
+![How the generator classes work together](docs/generator-classes.svg)
 
 ## Project layout
 

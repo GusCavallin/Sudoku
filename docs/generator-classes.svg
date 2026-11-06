@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1250 800" width="1250" height="800" role="img" aria-labelledby="t d">
+  <title id="t">Sudoku generator: how the classes work together</title>
+  <desc id="d">The game asks BoardGenerator for a new puzzle from a seed. First it adds clues: RandomGenerator picks an open cell and digit, the clue is added to a copy of the Matrix, and MatrixSimplifier checks it; a contradiction skips the clue, and the loop ends when the board can be solved. Then ReductionsEvaluator removes clues in random order, asking Solver whether each smaller puzzle still has one solution, and records the boards in a TreeManager tree. The deepest board found is the puzzle returned to the game.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#3e4c59"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2933; }
+      .h1 { font-size: 20px; font-weight: 600; }
+      .sub { font-size: 12.5px; fill: #52606d; }
+      .name { font-size: 14px; font-weight: 600; }
+      .t { font-size: 11.5px; }
+      .s { font-size: 11.5px; fill: #52606d; }
+      .xs { font-size: 10.5px; fill: #52606d; }
+      .code { font-family: Consolas, "Courier New", monospace; font-size: 11px; }
+      .lbl { font-size: 11.5px; fill: #3e4c59; }
+      .gn { fill: #f1ebfb; stroke: #7b5cc4; stroke-width: 1.5; }
+      .gni { fill: #ffffff; stroke: #7b5cc4; stroke-width: 1; }
+      .lc { fill: #e8f1fd; stroke: #3b7dd8; stroke-width: 1.5; }
+      .tp { fill: #fdf0dc; stroke: #d08a1e; stroke-width: 1.5; }
+      .ut { fill: #e6f6ea; stroke: #3c9a5f; stroke-width: 1.5; }
+      .tl { fill: #e3f5f6; stroke: #2a8f99; stroke-width: 1.5; }
+      .ui { fill: #f3f4f6; stroke: #8a8f98; stroke-width: 1.5; }
+      .a { fill: none; stroke: #3e4c59; stroke-width: 1.5; marker-end: url(#arrow); }
+      .ad { fill: none; stroke: #3e4c59; stroke-width: 1.5; stroke-dasharray: 5 4; marker-end: url(#arrow); }
+      .ln { fill: none; stroke: #3e4c59; stroke-width: 1.5; }
+      .tri { fill: #ffffff; stroke: #3e4c59; stroke-width: 1.5; }
+      .badge { fill: #1f2933; }
+      .bt { font-size: 11px; font-weight: 600; fill: #ffffff; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="1249" height="799" rx="10" fill="#ffffff" stroke="#d9dde3"/>
+
+  <text x="40" y="46" class="h1">Sudoku generator: how the classes work together</text>
+  <text x="40" y="68" class="sub">Follow the numbers 1 to 7: random clues are added until logic can solve the board (2 and 3), then clues are taken away while the solution stays the same (4 to 6).</text>
+
+  <!-- ===== Left column ===== -->
+  <rect x="40" y="100" width="210" height="95" rx="6" class="ui"/>
+  <text x="54" y="124" class="name">SudokuController</text>
+  <text x="54" y="144" class="s">Generate board... (your seed),</text>
+  <text x="54" y="162" class="s">Generate random board,</text>
+  <text x="54" y="179" class="s">and at start-up</text>
+
+  <rect x="40" y="235" width="210" height="80" rx="6" class="tl"/>
+  <text x="54" y="259" class="name">RandomGenerator</text>
+  <text x="54" y="279" class="s">the seed decides every choice:</text>
+  <text x="54" y="296" class="s">same seed, same puzzle</text>
+
+  <rect x="40" y="365" width="210" height="100" rx="6" class="gn"/>
+  <text x="54" y="388" class="name" style="font-size:12.5px">NoMoreOpenCellsException</text>
+  <text x="54" y="408" class="s">no clue can be added: this</text>
+  <text x="54" y="425" class="s">seed fails, and the game tries</text>
+  <text x="54" y="442" class="s">a random one instead</text>
+  <text x="54" y="457" class="xs">retry_on_generation_error</text>
+
+  <rect x="40" y="525" width="210" height="80" rx="6" class="tp"/>
+  <text x="54" y="549" class="name">Board</text>
+  <text x="54" y="569" class="s">the puzzle being built, then</text>
+  <text x="54" y="586" class="s">each copy with one clue less</text>
+
+  <!-- ===== BoardGenerator ===== -->
+  <rect x="330" y="95" width="420" height="240" rx="6" class="gn"/>
+  <text x="346" y="121" class="name">BoardGenerator</text>
+  <text x="346" y="140" class="s"><tspan class="code" style="fill:#52606d">generateBoard(difficulty)</tspan> builds a new puzzle</text>
+  <path d="M330 152 H750" stroke="#7b5cc4" stroke-width="1"/>
+
+  <rect x="345" y="165" width="192" height="112" rx="4" class="gni"/>
+  <text x="441" y="186" class="t" text-anchor="middle" style="font-weight:600">1st: add clues</text>
+  <text x="441" y="206" class="xs" text-anchor="middle">a random open cell and digit</text>
+  <text x="441" y="222" class="xs" text-anchor="middle">goes on a copy of the Matrix;</text>
+  <text x="441" y="238" class="xs" text-anchor="middle">kept unless it contradicts,</text>
+  <text x="441" y="254" class="xs" text-anchor="middle">until the board can be solved</text>
+
+  <rect x="548" y="165" width="187" height="112" rx="4" class="gni"/>
+  <text x="641" y="186" class="t" text-anchor="middle" style="font-weight:600">2nd: remove clues</text>
+  <text x="641" y="206" class="xs" text-anchor="middle">as many as possible while</text>
+  <text x="641" y="222" class="xs" text-anchor="middle">the puzzle keeps the same,</text>
+  <text x="641" y="238" class="xs" text-anchor="middle">single solution: this is</text>
+  <text x="641" y="254" class="xs" text-anchor="middle">the puzzle you get</text>
+
+  <text x="346" y="300" class="t">At the end both boards are solved; a warning is logged</text>
+  <text x="346" y="317" class="t">if their solutions differ.</text>
+
+  <!-- 1: the game asks for a puzzle -->
+  <path d="M250 130 H330" class="a"/>
+  <circle cx="267" cy="113" r="9" class="badge"/><text x="267" y="117" class="bt">1</text>
+  <text x="281" y="117" class="lbl">seed</text>
+
+  <!-- 7: the puzzle goes back -->
+  <path d="M330 168 H250" class="ad"/>
+  <circle cx="267" cy="186" r="9" class="badge"/><text x="267" y="190" class="bt">7</text>
+  <text x="281" y="190" class="lbl">puzzle</text>
+
+  <path d="M330 275 H250" class="ad"/>
+  <text x="290" y="268" class="lbl" text-anchor="middle">picks</text>
+
+  <path d="M330 320 H290 V410 H250" class="ad"/>
+  <text x="290" y="430" class="lbl" text-anchor="middle">throws</text>
+
+  <!-- ===== Phase 1 helpers (right, top) ===== -->
+  <rect x="840" y="95" width="370" height="85" rx="6" class="tp"/>
+  <text x="856" y="119" class="name">Matrix</text>
+  <text x="856" y="139" class="s">the candidate cube of the board so far,</text>
+  <text x="856" y="156" class="s">copied before each new clue is tried</text>
+
+  <rect x="840" y="215" width="370" height="85" rx="6" class="lc"/>
+  <text x="856" y="239" class="name">MatrixSimplifier</text>
+  <text x="856" y="259" class="s">applies the logic rules to the copy: solved,</text>
+  <text x="856" y="276" class="s">still open, or a contradiction (SolverException)</text>
+
+  <rect x="840" y="335" width="370" height="75" rx="6" class="lc"/>
+  <text x="856" y="359" class="name">BreadthFirst</text>
+  <text x="856" y="379" class="s">only for Difficult: trial and error when</text>
+  <text x="856" y="396" class="s">the rules are stuck</text>
+
+  <!-- 2: a random clue goes on a copy -->
+  <path d="M750 130 H840" class="a"/>
+  <circle cx="767" cy="113" r="9" class="badge"/><text x="767" y="117" class="bt">2</text>
+  <text x="781" y="117" class="lbl">a clue</text>
+
+  <path d="M1025 180 V215" class="a"/>
+  <text x="1035" y="202" class="lbl">simplify()</text>
+
+  <!-- 3: keep the clue or skip it -->
+  <path d="M840 255 H750" class="ad"/>
+  <circle cx="795" cy="237" r="9" class="badge"/><text x="795" y="241" class="bt">3</text>
+  <text x="795" y="274" class="lbl" text-anchor="middle">keep or skip</text>
+
+  <path d="M1025 300 V335" class="a"/>
+  <text x="1035" y="322" class="lbl">if Difficult and stuck</text>
+
+  <!-- ===== ReductionsEvaluator ===== -->
+  <rect x="330" y="440" width="420" height="185" rx="6" class="gn"/>
+  <text x="346" y="466" class="name">ReductionsEvaluator</text>
+  <text x="346" y="485" class="s"><tspan class="code" style="fill:#52606d">searchRandomMatrixReductions()</tspan> takes clues away</text>
+  <path d="M330 497 H750" stroke="#7b5cc4" stroke-width="1"/>
+  <text x="346" y="521" class="t">• for each clue: removes it and asks Solver whether the</text>
+  <text x="356" y="538" class="t">puzzle still has exactly one solution</text>
+  <text x="346" y="557" class="t">• tries those removals in random order, then repeats</text>
+  <text x="356" y="574" class="t">on the smaller puzzle: a tree of reductions</text>
+  <text x="346" y="593" class="t">• keeps the deepest board; stops after 20 tries in a row</text>
+  <text x="356" y="610" class="t">that do not go deeper</text>
+
+  <!-- 4: the full puzzle goes to the evaluator -->
+  <path d="M540 335 V440" class="a"/>
+  <circle cx="556" cy="372" r="9" class="badge"/><text x="556" y="376" class="bt">4</text>
+  <text x="570" y="376" class="lbl">the full puzzle</text>
+
+  <path d="M680 440 V335" class="ad"/>
+  <text x="690" y="400" class="lbl">deepest board</text>
+
+  <path d="M330 570 H250" class="ad"/>
+  <text x="290" y="563" class="lbl" text-anchor="middle">copies</text>
+
+  <!-- ===== Phase 2 helpers (right, bottom) ===== -->
+  <rect x="840" y="450" width="370" height="75" rx="6" class="lc"/>
+  <text x="856" y="474" class="name">Solver</text>
+  <text x="856" y="494" class="s">solves each smaller board; a second solution</text>
+  <text x="856" y="511" class="s">means that clue has to stay</text>
+
+  <rect x="840" y="560" width="370" height="70" rx="6" class="ut"/>
+  <text x="856" y="584" class="name">TreeManager</text>
+  <text x="856" y="604" class="s">the tree of reduced boards; rejects duplicates</text>
+  <text x="856" y="621" class="s">and removals that change the solution</text>
+
+  <rect x="840" y="665" width="370" height="65" rx="6" class="ut"/>
+  <text x="856" y="689" class="name">BoardTreeNode</text>
+  <text x="966" y="689" class="s">extends TreeNode</text>
+  <text x="856" y="710" class="s">one reduced board, the clue removed, its solution</text>
+
+  <!-- 5: each removal is checked by Solver -->
+  <path d="M750 487 H840" class="a"/>
+  <circle cx="767" cy="469" r="9" class="badge"/><text x="767" y="473" class="bt">5</text>
+  <text x="781" y="473" class="lbl">each clue</text>
+
+  <!-- 6: the boards go into the tree -->
+  <path d="M750 595 H840" class="a"/>
+  <circle cx="767" cy="577" r="9" class="badge"/><text x="767" y="581" class="bt">6</text>
+  <text x="781" y="581" class="lbl">records</text>
+
+  <path d="M1025 630 V665" class="a"/>
+  <text x="1035" y="652" class="lbl">holds</text>
+
+  <!-- ===== Legend ===== -->
+  <path d="M40 748 H1210" stroke="#d9dde3" stroke-width="1"/>
+  <rect x="40" y="762" width="14" height="14" rx="3" class="gn"/>
+  <text x="61" y="774" class="s">sudoku.generator</text>
+  <rect x="170" y="762" width="14" height="14" rx="3" class="lc"/>
+  <text x="191" y="774" class="s">sudoku.solver</text>
+  <rect x="282" y="762" width="14" height="14" rx="3" class="tp"/>
+  <text x="303" y="774" class="s">sudoku.model</text>
+  <rect x="396" y="762" width="14" height="14" rx="3" class="ut"/>
+  <text x="417" y="774" class="s">sudoku.model.breadthfirst</text>
+  <rect x="573" y="762" width="14" height="14" rx="3" class="tl"/>
+  <text x="594" y="774" class="s">sudoku.utils</text>
+  <rect x="678" y="762" width="14" height="14" rx="3" class="ui"/>
+  <text x="699" y="774" class="s">sudoku.ui</text>
+
+  <path d="M770 769 H810" class="a"/>
+  <text x="818" y="774" class="s">calls or hands over</text>
+  <path d="M935 769 H975" class="ad"/>
+  <text x="983" y="774" class="s">uses or reports back</text>
+  <path d="M1100 769 H1126" class="ln"/>
+  <path d="M1140 769 L1126 761 V777 z" class="tri"/>
+  <text x="1148" y="774" class="s">extends</text>
+</svg>

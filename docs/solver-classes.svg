@@ -1,0 +1,234 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1250 800" width="1250" height="800" role="img" aria-labelledby="t d">
+  <title id="t">Sudoku solver: how the classes work together</title>
+  <desc id="d">The game asks Solver to solve a puzzle. Solver runs MatrixSimplifier, which turns the puzzle into a Matrix of candidates (one layer per digit) and applies three logic rules until nothing changes, guided by ModificationTracker. If cells are still open, Solver runs BreadthFirst, which tries each 50/50 guess on a copy of the Matrix and simplifies it again, recording every try in a TreeManager tree. Solver returns the solved Board and its BoardComplexity.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#3e4c59"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2933; }
+      .h1 { font-size: 20px; font-weight: 600; }
+      .sub { font-size: 12.5px; fill: #52606d; }
+      .name { font-size: 14px; font-weight: 600; }
+      .t { font-size: 11.5px; }
+      .s { font-size: 11.5px; fill: #52606d; }
+      .xs { font-size: 10.5px; fill: #52606d; }
+      .code { font-family: Consolas, "Courier New", monospace; font-size: 11px; }
+      .lbl { font-size: 11.5px; fill: #3e4c59; }
+      .lc { fill: #e8f1fd; stroke: #3b7dd8; stroke-width: 1.5; }
+      .lci { fill: #ffffff; stroke: #3b7dd8; stroke-width: 1; }
+      .tp { fill: #fdf0dc; stroke: #d08a1e; stroke-width: 1.5; }
+      .tpi { fill: #ffffff; stroke: #d08a1e; stroke-width: 1; }
+      .ut { fill: #e6f6ea; stroke: #3c9a5f; stroke-width: 1.5; }
+      .ui { fill: #f3f4f6; stroke: #8a8f98; stroke-width: 1.5; }
+      .a { fill: none; stroke: #3e4c59; stroke-width: 1.5; marker-end: url(#arrow); }
+      .ad { fill: none; stroke: #3e4c59; stroke-width: 1.5; stroke-dasharray: 5 4; marker-end: url(#arrow); }
+      .ln { fill: none; stroke: #3e4c59; stroke-width: 1.5; }
+      .tri { fill: #ffffff; stroke: #3e4c59; stroke-width: 1.5; }
+      .grid { fill: none; stroke: #e2b56e; stroke-width: 1; }
+      .badge { fill: #1f2933; }
+      .bt { font-size: 11px; font-weight: 600; fill: #ffffff; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="1249" height="799" rx="10" fill="#ffffff" stroke="#d9dde3"/>
+
+  <text x="40" y="46" class="h1">Sudoku solver: how the classes work together</text>
+  <text x="40" y="68" class="sub">Follow the numbers 1 to 7: a puzzle goes in, its solution and difficulty come out. Logic rules first (2 to 4); trial and error only when they get stuck (5 and 6).</text>
+
+  <!-- ===== Left column: caller, board, rating, tracker ===== -->
+  <rect x="40" y="100" width="210" height="95" rx="6" class="ui"/>
+  <text x="54" y="124" class="name">SudokuController</text>
+  <text x="54" y="144" class="s">the game, when you choose</text>
+  <text x="54" y="162" class="s">Show solution, Check progress</text>
+  <text x="54" y="179" class="s">or Set as initial board</text>
+
+  <rect x="40" y="225" width="210" height="80" rx="6" class="tp"/>
+  <text x="54" y="249" class="name">Board</text>
+  <text x="54" y="269" class="s">digits, 0 = empty cell</text>
+  <text x="54" y="287" class="s">the puzzle in, the solution out</text>
+
+  <rect x="40" y="375" width="210" height="125" rx="6" class="tp"/>
+  <text x="54" y="399" class="name">BoardComplexity</text>
+  <text x="54" y="419" class="s">enum · how hard the puzzle was</text>
+  <text x="54" y="440" class="t"><tspan style="font-weight:600">Easy</tspan>  basic rules only</text>
+  <text x="54" y="457" class="t"><tspan style="font-weight:600">Moderate</tspan>  box pairs needed</text>
+  <text x="54" y="474" class="t"><tspan style="font-weight:600">Difficult</tspan>  search needed</text>
+  <text x="54" y="491" class="t"><tspan style="font-weight:600">Solution Not Found</tspan></text>
+
+  <rect x="40" y="560" width="210" height="110" rx="6" class="lc"/>
+  <text x="54" y="584" class="name" style="font-size:13.5px">ModificationTracker</text>
+  <text x="54" y="604" class="s">implements ModificationListener</text>
+  <text x="54" y="623" class="s">remembers which boxes and</text>
+  <text x="54" y="640" class="s">digits changed, so only those</text>
+  <text x="54" y="657" class="s">are checked again</text>
+
+  <!-- ===== Solver ===== -->
+  <rect x="330" y="95" width="420" height="175" rx="6" class="lc"/>
+  <text x="346" y="121" class="name">Solver</text>
+  <text x="346" y="140" class="s"><tspan class="code" style="fill:#52606d">solve()</tspan> solves a puzzle and rates it</text>
+  <path d="M330 152 H750" stroke="#3b7dd8" stroke-width="1"/>
+  <text x="346" y="176" class="t">• runs MatrixSimplifier: logic rules only (steps 2 to 4)</text>
+  <text x="346" y="195" class="t">• if cells are still open and the limit allows Difficult,</text>
+  <text x="356" y="212" class="t">runs BreadthFirst (search depth 1 in the game)</text>
+  <text x="346" y="231" class="t">• <tspan class="code">getBoard()</tspan> the solution · <tspan class="code">getComplexity()</tspan> its rating</text>
+  <text x="346" y="252" class="xs">the rating only goes up: Easy, then Moderate, then Difficult</text>
+
+  <!-- 1: the game asks for a solution -->
+  <path d="M250 130 H330" class="a"/>
+  <circle cx="267" cy="113" r="9" class="badge"/><text x="267" y="117" class="bt">1</text>
+  <text x="281" y="117" class="lbl">solve()</text>
+
+  <!-- 7: the result goes back -->
+  <path d="M330 168 H250" class="ad"/>
+  <circle cx="267" cy="186" r="9" class="badge"/><text x="267" y="190" class="bt">7</text>
+  <text x="281" y="190" class="lbl">result</text>
+
+  <path d="M250 262 H330" class="a"/>
+  <text x="290" y="255" class="lbl" text-anchor="middle">puzzle</text>
+
+  <!-- ===== MatrixSimplifier ===== -->
+  <rect x="330" y="330" width="420" height="200" rx="6" class="lc"/>
+  <text x="346" y="356" class="name">MatrixSimplifier</text>
+  <text x="346" y="375" class="s"><tspan class="code" style="fill:#52606d">simplify()</tspan> repeats three rules until nothing changes</text>
+  <path d="M330 387 H750" stroke="#3b7dd8" stroke-width="1"/>
+
+  <rect x="345" y="398" width="124" height="84" rx="4" class="lci"/>
+  <text x="407" y="418" class="t" text-anchor="middle" style="font-weight:600">boxes, per digit</text>
+  <text x="407" y="437" class="xs" text-anchor="middle">1 spot left: fill it</text>
+  <text x="407" y="452" class="xs" text-anchor="middle">2 in one line: block</text>
+  <text x="407" y="467" class="xs" text-anchor="middle">the rest of that line</text>
+
+  <rect x="478" y="398" width="124" height="84" rx="4" class="lci"/>
+  <text x="540" y="418" class="t" text-anchor="middle" style="font-weight:600">rows and columns</text>
+  <text x="540" y="437" class="xs" text-anchor="middle">a cell with 1 digit left,</text>
+  <text x="540" y="452" class="xs" text-anchor="middle">or a digit with 1 spot</text>
+  <text x="540" y="467" class="xs" text-anchor="middle">in the line: fill it</text>
+
+  <rect x="611" y="398" width="124" height="84" rx="4" class="lci"/>
+  <text x="673" y="418" class="t" text-anchor="middle" style="font-weight:600">box pairs</text>
+  <text x="673" y="437" class="xs" text-anchor="middle">2 cells with the same</text>
+  <text x="673" y="452" class="xs" text-anchor="middle">2 digits: block them</text>
+  <text x="673" y="467" class="xs" text-anchor="middle">elsewhere · Moderate</text>
+
+  <text x="346" y="502" class="t">A contradiction throws a SolverException:</text>
+  <text x="346" y="519" class="t">the puzzle, or a guess, is wrong.</text>
+
+  <!-- 2: Solver runs the simplifier -->
+  <path d="M540 270 V330" class="a"/>
+  <circle cx="556" cy="290" r="9" class="badge"/><text x="556" y="294" class="bt">2</text>
+  <text x="570" y="294" class="lbl">simplify()</text>
+  <text x="570" y="311" class="lbl">builds the Matrix from the puzzle</text>
+
+  <!-- rating -->
+  <path d="M330 440 H250" class="ad"/>
+  <text x="290" y="433" class="lbl" text-anchor="middle">rates</text>
+
+  <!-- ===== Matrix ===== -->
+  <rect x="330" y="580" width="420" height="150" rx="6" class="tp"/>
+  <rect x="366" y="616" width="69" height="69" rx="2" class="tpi"/>
+  <rect x="358" y="608" width="69" height="69" rx="2" class="tpi"/>
+  <rect x="350" y="600" width="69" height="69" rx="2" class="tpi"/>
+  <path d="M373 600 V669 M396 600 V669 M350 623 H419 M350 646 H419" class="grid"/>
+  <text x="361" y="616" class="xs" text-anchor="middle">0</text>
+  <text x="384" y="616" class="xs" text-anchor="middle" style="fill:#1f2933;font-weight:600">3</text>
+  <text x="407" y="616" class="xs" text-anchor="middle">0</text>
+  <text x="361" y="639" class="xs" text-anchor="middle" style="fill:#1f2933;font-weight:600">3</text>
+  <text x="384" y="639" class="xs" text-anchor="middle">0</text>
+  <text x="407" y="639" class="xs" text-anchor="middle">0</text>
+  <text x="361" y="662" class="xs" text-anchor="middle">0</text>
+  <text x="384" y="662" class="xs" text-anchor="middle">0</text>
+  <text x="407" y="662" class="xs" text-anchor="middle" style="fill:#1f2933;font-weight:600">3</text>
+  <text x="392" y="706" class="xs" text-anchor="middle">one box of one layer:</text>
+  <text x="392" y="720" class="xs" text-anchor="middle">3 spots for the digit</text>
+
+  <text x="460" y="606" class="name">Matrix</text>
+  <text x="514" y="606" class="s">extends AbstractBoard</text>
+  <text x="460" y="628" class="t">the candidate cube: one layer per digit</text>
+  <text x="460" y="646" class="t">each cell: <tspan style="font-weight:600">0</tspan> blocked · <tspan style="font-weight:600">1</tspan> full · <tspan style="font-weight:600">n</tspan> = spots</text>
+  <text x="460" y="663" class="t">left for that digit in its box</text>
+  <text x="460" y="686" class="t"><tspan class="code">setCellAsFull3D()</tspan> fills a cell and</text>
+  <text x="460" y="703" class="t">blocks its row, column, box and the</text>
+  <text x="460" y="720" class="t">other digits of that cell</text>
+
+  <!-- 3: the rules change the matrix -->
+  <path d="M540 530 V580" class="a"/>
+  <circle cx="556" cy="548" r="9" class="badge"/><text x="556" y="552" class="bt">3</text>
+  <text x="570" y="552" class="lbl">fills and blocks cells</text>
+
+  <!-- 4: changes go to the tracker; the simplifier loops on them -->
+  <path d="M330 640 H250" class="ad"/>
+  <text x="290" y="633" class="lbl" text-anchor="middle">reports</text>
+  <path d="M250 590 H300 V505 H330" class="ad"/>
+  <circle cx="284" cy="548" r="9" class="badge"/><text x="284" y="552" class="bt">4</text>
+
+  <!-- ===== BreadthFirst and its tree ===== -->
+  <rect x="840" y="95" width="370" height="185" rx="6" class="lc"/>
+  <text x="856" y="121" class="name">BreadthFirst</text>
+  <text x="856" y="140" class="s">trial and error, one level at a time</text>
+  <path d="M840 152 H1210" stroke="#3b7dd8" stroke-width="1"/>
+  <text x="856" y="176" class="t">• for each digit with only 2 spots left, copies</text>
+  <text x="866" y="193" class="t">the Matrix and fills one of the two</text>
+  <text x="856" y="212" class="t">• runs a new MatrixSimplifier on the copy:</text>
+  <text x="866" y="229" class="t">solved, dead end (SolverException) or still open</text>
+  <text x="856" y="248" class="t">• still open: one level deeper, up to the limit</text>
+  <text x="856" y="267" class="t">• 2 solutions: AlternativeSolutionFoundException</text>
+
+  <!-- 5: logic is stuck, so Solver searches -->
+  <path d="M750 135 H840" class="a"/>
+  <circle cx="767" cy="117" r="9" class="badge"/><text x="767" y="121" class="bt">5</text>
+  <text x="781" y="121" class="lbl">if stuck</text>
+  <path d="M840 200 H750" class="ad"/>
+  <text x="795" y="217" class="lbl" text-anchor="middle">solutions</text>
+
+  <!-- 6: each guess is simplified again -->
+  <path d="M840 255 H795 V420 H750" class="a"/>
+  <circle cx="809" cy="300" r="9" class="badge"/><text x="809" y="304" class="bt">6</text>
+  <text x="823" y="304" class="lbl">a guess</text>
+  <text x="823" y="320" class="lbl">on a copy</text>
+
+  <path d="M1025 280 V330" class="a"/>
+  <text x="1035" y="310" class="lbl">records each try</text>
+
+  <rect x="840" y="330" width="370" height="75" rx="6" class="ut"/>
+  <text x="856" y="354" class="name">TreeManager</text>
+  <text x="856" y="374" class="s">the tree of tries; skips boards already tried</text>
+  <text x="856" y="391" class="s">and notices a second, different solution</text>
+
+  <path d="M1025 405 V455" class="a"/>
+  <text x="1035" y="435" class="lbl">holds</text>
+
+  <rect x="840" y="455" width="370" height="65" rx="6" class="ut"/>
+  <text x="856" y="479" class="name">TreeNode</text>
+  <text x="930" y="479" class="s">abstract</text>
+  <text x="856" y="500" class="s">children, depth and the guesses that led here</text>
+
+  <path d="M1025 600 V535" class="ln"/>
+  <path d="M1025 521 L1034 535 H1016 z" class="tri"/>
+  <text x="1040" y="565" class="lbl">extends</text>
+
+  <rect x="840" y="600" width="370" height="75" rx="6" class="ut"/>
+  <text x="856" y="624" class="name">MatrixTreeNode</text>
+  <text x="856" y="644" class="s">one try: the cell guessed, its Matrix and status:</text>
+  <text x="856" y="661" class="s">solved · in progress · not a solution · duplicated</text>
+
+  <!-- ===== Legend ===== -->
+  <path d="M40 748 H1210" stroke="#d9dde3" stroke-width="1"/>
+  <rect x="40" y="762" width="14" height="14" rx="3" class="lc"/>
+  <text x="61" y="774" class="s">sudoku.solver</text>
+  <rect x="152" y="762" width="14" height="14" rx="3" class="tp"/>
+  <text x="173" y="774" class="s">sudoku.model</text>
+  <rect x="266" y="762" width="14" height="14" rx="3" class="ut"/>
+  <text x="287" y="774" class="s">sudoku.model.breadthfirst</text>
+  <rect x="443" y="762" width="14" height="14" rx="3" class="ui"/>
+  <text x="464" y="774" class="s">sudoku.ui</text>
+
+  <path d="M770 769 H810" class="a"/>
+  <text x="818" y="774" class="s">calls or hands over</text>
+  <path d="M935 769 H975" class="ad"/>
+  <text x="983" y="774" class="s">uses or reports back</text>
+  <path d="M1100 769 H1126" class="ln"/>
+  <path d="M1140 769 L1126 761 V777 z" class="tri"/>
+  <text x="1148" y="774" class="s">extends</text>
+</svg>

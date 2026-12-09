@@ -28,8 +28,10 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 - The box size is now `QuadrantDimension`, an immutable record in `sudoku.model`, instead of `java.awt.Dimension`. The solver, generator and model no longer depend on AWT, which also lets them compile for the browser with TeaVM. Board and game files are unchanged.
 - Board generation uses `JavaRandom`, an exact copy of the JDK's `java.util.Random` algorithm, so a seed makes the same puzzle on every platform (TeaVM's `Random` gives other numbers). Every seed still makes the same puzzle as before.
 - The Swing helpers moved out of `sudoku.utils`: `setDefaultFont` and `getDarkerColor` are now in `sudoku.ui.SwingUtils`, and `IntTextField` is in `sudoku.ui`. The model, solver, generator and utilities no longer use Swing or AWT at all.
+- The solver no longer writes files. `Solver` and `MatrixSimplifier` take a `SolutionStepListener`, which receives the board after each round of logic rules; *Save step-by-step solution* passes `sudoku.ui.StepByStepFiles`, which writes the same `stepByStep/<name> (<steps>).xml` files as before.
 
 ### Fixed
+- *Save step-by-step solution* now shows an error if a file cannot be written, instead of only printing it to the console.
 - `RandomGenerator` kept its state in `static` fields shared by every instance, so two generations running at the same time could disturb each other's numbers. Each instance now has its own state.
 - A board or game file with a box size below 1×1 is refused with a clear error.
 

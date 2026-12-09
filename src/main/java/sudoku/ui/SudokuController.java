@@ -552,9 +552,14 @@ public class SudokuController
     void saveStepByStepSolution()
     {
         try {
-            Solver solver = new Solver(game.initialBoard, true); // TODO: Should be able to specify a path here.
+            StepByStepFiles files = new StepByStepFiles(new File("stepByStep")); // TODO: Should be able to specify a path here.
+            Solver solver = new Solver(game.initialBoard, files);
             solver.solve();
-            setStatus("Step-by-step solution has been saved.");
+            if (files.getFirstError() != null) {
+                showErrorMessage(files.getFirstError());
+            } else {
+                setStatus("Step-by-step solution has been saved.");
+            }
         } catch (SudokuException exc) {
             showErrorMessage(exc);
         }

@@ -9,6 +9,9 @@ import sudoku.model.BoardComplexity;
 import sudoku.model.exceptions.SudokuException;
 import sudoku.utils.Log;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -77,6 +80,42 @@ class SolverTest
         new Solver(board).solve();
 
         assertEquals(before, board);
+    }
+
+    @Test
+    void reportsEachStepOfTheLogicRules() throws SudokuException
+    {
+        Board puzzle = TestBoards.board("Sudoku_1.xml");
+        List<Board> steps = new ArrayList<>();
+        List<String> counts = new ArrayList<>();
+
+        Solver solver = new Solver(puzzle, (board, numberOfSteps) -> {
+            steps.add(board);
+            counts.add(numberOfSteps.toString());
+        });
+        solver.solve();
+
+        assertFalse(steps.isEmpty(), "the listener should hear at least one step");
+        for (int i = 1; i < steps.size(); i++) {
+            assertTrue(steps.get(i).countEmptyCells() <= steps.get(i - 1).countEmptyCells(), "cells only fill up, step " + i);
+            assertNotEquals(counts.get(i), counts.get(i - 1), "each step has its own count, step " + i);
+        }
+        assertEquals(solver.getBoard(), steps.get(steps.size() - 1), "the last step is the solution");
+        assertEquals(puzzle.getName(), steps.get(0).getName());
+    }
+
+    @Test
+    void solvesTheSameWithOrWithoutAStepListener() throws SudokuException
+    {
+        Board puzzle = TestBoards.board("Sudoku_diabolical-aw.xml");
+
+        Solver plain = new Solver(puzzle);
+        plain.solve();
+        Solver listened = new Solver(puzzle, (board, steps) -> { });
+        listened.solve();
+
+        assertEquals(plain.getBoard(), listened.getBoard());
+        assertEquals(plain.getComplexity(), listened.getComplexity());
     }
 
     @Test

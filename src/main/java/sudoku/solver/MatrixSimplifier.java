@@ -1,6 +1,5 @@
 package sudoku.solver;
 
-import sudoku.io.SudokuXmlFormat;
 import sudoku.model.*;
 import sudoku.model.exceptions.InconsistentBoardException;
 import sudoku.solver.exceptions.AlreadyFilledCellException;
@@ -12,8 +11,6 @@ import sudoku.utils.Point;
 import sudoku.utils.Point3D;
 import sudoku.utils.Utils;
 
-import java.io.File;
-import java.io.IOException;
 import java.io.Serializable;
 import java.util.*;
 
@@ -35,18 +32,16 @@ public class MatrixSimplifier
     private final ModificationTracker modificationTracker;
     private final Log log;
     private BoardComplexity complexity = BoardComplexity.EASY;
-    private boolean generateStepByStepSolution;
-    private File stepByStepDirectory;
+    private SolutionStepListener stepListener = SolutionStepListener.NONE;
 
-    public MatrixSimplifier(AbstractBoard board, Log log, boolean generateStepByStepSolution)
+    /**
+     * @param stepListener receives the board after each round of rules; SolutionStepListener.NONE to ignore them
+     */
+    public MatrixSimplifier(AbstractBoard board, Log log, SolutionStepListener stepListener)
             throws InconsistentBoardException
     {
         this(new Matrix(board, new ModificationTracker(board.getQuadrantDimension())), log);
-        this.generateStepByStepSolution = generateStepByStepSolution;
-        if (generateStepByStepSolution) {
-            stepByStepDirectory = new File("stepByStep");
-            stepByStepDirectory.mkdirs();
-        }
+        this.stepListener = stepListener;
     }
 
     public MatrixSimplifier(Matrix matrix, Log log)
@@ -67,7 +62,7 @@ public class MatrixSimplifier
                 log.println("    Quadrant evaluation per depth Started.");
                 while (anyModifiedQuadrants()) {
                     evaluateQuadrantsPerDepth();
-                    if (generateStepByStepSolution) {generateSolutionStep();}
+                    reportStep();
                 }
                 log.println("    Quadrant evaluation per depth Complete.");
 
@@ -76,24 +71,22 @@ public class MatrixSimplifier
                 // is more expensive and MIGHT not be as useful if quadrant evaluation is not exhausted).   <<< TODO INVESTIGATE.
                 if (!matrix.isSolved()) {
                     evaluateRowsAndColumns();
-                    if (generateStepByStepSolution) {generateSolutionStep();}
+                    reportStep();
                 }
             }
             if (!matrix.isSolved()) {
                 evaluateQuadrants();
-                if (generateStepByStepSolution) {generateSolutionStep();}
+                reportStep();
             }
         }
 
         return matrix;
     }
 
-    private void generateSolutionStep()
+    private void reportStep()
     {
-        try {
-            SudokuXmlFormat.writeBoard(matrix.getBoard(), new java.io.File(stepByStepDirectory, matrix.getName() + " (" + matrix.getNumberOfSteps() + ").xml"));
-        } catch (IOException e) {
-            e.printStackTrace();  // TODO !!!
+        if (stepListener != SolutionStepListener.NONE) {
+            stepListener.onStep(matrix.getBoard(), matrix.getNumberOfSteps());
         }
     }
 

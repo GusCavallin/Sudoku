@@ -26,30 +26,33 @@ public class Solver
     private BoardComplexity complexity;
     private List<Object> stepsToSolution;
 
-    public Solver(AbstractBoard board, boolean generateStepByStepSolution)
+    /**
+     * @param stepListener receives the board after each round of logic rules (not the search's guesses)
+     */
+    public Solver(AbstractBoard board, SolutionStepListener stepListener)
             throws InconsistentBoardException
     {
-//        this(board, BoardComplexity.DIFFICULT, 1, Log.generateLog, generateStepByStepSolution);
-        this(board, BoardComplexity.DIFFICULT, 1, Log.ignoreLog(), generateStepByStepSolution); // TODO: Ignore Log must be configurable
+//        this(board, BoardComplexity.DIFFICULT, 1, Log.generateLog, stepListener);
+        this(board, BoardComplexity.DIFFICULT, 1, Log.ignoreLog(), stepListener); // TODO: Ignore Log must be configurable
     }
 
     public Solver(AbstractBoard board)
             throws InconsistentBoardException
     {
-//        this(board, BoardComplexity.DIFFICULT, 1, Log.generateLog, false);  // TODO: Default Maximum Depth: 1 (should be configurable). Ignore Log must be configurable
-        this(board, BoardComplexity.DIFFICULT, 1, Log.ignoreLog(), false);  // TODO: Default Maximum Depth: 1 (should be configurable). Ignore Log must be configurable
+//        this(board, BoardComplexity.DIFFICULT, 1, Log.generateLog, SolutionStepListener.NONE);  // TODO: Default Maximum Depth: 1 (should be configurable). Ignore Log must be configurable
+        this(board, BoardComplexity.DIFFICULT, 1, Log.ignoreLog(), SolutionStepListener.NONE);  // TODO: Default Maximum Depth: 1 (should be configurable). Ignore Log must be configurable
     }
 
     public Solver(AbstractBoard board, BoardComplexity maxComplexity, int maxDepth, Log log)
             throws InconsistentBoardException
     {
-        this(board, maxComplexity, maxDepth, log, false);
+        this(board, maxComplexity, maxDepth, log, SolutionStepListener.NONE);
     }
 
-    public Solver(AbstractBoard board, BoardComplexity maxComplexity, int maxDepth, Log log, boolean generateStepByStepSolution)
+    public Solver(AbstractBoard board, BoardComplexity maxComplexity, int maxDepth, Log log, SolutionStepListener stepListener)
             throws InconsistentBoardException
     {
-        matrixSimplifier = new MatrixSimplifier(board, log, generateStepByStepSolution);
+        matrixSimplifier = new MatrixSimplifier(board, log, stepListener);
         this.maxComplexity = maxComplexity;
         this.maxDepth = maxDepth;
         this.log = log;

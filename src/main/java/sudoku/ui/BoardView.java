@@ -4,8 +4,6 @@ import sudoku.model.AbstractBoard;
 import sudoku.model.Board;
 import sudoku.model.QuadrantDimension;
 import sudoku.model.exceptions.InvalidValueOnCellException;
-import sudoku.utils.IntTextField;
-import sudoku.utils.Utils;
 
 import javax.swing.*;
 import java.awt.*;
@@ -46,7 +44,7 @@ public class BoardView
         textFieldMatrix[x][y].setEditable(true);
 
 //            regularInputColor = new Color(245, 245, 245); // light Gray
-        regularInputColor = Utils.getDarkerColor(regularInputColor);
+        regularInputColor = SwingUtils.getDarkerColor(regularInputColor);
         for (int i = 0; i < NUMBER_OF_AUXILIARY_CELLS; i++) {
             // auxiliaryTextFieldMatrix[x][y][i].clear();
             auxiliaryTextFieldMatrix[x][y][i].setBackground(regularInputColor);
@@ -79,7 +77,7 @@ public class BoardView
         textFieldMatrix[x][y].setEditable(false);
 
 //            initialValueColor = new Color(148, 190, 190);
-        initialValueColor = Utils.getDarkerColor(initialValueColor);
+        initialValueColor = SwingUtils.getDarkerColor(initialValueColor);
         for (int i = 0; i < NUMBER_OF_AUXILIARY_CELLS; i++) {
             auxiliaryTextFieldMatrix[x][y][i].clear();
             auxiliaryTextFieldMatrix[x][y][i].setBackground(initialValueColor);

@@ -8,7 +8,6 @@ import sudoku.model.QuadrantDimension;
 import sudoku.model.exceptions.SudokuException;
 import sudoku.solver.Solver;
 import sudoku.utils.Log;
-import sudoku.utils.Utils;
 
 import javax.swing.*;
 import javax.swing.filechooser.FileFilter;
@@ -46,7 +45,7 @@ public class SudokuController
         this.sizeChangeListener = sizeChangeListener;
         this.container = container;
         sudokuProperties = new SudokuProperties(propertiesFile, log);
-        Utils.setDefaultFont(sudokuProperties.getFontSize());
+        SwingUtils.setDefaultFont(sudokuProperties.getFontSize());
         quadrantDimension = sudokuProperties.getQuadrantDimensions();
         game = new Game();
         boardView = new BoardView(quadrantDimension, keyListener);

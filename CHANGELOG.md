@@ -26,8 +26,10 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
 ### Changed
 - The box size is now `QuadrantDimension`, an immutable record in `sudoku.model`, instead of `java.awt.Dimension`. The solver, generator and model no longer depend on AWT, which also lets them compile for the browser with TeaVM. Board and game files are unchanged.
+- Board generation uses `JavaRandom`, an exact copy of the JDK's `java.util.Random` algorithm, so a seed makes the same puzzle on every platform (TeaVM's `Random` gives other numbers). Every seed still makes the same puzzle as before.
 
 ### Fixed
+- `RandomGenerator` kept its state in `static` fields shared by every instance, so two generations running at the same time could disturb each other's numbers. Each instance now has its own state.
 - A board or game file with a box size below 1×1 is refused with a clear error.
 
 ## [8.6.1] - 2026-11-05

@@ -1,16 +1,17 @@
 package sudoku.utils;
 
-import java.util.Random;
-
 /**
+ * The random numbers behind board generation. The same seed always gives the same numbers,
+ * so the same seed always gives the same puzzle. Each instance has its own state.
+ *
  * @author Gustavo Cavallin
  * Date: May 19, 2009
  * Time: 5:50:41 PM
  */
 public class RandomGenerator
 {
-    private static Random random;
-    private static long randomSeed;
+    private JavaRandom random;
+    private long randomSeed;
 
     public RandomGenerator(long randomSeed)
     {
@@ -23,7 +24,7 @@ public class RandomGenerator
         if (randomSeed == DEFAULT_SEED) {
             randomSeed = System.currentTimeMillis();
         }
-        random = new Random(randomSeed);
+        random = new JavaRandom(randomSeed);
     }
 
     public long getRandomSeed()

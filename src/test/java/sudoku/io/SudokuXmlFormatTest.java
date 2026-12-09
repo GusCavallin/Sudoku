@@ -4,9 +4,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import sudoku.TestBoards;
 import sudoku.model.Board;
+import sudoku.model.QuadrantDimension;
 import sudoku.ui.Game;
 
-import java.awt.Dimension;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -30,7 +30,7 @@ class SudokuXmlFormatTest
         Board board = SudokuXmlFormat.readBoard(TestBoards.file("boards/145.xml"));
 
         assertEquals("145", board.getName());
-        assertEquals(new Dimension(3, 3), board.getQuadrantDimension());
+        assertEquals(new QuadrantDimension(3, 3), board.getQuadrantDimension());
         assertEquals(59, board.countEmptyCells());
         assertEquals(2, board.getCell(1, 0));
         assertEquals(44, board.hashCode(), "the calculated hash should match the one XStream saved");
@@ -65,14 +65,14 @@ class SudokuXmlFormatTest
     @Test
     void boardWithoutNameSurvivesWriteAndRead() throws IOException
     {
-        Board board = new Board(new Dimension(2, 3));
+        Board board = new Board(new QuadrantDimension(2, 3));
         File file = tempDir.resolve("unnamed.xml").toFile();
 
         SudokuXmlFormat.writeBoard(board, file);
         Board read = SudokuXmlFormat.readBoard(file);
 
         assertNull(read.getName());
-        assertEquals(new Dimension(2, 3), read.getQuadrantDimension());
+        assertEquals(new QuadrantDimension(2, 3), read.getQuadrantDimension());
         assertEquals(board, read);
     }
 
@@ -112,7 +112,7 @@ class SudokuXmlFormatTest
 
         assertSame(game.getInitialBoard().getQuadrantDimension(), game.getCurrentBoard().getQuadrantDimension(),
                 "a reference should give the same object, as XStream did");
-        assertEquals(new Dimension(3, 3), game.getCurrentBoard().getQuadrantDimension());
+        assertEquals(new QuadrantDimension(3, 3), game.getCurrentBoard().getQuadrantDimension());
         assertNull(game.getAuxiliaryCells());
     }
 
@@ -156,6 +156,17 @@ class SudokuXmlFormatTest
         File file = write("bad-value.xml", xml);
 
         assertThrows(IOException.class, () -> SudokuXmlFormat.readBoard(file));
+    }
+
+    @Test
+    void refusesBoxSizeOfZero() throws IOException
+    {
+        String xml = Files.readString(TestBoards.file("boards/145.xml").toPath())
+                .replaceFirst("<width>3</width>", "<width>0</width>");
+        File file = write("zero-box.xml", xml);
+
+        IOException e = assertThrows(IOException.class, () -> SudokuXmlFormat.readBoard(file));
+        assertTrue(e.getMessage().contains("at least 1×1"));
     }
 
     @Test

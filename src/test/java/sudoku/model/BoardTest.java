@@ -4,8 +4,7 @@ import org.junit.jupiter.api.Test;
 import sudoku.TestBoards;
 import sudoku.model.exceptions.InvalidValueOnCellException;
 import sudoku.utils.Point;
-
-import java.awt.Dimension;
+import sudoku.model.QuadrantDimension;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -16,7 +15,7 @@ class BoardTest
      */
     private static Board sampleBoard() throws InvalidValueOnCellException
     {
-        Board board = new Board("145", new Dimension(3, 3));
+        Board board = new Board("145", new QuadrantDimension(3, 3));
 
         // Quadrant [0][0]
         board.setCell(1, 0, 2);
@@ -64,7 +63,7 @@ class BoardTest
     @Test
     void newBoardIsEmpty()
     {
-        Board board = new Board("empty", new Dimension(3, 3));
+        Board board = new Board("empty", new QuadrantDimension(3, 3));
 
         assertEquals(9, board.getDimension());
         assertTrue(board.isEmpty());
@@ -75,14 +74,14 @@ class BoardTest
     @Test
     void boardSizeComesFromQuadrantSize()
     {
-        assertEquals(6, new Board(new Dimension(3, 2)).getDimension());
-        assertEquals(16, new Board(new Dimension(4, 4)).getDimension());
+        assertEquals(6, new Board(new QuadrantDimension(3, 2)).getDimension());
+        assertEquals(16, new Board(new QuadrantDimension(4, 4)).getDimension());
     }
 
     @Test
     void setCellStoresValue() throws InvalidValueOnCellException
     {
-        Board board = new Board(new Dimension(3, 3));
+        Board board = new Board(new QuadrantDimension(3, 3));
         board.setCell(2, 0, 5);
 
         assertEquals(5, board.getCell(2, 0));
@@ -93,7 +92,7 @@ class BoardTest
     @Test
     void setCellRejectsValuesOutsideTheBoard()
     {
-        Board board = new Board(new Dimension(3, 3));
+        Board board = new Board(new QuadrantDimension(3, 3));
 
         assertThrows(InvalidValueOnCellException.class, () -> board.setCell(0, 0, 10));
         assertThrows(InvalidValueOnCellException.class, () -> board.setCell(0, 0, -1));
@@ -102,7 +101,7 @@ class BoardTest
     @Test
     void setCellEmptyClearsCell() throws InvalidValueOnCellException
     {
-        Board board = new Board(new Dimension(3, 3));
+        Board board = new Board(new QuadrantDimension(3, 3));
         board.setCell(4, 4, 7);
         board.setCellEmpty(4, 4);
 
@@ -143,11 +142,11 @@ class BoardTest
     @Test
     void hashCodeDependsOnContentNotOnOrderOfMoves() throws InvalidValueOnCellException
     {
-        Board a = new Board(new Dimension(3, 3));
+        Board a = new Board(new QuadrantDimension(3, 3));
         a.setCell(0, 0, 1);
         a.setCell(8, 8, 9);
 
-        Board b = new Board(new Dimension(3, 3));
+        Board b = new Board(new QuadrantDimension(3, 3));
         b.setCell(8, 8, 4);
         b.setCell(8, 8, 9);
         b.setCell(0, 0, 1);

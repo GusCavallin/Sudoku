@@ -2,9 +2,9 @@ package sudoku;
 
 import sudoku.io.SudokuXmlFormat;
 import sudoku.model.Board;
+import sudoku.model.QuadrantDimension;
 import sudoku.model.exceptions.InvalidValueOnCellException;
 
-import java.awt.Dimension;
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -50,7 +50,7 @@ public final class TestBoards
      */
     public static Board fromRows(String name, String... rows)
     {
-        Board board = new Board(name, new Dimension(3, 3));
+        Board board = new Board(name, new QuadrantDimension(3, 3));
         for (int x = 0; x < rows.length; x++) {
             for (int y = 0; y < rows[x].length(); y++) {
                 char c = rows[x].charAt(y);

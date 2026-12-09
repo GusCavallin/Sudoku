@@ -118,16 +118,16 @@ public class MatrixSimplifier
                 modificationTracker.resetModifiedDepth(z);
                 log.println("    - Evaluatind depth: " + z);
                 Point quadrant = new Point();
-                for (quadrant.y = 0; quadrant.y < matrix.getQuadrantDimension().width; quadrant.y++) {
-                    for (quadrant.x = 0; quadrant.x < matrix.getQuadrantDimension().height; quadrant.x++) {
+                for (quadrant.y = 0; quadrant.y < matrix.getQuadrantDimension().width(); quadrant.y++) {
+                    for (quadrant.x = 0; quadrant.x < matrix.getQuadrantDimension().height(); quadrant.x++) {
                         // Only modified quadrants are evaluated
                         if (modificationTracker.isQuadrantModified(quadrant, z)) {
                             modificationTracker.resetModifiedQuadrant(quadrant, z);
                             List<Point> availableCells = new ArrayList<>();
-                            int initialX = quadrant.x * matrix.getQuadrantDimension().width;
-                            int finalX = (quadrant.x + 1) * matrix.getQuadrantDimension().width;
-                            int initialY = quadrant.y * matrix.getQuadrantDimension().height;
-                            int finalY = (quadrant.y + 1) * matrix.getQuadrantDimension().height;
+                            int initialX = quadrant.x * matrix.getQuadrantDimension().width();
+                            int finalX = (quadrant.x + 1) * matrix.getQuadrantDimension().width();
+                            int initialY = quadrant.y * matrix.getQuadrantDimension().height();
+                            int finalY = (quadrant.y + 1) * matrix.getQuadrantDimension().height();
 
                             // Finds all available cells in quadrant (for the given Z)
                             for (int y = initialY; y < finalY; y++) {
@@ -188,14 +188,14 @@ public class MatrixSimplifier
     {
         log.println("Evaluating quadrants... ");
         Point quadrant = new Point();
-        for (quadrant.y = 0; quadrant.y < matrix.getQuadrantDimension().width; quadrant.y++) {
-            for (quadrant.x = 0; quadrant.x < matrix.getQuadrantDimension().height; quadrant.x++) {
+        for (quadrant.y = 0; quadrant.y < matrix.getQuadrantDimension().width(); quadrant.y++) {
+            for (quadrant.x = 0; quadrant.x < matrix.getQuadrantDimension().height(); quadrant.x++) {
                 // if (isThereAnyModifiedDepthInQuadrant(quadrant)) {   // Does not work
                 Map<Point, List<Integer>> moreThan2ChancesMap = new HashMap<>();
-                int initialX = quadrant.x * matrix.getQuadrantDimension().width;
-                int finalX = (quadrant.x + 1) * matrix.getQuadrantDimension().width;
-                int initialY = quadrant.y * matrix.getQuadrantDimension().height;
-                int finalY = (quadrant.y + 1) * matrix.getQuadrantDimension().height;
+                int initialX = quadrant.x * matrix.getQuadrantDimension().width();
+                int finalX = (quadrant.x + 1) * matrix.getQuadrantDimension().width();
+                int initialY = quadrant.y * matrix.getQuadrantDimension().height();
+                int finalY = (quadrant.y + 1) * matrix.getQuadrantDimension().height();
 
                 for (int y = initialY; y < finalY; y++) {
                     for (int x = initialX; x < finalX; x++) {

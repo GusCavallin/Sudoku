@@ -6,7 +6,6 @@ import sudoku.solver.exceptions.AlreadyFilledCellException;
 import sudoku.solver.exceptions.AlreadyFilledQuadrantException;
 import sudoku.model.exceptions.InvalidValueOnCellException;
 
-import java.awt.Dimension;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,11 +18,11 @@ import java.util.List;
 public abstract class AbstractBoard
         implements Serializable
 {
-    protected final Dimension quadrantDimension;
+    protected final QuadrantDimension quadrantDimension;
     protected String name;
     protected int hashCode = 0;
 
-    protected AbstractBoard(String name, Dimension quadrantDimension)
+    protected AbstractBoard(String name, QuadrantDimension quadrantDimension)
     {
         this.name = name;
         this.quadrantDimension = quadrantDimension;
@@ -59,10 +58,10 @@ public abstract class AbstractBoard
 
     public int getDimension()
     {
-        return quadrantDimension.width * quadrantDimension.height;
+        return quadrantDimension.width() * quadrantDimension.height();
     }
 
-    public Dimension getQuadrantDimension()
+    public QuadrantDimension getQuadrantDimension()
     {
         return quadrantDimension;
     }
@@ -80,7 +79,7 @@ public abstract class AbstractBoard
      */
     public Point getQuadrant(int x, int y)
     {
-        return new Point(x / quadrantDimension.width, y / quadrantDimension.height);
+        return new Point(x / quadrantDimension.width(), y / quadrantDimension.height());
     }
 
     /**

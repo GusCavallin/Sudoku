@@ -7,6 +7,7 @@ import sudoku.model.Board;
 import sudoku.model.BoardComplexity;
 import sudoku.model.Matrix;
 import sudoku.model.breadthfirst.MatrixTreeNode;
+import sudoku.model.QuadrantDimension;
 import sudoku.model.exceptions.InvalidValueOnCellException;
 import sudoku.model.exceptions.SudokuException;
 import sudoku.solver.BreadthFirst;
@@ -20,7 +21,6 @@ import sudoku.utils.Point3D;
 import sudoku.utils.RandomGenerator;
 import sudoku.utils.StopWatch;
 
-import java.awt.*;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,7 +33,7 @@ import java.util.List;
 public class BoardGenerator
         implements Serializable
 {
-    private final Dimension quadrantDimension;
+    private final QuadrantDimension quadrantDimension;
     private final RandomGenerator random;
     private final String boardName;
     private final Log log;
@@ -49,7 +49,7 @@ public class BoardGenerator
 
     public BoardGenerator(int quadrantWidth, int quadrantHeight, long seed, Log log)
     {
-        quadrantDimension = new Dimension(quadrantWidth, quadrantHeight);
+        quadrantDimension = new QuadrantDimension(quadrantWidth, quadrantHeight);
         random = new RandomGenerator(seed);
         boardName = "Generated Board #" + random.getRandomSeed();
         this.log = log;

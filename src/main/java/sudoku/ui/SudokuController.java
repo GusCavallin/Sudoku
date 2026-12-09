@@ -4,6 +4,7 @@ import sudoku.io.SudokuXmlFormat;
 import sudoku.generator.BoardGenerator;
 import sudoku.model.AbstractBoard;
 import sudoku.model.Board;
+import sudoku.model.QuadrantDimension;
 import sudoku.model.exceptions.SudokuException;
 import sudoku.solver.Solver;
 import sudoku.utils.Log;
@@ -29,11 +30,11 @@ public class SudokuController
     private final SizeChangeListener sizeChangeListener;
     private final Container container;
     private final SudokuProperties sudokuProperties;
-    private Dimension quadrantDimension;
+    private QuadrantDimension quadrantDimension;
     private Game game;
     private final BoardView boardView;
     private final StatusListener statusListener;
-    private Dimension oldQuadrantDimension;
+    private QuadrantDimension oldQuadrantDimension;
     private boolean solutionShown = false;
     private Game savedState; // The game as last saved, opened, created or generated. null = unknown.
     private File lastUsedGameFolder;
@@ -101,12 +102,12 @@ public class SudokuController
         boolean operationDone = false;
 
         JTextField name = new JTextField("New Empty Board");
-        // IntTextField width = new IntTextField(quadrantDimension.width, MIN_QUADRANT_DIMENSION, MAX_QUADRANT_DIMENSION, 2);
-        // IntTextField height = new IntTextField(quadrantDimension.height, MIN_QUADRANT_DIMENSION, MAX_QUADRANT_DIMENSION, 2);
+        // IntTextField width = new IntTextField(quadrantDimension.width(), MIN_QUADRANT_DIMENSION, MAX_QUADRANT_DIMENSION, 2);
+        // IntTextField height = new IntTextField(quadrantDimension.height(), MIN_QUADRANT_DIMENSION, MAX_QUADRANT_DIMENSION, 2);
         JComboBox<Integer> width = new JComboBox<>(VALID_QUADRANT_DIMENSIONS);
         JComboBox<Integer> height = new JComboBox<>(VALID_QUADRANT_DIMENSIONS);
-        width.setSelectedItem(quadrantDimension.width);
-        height.setSelectedItem(quadrantDimension.height);
+        width.setSelectedItem(quadrantDimension.width());
+        height.setSelectedItem(quadrantDimension.height());
 
         Object[] msg = {
                 "Board name:", name,
@@ -129,7 +130,7 @@ public class SudokuController
             int w = (int) width.getSelectedItem();
             int h = (int) height.getSelectedItem();
             if (w > 1 && h > 1) { // This validation is not needed anymore
-                quadrantDimension = new Dimension(w, h);
+                quadrantDimension = new QuadrantDimension(w, h);
 //                game.currentBoard = newEmptyBoard(name.getText(), quadrantDimension);
                 game.currentBoard = new Board(name.getText(), quadrantDimension);
                 resetInitialBoard();
@@ -157,7 +158,7 @@ public class SudokuController
             throws SudokuException
     {
         setStatus("Generating board with seed " + seed + "...");
-        BoardGenerator boardGenerator = new BoardGenerator(quadrantDimension.width, quadrantDimension.height, seed, log);
+        BoardGenerator boardGenerator = new BoardGenerator(quadrantDimension.width(), quadrantDimension.height(), seed, log);
         game = new Game(boardGenerator.generateBoard(sudokuProperties.getGeneratorDifficultyLevel()));
 //        boolean sizeUpdated = boardView.updateView(game);
         boardView.updateView(game);

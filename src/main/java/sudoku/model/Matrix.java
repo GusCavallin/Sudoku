@@ -8,7 +8,6 @@ import sudoku.solver.exceptions.SolverException;
 import sudoku.utils.Point;
 import sudoku.utils.Point3D;
 
-import java.awt.Dimension;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,7 +33,7 @@ public class Matrix
     private final ModificationListener modificationListener;
     private NumberOfSteps numberOfSteps;
 
-    public Matrix(String name, Dimension quadrantDimension)
+    public Matrix(String name, QuadrantDimension quadrantDimension)
     {
         super(name, quadrantDimension);
         initMatrix(quadrantDimension);
@@ -77,9 +76,9 @@ public class Matrix
         numberOfSteps = new NumberOfSteps(matrix.numberOfSteps);
     }
 
-    private void initMatrix(Dimension quadrantDimension)
+    private void initMatrix(QuadrantDimension quadrantDimension)
     {
-        int boardDimension = quadrantDimension.width * quadrantDimension.height;
+        int boardDimension = quadrantDimension.width() * quadrantDimension.height();
         // Creates the representation matrix.
         matrix = new int[boardDimension][boardDimension][boardDimension];
         reset();
@@ -240,7 +239,7 @@ public class Matrix
                     sb.append(matrix[x][y][z]);
                 }
                 if (x != matrix[0].length - 1) {
-                    if (x % quadrantDimension.width == quadrantDimension.width - 1) {
+                    if (x % quadrantDimension.width() == quadrantDimension.width() - 1) {
                         sb.append(" | ");
                     } else {
                         sb.append(", ");
@@ -249,7 +248,7 @@ public class Matrix
             }
             sb.append("\n");
             if (y != getDimension() - 1) {
-                if (y % quadrantDimension.height == quadrantDimension.height - 1) {
+                if (y % quadrantDimension.height() == quadrantDimension.height() - 1) {
                     sb.append("\t");
                     for (int i = 0; i < getDimension() * 3; i++) {
                         sb.append("-");
@@ -307,10 +306,10 @@ public class Matrix
             throws AlreadyFilledQuadrantException
     {
         Point quadrant = getQuadrant(coordinate.get2DPoint());
-        int initialX = quadrant.x * quadrantDimension.width;
-        int finalX = (quadrant.x + 1) * quadrantDimension.width;
-        int initialY = quadrant.y * quadrantDimension.height;
-        int finalY = (quadrant.y + 1) * quadrantDimension.height;
+        int initialX = quadrant.x * quadrantDimension.width();
+        int finalX = (quadrant.x + 1) * quadrantDimension.width();
+        int initialY = quadrant.y * quadrantDimension.height();
+        int finalY = (quadrant.y + 1) * quadrantDimension.height();
 
         for (int y = initialY; y < finalY; y++) {
             for (int x = initialX; x < finalX; x++) {
@@ -330,10 +329,10 @@ public class Matrix
     public void setQuadrantAsBlockedExcept2(Point3D coordinate1, Point3D coordinate2)
     {
         Point quadrant = getQuadrant(coordinate1);
-        int initialX = quadrant.x * quadrantDimension.width;
-        int finalX = (quadrant.x + 1) * quadrantDimension.width;
-        int initialY = quadrant.y * quadrantDimension.height;
-        int finalY = (quadrant.y + 1) * quadrantDimension.height;
+        int initialX = quadrant.x * quadrantDimension.width();
+        int finalX = (quadrant.x + 1) * quadrantDimension.width();
+        int initialY = quadrant.y * quadrantDimension.height();
+        int finalY = (quadrant.y + 1) * quadrantDimension.height();
 
         for (int y = initialY; y < finalY; y++) {
             for (int x = initialX; x < finalX; x++) {

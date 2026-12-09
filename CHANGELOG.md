@@ -22,6 +22,14 @@ and judgement calls.
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Changed
+- The box size is now `QuadrantDimension`, an immutable record in `sudoku.model`, instead of `java.awt.Dimension`. The solver, generator and model no longer depend on AWT, which also lets them compile for the browser with TeaVM. Board and game files are unchanged.
+
+### Fixed
+- A board or game file with a box size below 1×1 is refused with a clear error.
+
 ## [8.6.1] - 2026-11-05
 No more needless "ignore current changes" prompts.
 

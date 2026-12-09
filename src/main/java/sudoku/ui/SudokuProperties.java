@@ -1,9 +1,9 @@
 package sudoku.ui;
 
 import sudoku.model.BoardComplexity;
+import sudoku.model.QuadrantDimension;
 import sudoku.utils.Log;
 
-import java.awt.Dimension;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -63,9 +63,9 @@ public class SudokuProperties
         return getIntegerProperty(FONT_SIZE, DEFAULT_FONT_SIZE);
     }
 
-    Dimension getQuadrantDimensions()
+    QuadrantDimension getQuadrantDimensions()
     {
-        return new Dimension(
+        return new QuadrantDimension(
                 getIntegerProperty(QUADRANT_DIMENSION_WIDTH_PROPERTY, DEFAULT_QUADRANT_DIMENSION_WIDTH),
                 getIntegerProperty(QUADRANT_DIMENSION_HEIGHT_PROPERTY, DEFAULT_QUADRANT_DIMENSION_HEIGHT)
         );

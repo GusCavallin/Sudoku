@@ -1,9 +1,9 @@
 package sudoku.solver;
 
 import sudoku.model.AbstractBoard;
+import sudoku.model.QuadrantDimension;
 import sudoku.utils.Point;
 
-import java.awt.Dimension;
 import java.io.Serializable;
 
 /**
@@ -26,10 +26,10 @@ public class ModificationTracker
         this(board.getQuadrantDimension());
     }
 
-    public ModificationTracker(Dimension quadrantDimension)
+    public ModificationTracker(QuadrantDimension quadrantDimension)
     {
-        int boardDimension = quadrantDimension.height * quadrantDimension.width;
-        modifiedQuadrantFlags = new boolean[quadrantDimension.height][quadrantDimension.width][boardDimension];
+        int boardDimension = quadrantDimension.height() * quadrantDimension.width();
+        modifiedQuadrantFlags = new boolean[quadrantDimension.height()][quadrantDimension.width()][boardDimension];
         modifiedDepthFlags = new boolean[boardDimension];
 
         resetModifiedDepthFlags();

@@ -2,7 +2,6 @@ package sudoku.model;
 
 import sudoku.utils.Point3D;
 
-import java.awt.Dimension;
 import java.util.Iterator;
 import java.util.Set;
 import java.util.SortedSet;
@@ -20,7 +19,7 @@ public class InProgressBoard
 {
     private SortedSet<Integer>[][] board;
 
-    public InProgressBoard(String name, Dimension quadrantDimension)
+    public InProgressBoard(String name, QuadrantDimension quadrantDimension)
     {
         super(name, quadrantDimension);
 
@@ -125,7 +124,7 @@ public class InProgressBoard
                 }
 
                 if (x != board[0].length - 1) {
-                    if (x % getQuadrantDimension().width == getQuadrantDimension().width - 1) {
+                    if (x % getQuadrantDimension().width() == getQuadrantDimension().width() - 1) {
                         sb.append(" | ");
                     } else {
                         sb.append("; ");
@@ -135,7 +134,7 @@ public class InProgressBoard
             sb.append("\n");
 
             if (y != board.length - 1) {
-                if (y % getQuadrantDimension().height == getQuadrantDimension().height - 1) {
+                if (y % getQuadrantDimension().height() == getQuadrantDimension().height() - 1) {
                     sb.append("\t");
                     for (int i = 0; i < getDimension() * 13; i++) {
                         sb.append("-");

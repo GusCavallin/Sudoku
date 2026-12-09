@@ -2,6 +2,7 @@ package sudoku.ui;
 
 import sudoku.model.AbstractBoard;
 import sudoku.model.Board;
+import sudoku.model.QuadrantDimension;
 import sudoku.model.exceptions.InvalidValueOnCellException;
 import sudoku.utils.IntTextField;
 import sudoku.utils.Utils;
@@ -22,17 +23,17 @@ public class BoardView
     private IntTextField[][] textFieldMatrix;
     private IntTextField[][][] auxiliaryTextFieldMatrix;
     private String boardName;
-    private Dimension quadrantDimension;
+    private QuadrantDimension quadrantDimension;
     private final KeyListener keyListener;
     private int dimension;
     private int newDimension;
     private Font defaultFont;
     private JPanel outerPanel;
 
-    public BoardView(Dimension quadrantDimension, KeyListener keyListener)
+    public BoardView(QuadrantDimension quadrantDimension, KeyListener keyListener)
     {
         this.quadrantDimension = quadrantDimension;
-        dimension = quadrantDimension.width * quadrantDimension.height;
+        dimension = quadrantDimension.width() * quadrantDimension.height();
         this.keyListener = keyListener;
         init();
     }
@@ -111,9 +112,9 @@ public class BoardView
     public boolean updateView(Game game)
     {
         boolean sizeUpdated = false;
-        if (quadrantDimension.width != game.currentBoard.getQuadrantDimension().width || quadrantDimension.height != game.currentBoard.getQuadrantDimension().height) {
+        if (quadrantDimension.width() != game.currentBoard.getQuadrantDimension().width() || quadrantDimension.height() != game.currentBoard.getQuadrantDimension().height()) {
             quadrantDimension = game.currentBoard.getQuadrantDimension();
-            newDimension = quadrantDimension.width * quadrantDimension.height;
+            newDimension = quadrantDimension.width() * quadrantDimension.height();
             init();
             sizeUpdated = true;
         }
@@ -202,7 +203,7 @@ public class BoardView
 
     private void initIntTextFields()
     {
-        JPanel[][] innerPanels = new JPanel[quadrantDimension.height][quadrantDimension.width]; // Each panel has dimension (x, y). But there are (y, x) panels.
+        JPanel[][] innerPanels = new JPanel[quadrantDimension.height()][quadrantDimension.width()]; // Each panel has dimension (x, y). But there are (y, x) panels.
 
         for (int y = 0; y < dimension; y++) {
             for (int x = 0; x < dimension; x++) {
@@ -213,11 +214,11 @@ public class BoardView
                 } else {
                     textFieldMatrix[x][y].setUpperLimit(dimension);
                 }
-                if (innerPanels[x/quadrantDimension.width][y/quadrantDimension.height] == null) {
+                if (innerPanels[x/quadrantDimension.width()][y/quadrantDimension.height()] == null) {
                     JPanel p = new JPanel();
-                    p.setLayout(new GridLayout(0, quadrantDimension.width)); // As many columns as the Width (X) of the quadrant
+                    p.setLayout(new GridLayout(0, quadrantDimension.width())); // As many columns as the Width (X) of the quadrant
                     outerPanel.add(p);
-                    innerPanels[x/quadrantDimension.width][y/quadrantDimension.height] = p;
+                    innerPanels[x/quadrantDimension.width()][y/quadrantDimension.height()] = p;
                 }
 
 //                IntTextField t1 = newIntTextField();
@@ -244,8 +245,8 @@ public class BoardView
                 c.gridheight = 3;
                 panel.add(textFieldMatrix[x][y], c);
 
-//                innerPannels[x/quadrantDimension.width][y/quadrantDimension.height].add(textFieldMatrix[x][y]);   // Used to have only one text field.
-                innerPanels[x/quadrantDimension.width][y/quadrantDimension.height].add(panel);
+//                innerPannels[x/quadrantDimension.width()][y/quadrantDimension.height()].add(textFieldMatrix[x][y]);   // Used to have only one text field.
+                innerPanels[x/quadrantDimension.width()][y/quadrantDimension.height()].add(panel);
             }
         }
         outerPanel.repaint();
@@ -253,7 +254,7 @@ public class BoardView
 
     private void setOuterPanelLayout()
     {
-        GridLayout gl = new GridLayout(0, quadrantDimension.height); // As many columns as the Height (Y) of the quadrant
+        GridLayout gl = new GridLayout(0, quadrantDimension.height()); // As many columns as the Height (Y) of the quadrant
         gl.setHgap(H_GAP);
         gl.setVgap(V_GAP);
         outerPanel.setLayout(gl);

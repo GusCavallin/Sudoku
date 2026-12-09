@@ -7,6 +7,7 @@ import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
 import sudoku.model.AbstractBoard;
 import sudoku.model.Board;
+import sudoku.model.QuadrantDimension;
 import sudoku.model.exceptions.InvalidValueOnCellException;
 import sudoku.ui.Game;
 
@@ -14,7 +15,6 @@ import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
-import java.awt.Dimension;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -105,7 +105,7 @@ public final class SudokuXmlFormat
                 return (Board) cached;
             }
 
-            Dimension quadrantDimension = readDimension(required(element, "quadrantDimension"));
+            QuadrantDimension quadrantDimension = readDimension(required(element, "quadrantDimension"));
             Element nameElement = child(element, "name");
             String name = nameElement == null ? null : nameElement.getTextContent();
             Board board = new Board(name, quadrantDimension);
@@ -132,15 +132,20 @@ public final class SudokuXmlFormat
             return board;
         }
 
-        Dimension readDimension(Element element)
+        QuadrantDimension readDimension(Element element)
                 throws IOException
         {
             element = resolve(element);
             Object cached = objects.get(element);
             if (cached != null) {
-                return (Dimension) cached;
+                return (QuadrantDimension) cached;
             }
-            Dimension dimension = new Dimension(parseInt(required(element, "width")), parseInt(required(element, "height")));
+            QuadrantDimension dimension;
+            try {
+                dimension = new QuadrantDimension(parseInt(required(element, "width")), parseInt(required(element, "height")));
+            } catch (IllegalArgumentException e) {
+                throw new IOException(e.getMessage(), e);
+            }
             objects.put(element, dimension);
             return dimension;
         }
@@ -234,10 +239,10 @@ public final class SudokuXmlFormat
         }
         out.end("board");
 
-        Dimension quadrantDimension = board.getQuadrantDimension();
+        QuadrantDimension quadrantDimension = board.getQuadrantDimension();
         out.start("quadrantDimension", null);
-        out.text("width", String.valueOf(quadrantDimension.width));
-        out.text("height", String.valueOf(quadrantDimension.height));
+        out.text("width", String.valueOf(quadrantDimension.width()));
+        out.text("height", String.valueOf(quadrantDimension.height()));
         out.end("quadrantDimension");
 
         if (board.getName() != null) {

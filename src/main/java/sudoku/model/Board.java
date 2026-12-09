@@ -1,6 +1,5 @@
 package sudoku.model;
 
-import java.awt.Dimension;
 import sudoku.utils.Point;
 import sudoku.model.exceptions.InvalidValueOnCellException;
 
@@ -26,12 +25,12 @@ public class Board
 //        this(name, new Dimension(quadrantWidth, quadrantHeight));
 //    }
 
-    public Board(Dimension quadrantDimension)
+    public Board(QuadrantDimension quadrantDimension)
     {
         this(null, quadrantDimension);
     }
 
-    public Board(String name, Dimension quadrantDimension)
+    public Board(String name, QuadrantDimension quadrantDimension)
     {
         super(name, quadrantDimension);
         board = new int[getDimension()][getDimension()];
@@ -144,7 +143,7 @@ public class Board
                     sb.append(board[x][y]);
                 }
                 if (x != board[0].length - 1) {
-                    if (x % getQuadrantDimension().width == getQuadrantDimension().width - 1) {
+                    if (x % getQuadrantDimension().width() == getQuadrantDimension().width() - 1) {
                         sb.append(" | ");
                     } else {
                         sb.append(", ");
@@ -154,7 +153,7 @@ public class Board
             sb.append("\n");
 
             if (y != board.length - 1) {
-                if (y % getQuadrantDimension().height == getQuadrantDimension().height - 1) {
+                if (y % getQuadrantDimension().height() == getQuadrantDimension().height() - 1) {
                     sb.append("\t");
                     for (int i = 0; i < getDimension() * 3 + 2; i++) {
                         if ((i + 1) != 0 && (i + 1) % (getDimension() + 1) == 0) {

@@ -34,7 +34,7 @@ if %JAVA_MAJOR% LSS 21 (
 
 rem Find the jar, whatever its version number.
 set "JAR="
-for %%f in (target\sudoku-*.jar) do set "JAR=%%f"
+for %%f in (swing\target\sudoku-*.jar) do set "JAR=%%f"
 if not defined JAR (
     echo The game has not been built yet. Run this first, in this folder:
     echo     mvn clean package

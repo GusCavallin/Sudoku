@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The desktop game: the Swing window and the board and game files (.xml, .gxml).
+  Builds the runnable jar, with core included: java -jar swing/target/sudoku-<version>.jar
+  Run it from the project folder, where conf/sudoku.config is read.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.github.guscavallin</groupId>
+        <artifactId>sudoku-parent</artifactId>
+        <version>8.6.1</version>
+    </parent>
+
+    <artifactId>sudoku</artifactId>
+    <name>Sudoku</name>
+    <description>Sudoku desktop game (Swing).</description>
+
+    <properties>
+        <main.class>sudoku.ui.Sudoku</main.class>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.github.guscavallin</groupId>
+            <artifactId>sudoku-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <artifactId>maven-jar-plugin</artifactId>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <mainClass>${main.class}</mainClass>
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
+
+            <!-- One runnable jar with core inside, as before the modules existed. -->
+            <plugin>
+                <artifactId>maven-shade-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals><goal>shade</goal></goals>
+                        <configuration>
+                            <createDependencyReducedPom>false</createDependencyReducedPom>
+                            <filters>
+                                <!-- Keep this jar's manifest (with Main-Class), not core's. -->
+                                <filter>
+                                    <artifact>io.github.guscavallin:sudoku-core</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/MANIFEST.MF</exclude>
+                                        <exclude>META-INF/maven/**</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Run the game from the sources: mvn compile exec:java (from the project folder) -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <configuration>
+                    <skip>false</skip>
+                    <mainClass>${main.class}</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

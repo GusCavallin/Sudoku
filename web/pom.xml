@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The game's engine (core) compiled by TeaVM for the browser, plus a small test page.
+  Output in target/web:
+    sudoku.js                          JavaScript build (works in every modern browser)
+    wasm/sudoku.wasm                   WebAssembly build (about 3x faster; Chrome 119+, Firefox 120+, Safari 18.2+)
+    wasm/wasm-gc-module-runtime.js     TeaVM's loader for the WebAssembly build
+    index.html, worker.js              test page: generate and solve in a Web Worker
+
+  Try it: jwebserver -d "$PWD/web/target/web" -p 8765   (then open http://localhost:8765)
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.github.guscavallin</groupId>
+        <artifactId>sudoku-parent</artifactId>
+        <version>8.6.1</version>
+    </parent>
+
+    <artifactId>sudoku-web</artifactId>
+    <name>Sudoku web engine</name>
+    <description>The solver and generator compiled by TeaVM to WebAssembly and JavaScript.</description>
+
+    <properties>
+        <web.output>${project.build.directory}/web</web.output>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.github.guscavallin</groupId>
+            <artifactId>sudoku-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.teavm</groupId>
+            <artifactId>teavm-classlib</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.teavm</groupId>
+            <artifactId>teavm-jso</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- The test page. -->
+            <plugin>
+                <artifactId>maven-resources-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>copy-page</id>
+                        <phase>process-classes</phase>
+                        <goals><goal>copy-resources</goal></goals>
+                        <configuration>
+                            <outputDirectory>${web.output}</outputDirectory>
+                            <resources><resource><directory>src/main/web</directory></resource></resources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- TeaVM's WebAssembly loader lives inside the teavm-core jar. -->
+            <plugin>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>copy-wasm-runtime</id>
+                        <phase>process-classes</phase>
+                        <goals><goal>unpack</goal></goals>
+                        <configuration>
+                            <artifactItems>
+                                <artifactItem>
+                                    <groupId>org.teavm</groupId>
+                                    <artifactId>teavm-core</artifactId>
+                                    <version>${teavm.version}</version>
+                                    <includes>org/teavm/backend/wasm/wasm-gc-module-runtime.js</includes>
+                                    <fileMappers>
+                                        <org.codehaus.plexus.components.io.filemappers.FlattenFileMapper/>
+                                    </fileMappers>
+                                </artifactItem>
+                            </artifactItems>
+                            <outputDirectory>${web.output}/wasm</outputDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>org.teavm</groupId>
+                <artifactId>teavm-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>javascript</id>
+                        <phase>process-classes</phase>
+                        <goals><goal>compile</goal></goals>
+                        <configuration>
+                            <mainClass>sudoku.web.SudokuWeb</mainClass>
+                            <targetType>JAVASCRIPT</targetType>
+                            <targetDirectory>${web.output}</targetDirectory>
+                            <targetFileName>sudoku.js</targetFileName>
+                            <jsModuleType>ES2015</jsModuleType>
+                            <minifying>true</minifying>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>wasm</id>
+                        <phase>process-classes</phase>
+                        <goals><goal>compile</goal></goals>
+                        <configuration>
+                            <mainClass>sudoku.web.SudokuWeb</mainClass>
+                            <targetType>WEBASSEMBLY_GC</targetType>
+                            <targetDirectory>${web.output}/wasm</targetDirectory>
+                            <targetFileName>sudoku.wasm</targetFileName>
+                            <minifying>true</minifying>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

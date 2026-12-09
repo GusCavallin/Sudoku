@@ -1,16 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Sudoku: the parent build. Three modules:
+    core   the model, solver, generator and utilities; no Swing, no files.
+           Runs on the JVM and, compiled by TeaVM, in the browser.
+    swing  the desktop game (Swing window, board and game files); the runnable jar.
+    web    core compiled by TeaVM to WebAssembly and JavaScript, for the web app.
+
+  mvn clean package                          builds and tests everything
+  java -jar swing/target/sudoku-<version>.jar  runs the game (from this folder)
+  mvn compile exec:java                      runs the game from the sources
+-->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>io.github.guscavallin</groupId>
-    <artifactId>sudoku</artifactId>
+    <artifactId>sudoku-parent</artifactId>
     <version>8.6.1</version>
-    <packaging>jar</packaging>
+    <packaging>pom</packaging>
 
-    <name>Sudoku</name>
-    <description>Sudoku game with a logic solver and a puzzle generator (Swing).</description>
+    <name>Sudoku (parent)</name>
+    <description>Sudoku game with a logic solver and a puzzle generator.</description>
     <inceptionYear>2006</inceptionYear>
 
     <licenses>
@@ -27,15 +38,26 @@
         </developer>
     </developers>
 
+    <modules>
+        <module>core</module>
+        <module>swing</module>
+        <module>web</module>
+    </modules>
+
     <properties>
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <main.class>sudoku.ui.Sudoku</main.class>
         <junit.version>5.11.4</junit.version>
+        <teavm.version>0.17.0</teavm.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>io.github.guscavallin</groupId>
+                <artifactId>sudoku-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
             <dependency>
                 <groupId>org.junit</groupId>
                 <artifactId>junit-bom</artifactId>
@@ -43,16 +65,23 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+            <dependency>
+                <groupId>org.teavm</groupId>
+                <artifactId>teavm-classlib</artifactId>
+                <version>${teavm.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.teavm</groupId>
+                <artifactId>teavm-jso</artifactId>
+                <version>${teavm.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.teavm</groupId>
+                <artifactId>teavm-core</artifactId>
+                <version>${teavm.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
-
-    <dependencies>
-        <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter</artifactId>
-            <scope>test</scope>
-        </dependency>
-    </dependencies>
 
     <build>
         <pluginManagement>
@@ -78,6 +107,14 @@
                     <version>3.4.2</version>
                 </plugin>
                 <plugin>
+                    <artifactId>maven-shade-plugin</artifactId>
+                    <version>3.6.0</version>
+                </plugin>
+                <plugin>
+                    <artifactId>maven-dependency-plugin</artifactId>
+                    <version>3.8.1</version>
+                </plugin>
+                <plugin>
                     <artifactId>maven-install-plugin</artifactId>
                     <version>3.1.3</version>
                 </plugin>
@@ -86,35 +123,22 @@
                     <version>3.1.3</version>
                 </plugin>
                 <plugin>
+                    <groupId>org.teavm</groupId>
+                    <artifactId>teavm-maven-plugin</artifactId>
+                    <version>${teavm.version}</version>
+                </plugin>
+                <plugin>
+                    <!-- Only the swing module runs something; see swing/pom.xml. -->
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>exec-maven-plugin</artifactId>
                     <version>3.5.0</version>
+                    <configuration>
+                        <skip>true</skip>
+                        <!-- exec:java checks for a main class even when skipping. -->
+                        <mainClass>none</mainClass>
+                    </configuration>
                 </plugin>
             </plugins>
         </pluginManagement>
-
-        <plugins>
-            <!-- Runnable jar: java -jar target/sudoku-<version>.jar
-                 Run it from the project folder, where conf/sudoku.config is read. -->
-            <plugin>
-                <artifactId>maven-jar-plugin</artifactId>
-                <configuration>
-                    <archive>
-                        <manifest>
-                            <mainClass>${main.class}</mainClass>
-                        </manifest>
-                    </archive>
-                </configuration>
-            </plugin>
-
-            <!-- Run the game from the sources: mvn compile exec:java -->
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>exec-maven-plugin</artifactId>
-                <configuration>
-                    <mainClass>${main.class}</mainClass>
-                </configuration>
-            </plugin>
-        </plugins>
     </build>
 </project>

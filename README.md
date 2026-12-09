@@ -23,7 +23,7 @@ mvn clean package
 ```
 
 ```bash
-java -jar target/sudoku-8.6.1.jar
+java -jar swing/target/sudoku-8.6.1.jar
 ```
 
 On Windows, after building once, you can also double-click `Sudoku.bat`. It starts the
@@ -103,15 +103,29 @@ puzzle still solves to the same board.
 
 ## Project layout
 
+The build has three Maven modules:
+
+| Module | Contents |
+|--------|----------|
+| `core` | The engine: `model` (boards and the solver's candidate matrix), `solver` (logic rules and breadth-first search), `generator` (puzzle generator and clue reduction), `utils`. No Swing and no files, so it also runs in the browser |
+| `swing` | The desktop game: `ui` (the Swing window) and `io` (board and game files). Builds the runnable jar, with `core` inside |
+| `web` | `core` compiled by [TeaVM](https://teavm.org) to WebAssembly and JavaScript, for a web version of the game, plus a small test page |
+
+Each module keeps its code in `src/main/java` and its JUnit 5 tests in
+`src/test/java`, with the test puzzles in `src/test/resources`. The `swing`
+module's tests also include three Swing dialog demos to run by hand.
+
+To try the browser build, after `mvn clean package`:
+
+```bash
+jwebserver -d "$PWD/web/target/web" -p 8765
+```
+
+Then open <http://localhost:8765> to generate and solve puzzles with the same
+Java code, running in the browser.
+
 | Path | Contents |
 |------|----------|
-| `src/main/java/sudoku/model` | Boards and the solver's candidate matrix |
-| `src/main/java/sudoku/solver` | Logic rules and breadth-first search |
-| `src/main/java/sudoku/generator` | Puzzle generator and clue reduction |
-| `src/main/java/sudoku/io` | Reading and writing board and game files |
-| `src/main/java/sudoku/ui` | The Swing game |
-| `src/test/java` | JUnit 5 tests, plus three Swing dialog demos to run by hand |
-| `src/test/resources` | Puzzles and solutions used by the tests |
 | `conf/sudoku.config` | Settings |
 | `Sudoku.bat` | Starts the built game on Windows |
 | `out/` | Saved boards and games from over the years |

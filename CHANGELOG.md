@@ -24,7 +24,11 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- `web` module: the solver and generator compiled by TeaVM to WebAssembly and JavaScript, with a test page that generates and solves puzzles in a Web Worker. It gives exactly the same puzzles and solutions as the desktop game.
+
 ### Changed
+- The build is split into three Maven modules: `core` (model, solver, generator, utilities), `swing` (the desktop game and its files) and `web`. The runnable jar is now `swing/target/sudoku-<version>.jar`, still a single jar with everything inside; `Sudoku.bat` and `mvn compile exec:java` work as before.
 - The box size is now `QuadrantDimension`, an immutable record in `sudoku.model`, instead of `java.awt.Dimension`. The solver, generator and model no longer depend on AWT, which also lets them compile for the browser with TeaVM. Board and game files are unchanged.
 - Board generation uses `JavaRandom`, an exact copy of the JDK's `java.util.Random` algorithm, so a seed makes the same puzzle on every platform (TeaVM's `Random` gives other numbers). Every seed still makes the same puzzle as before.
 - The Swing helpers moved out of `sudoku.utils`: `setDefaultFont` and `getDarkerColor` are now in `sudoku.ui.SwingUtils`, and `IntTextField` is in `sudoku.ui`. The model, solver, generator and utilities no longer use Swing or AWT at all.

@@ -15,7 +15,7 @@
         <version>8.6.1</version>
     </parent>
 
-    <artifactId>sudoku</artifactId>
+    <artifactId>sudoku-swing</artifactId>
     <name>Sudoku</name>
     <description>Sudoku desktop game (Swing).</description>
 
@@ -36,6 +36,8 @@
     </dependencies>
 
     <build>
+        <!-- The jar keeps its familiar name: swing/target/sudoku-<version>.jar -->
+        <finalName>sudoku-${project.version}</finalName>
         <plugins>
             <plugin>
                 <artifactId>maven-jar-plugin</artifactId>

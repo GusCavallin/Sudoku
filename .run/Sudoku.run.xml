@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Sudoku" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="sudoku.ui.Sudoku" />
+    <module name="sudoku-swing" />
+    <option name="VM_PARAMETERS" value="-Dswing.aatext=true -Dswing.plaf.metal.controlFont=&quot;Tahoma&quot; -Dswing.plaf.metal.userFont=Tahoma" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

@@ -21,7 +21,9 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
-        <module name="sudoku" />
+        <module name="sudoku-core" />
+        <module name="sudoku-swing" />
+        <module name="sudoku-web" />
       </profile>
     </annotationProcessing>
   </component>

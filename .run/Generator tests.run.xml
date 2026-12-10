@@ -1,0 +1,13 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Generator tests" type="JUnit" factoryName="JUnit">
+    <module name="sudoku-core" />
+    <option name="PACKAGE_NAME" value="sudoku.generator" />
+    <option name="MAIN_CLASS_NAME" value="sudoku.generator.BoardGeneratorTest" />
+    <option name="METHOD_NAME" value="" />
+    <option name="TEST_OBJECT" value="class" />
+    <option name="WORKING_DIRECTORY" value="$MODULE_WORKING_DIR$" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

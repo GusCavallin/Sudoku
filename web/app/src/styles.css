@@ -213,6 +213,26 @@ select:focus-visible {
   font-size: 14px;
 }
 
+/* ---- Game actions ---- */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: var(--board);
+  margin-top: 12px;
+}
+
+.actions button {
+  flex: 1 1 auto;
+}
+
+.actions .secondary {
+  background: var(--bg);
+  color: var(--text);
+  border-color: var(--thin);
+}
+
 /* ---- Status ---- */
 
 .status {

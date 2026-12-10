@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react';
+import { GameActions } from './components/GameActions';
 import { Grid } from './components/Grid';
 import { NewPuzzle } from './components/NewPuzzle';
 import type { PuzzleRequest } from './components/NewPuzzle';
@@ -63,6 +64,7 @@ export function App() {
       <NewPuzzle busy={state.busy || !engine} onGenerate={generate} />
       <Grid state={state} dispatch={dispatch} />
       <NumberPad state={state} dispatch={dispatch} />
+      <GameActions state={state} dispatch={dispatch} />
       <p className="status" role="status" aria-live="polite">
         {error ?? (engine ? state.status : 'Loading the Sudoku engine…')}
       </p>

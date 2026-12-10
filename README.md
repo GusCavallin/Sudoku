@@ -15,6 +15,7 @@ generator. Written by Gustavo Cavallin, from 2006 to today.
 
 - Java 21 or later
 - Maven 3.9 or later, to build
+- Node.js 22.12 or later, only for the browser version (`web/app`)
 
 ## Build and run
 
@@ -109,20 +110,38 @@ The build has three Maven modules:
 |--------|----------|
 | `core` | The engine: `model` (boards and the solver's candidate matrix), `solver` (logic rules and breadth-first search), `generator` (puzzle generator and clue reduction), `utils`. No Swing and no files, so it also runs in the browser |
 | `swing` | The desktop game: `ui` (the Swing window) and `io` (board and game files). Builds the runnable jar, with `core` inside |
-| `web` | `core` compiled by [TeaVM](https://teavm.org) to WebAssembly and JavaScript, for a web version of the game, plus a small test page |
+| `web` | `core` compiled by [TeaVM](https://teavm.org) to WebAssembly and JavaScript, plus `web/app`, the game in the browser |
 
 Each module keeps its code in `src/main/java` and its JUnit 5 tests in
 `src/test/java`, with the test puzzles in `src/test/resources`. The `swing`
 module's tests also include three Swing dialog demos to run by hand.
 
-To try the browser build, after `mvn clean package`:
+## Play in the browser (work in progress)
+
+`web/app` is a React + TypeScript version of the game. Its puzzles and solutions
+come from the same Java engine, compiled to WebAssembly (or JavaScript in older
+browsers) and run in a background worker, so a seed gives the same puzzle as in the
+desktop game. So far you can generate puzzles of any size, play with the keyboard
+or the on-screen number pad, check your progress, show the solution and restart.
+Pencil marks, saving games and installing it as an app are coming.
+
+It needs [Node.js](https://nodejs.org) 22.12 or later. Build the engine once, then
+start the app:
 
 ```bash
-jwebserver -d "$PWD/web/target/web" -p 8765
+mvn -pl web -am package
 ```
 
-Then open <http://localhost:8765> to generate and solve puzzles with the same
-Java code, running in the browser.
+```bash
+cd web/app && npm install && npm run dev
+```
+
+Then open <http://localhost:5173>. `npm test` runs its tests, including a check
+that the engine in the browser makes exactly the desktop game's puzzles, and
+`npm run build` makes a static site in `web/app/dist`.
+
+There is also a bare test page for the engine alone: after `mvn clean package`,
+run `jwebserver -d "$PWD/web/target/web" -p 8765` and open <http://localhost:8765>.
 
 | Path | Contents |
 |------|----------|

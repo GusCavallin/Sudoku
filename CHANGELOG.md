@@ -26,6 +26,7 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
 ### Added
 - `web` module: the solver and generator compiled by TeaVM to WebAssembly and JavaScript, with a test page that generates and solves puzzles in a Web Worker. It gives exactly the same puzzles and solutions as the desktop game.
+- `web/app`: the game in the browser (React + TypeScript), work in progress. Generate puzzles of any size, play with the keyboard or an on-screen number pad, Check progress, Show solution and Restart. Puzzles and solutions come from the Java engine in a Web Worker (WebAssembly, or JavaScript in older browsers).
 
 ### Changed
 - The build is split into three Maven modules: `core` (model, solver, generator, utilities), `swing` (the desktop game and its files) and `web`. The runnable jar is now `swing/target/sudoku-<version>.jar`, still a single jar with everything inside; `Sudoku.bat` and `mvn compile exec:java` work as before.

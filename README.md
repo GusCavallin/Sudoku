@@ -121,9 +121,18 @@ module's tests also include three Swing dialog demos to run by hand.
 `web/app` is a React + TypeScript version of the game. Its puzzles and solutions
 come from the same Java engine, compiled to WebAssembly (or JavaScript in older
 browsers) and run in a background worker, so a seed gives the same puzzle as in the
-desktop game. So far you can generate puzzles of any size, play with the keyboard
-or the on-screen number pad, check your progress, show the solution and restart.
-Pencil marks, saving games and installing it as an app are coming.
+desktop game. It does what the desktop game does:
+
+- generate puzzles of any size, or type in your own and set it as the initial board;
+- play with the keyboard or the on-screen number pad, with pencil marks (P);
+- check your progress, show the solution, restart and resume;
+- open and save the desktop game's board (`.xml`) and game (`.gxml`) files, both ways;
+- keep games in the browser ("My games"); the game on screen comes back when you
+  return;
+- settings like `conf/sudoku.config`'s, and the same "ignore current changes?"
+  questions, asked only when there are unsaved changes.
+
+Installing it as an app and playing offline are coming.
 
 It needs [Node.js](https://nodejs.org) 22.12 or later. Build the engine once, then
 start the app:

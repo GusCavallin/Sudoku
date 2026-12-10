@@ -35,7 +35,7 @@ export function MyGames({ open, games, suggestedName, canSave, onSave, onOpen, o
   const replaces = games.some((g) => g.name === trimmed);
 
   return (
-    <dialog ref={dialog} className="my-games" aria-labelledby="my-games-title" onClose={onClose}>
+    <dialog ref={dialog} className="modal my-games" aria-labelledby="my-games-title" onClose={onClose}>
       <h2 id="my-games-title">My games</h2>
       <p className="hint">Kept in this browser only. To move a game to another device or to the desktop game, use Save game.</p>
 

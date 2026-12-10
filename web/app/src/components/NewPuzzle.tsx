@@ -14,16 +14,18 @@ const SIDES = [2, 3, 4, 5];
  * The desktop game's "Generate board..." (your seed) and "Generate random board",
  * with its New Board choice of box width and height (2 to 5 each).
  */
-export function NewPuzzle({ busy, onGenerate, onEmpty }: {
+export function NewPuzzle({ busy, defaults, onGenerate, onEmpty }: {
   busy: boolean;
+  /** The box size and difficulty to start with, from the settings. */
+  defaults: Pick<PuzzleRequest, 'box' | 'difficulty'>;
   onGenerate: (request: PuzzleRequest) => void;
   /** An empty board of the chosen size, to type in a puzzle from elsewhere. */
   onEmpty: (box: PuzzleRequest['box']) => void;
 }) {
   const [seed, setSeed] = useState('');
-  const [width, setWidth] = useState(3);
-  const [height, setHeight] = useState(3);
-  const [difficulty, setDifficulty] = useState<Difficulty>('MODERATE');
+  const [width, setWidth] = useState(defaults.box.width);
+  const [height, setHeight] = useState(defaults.box.height);
+  const [difficulty, setDifficulty] = useState<Difficulty>(defaults.difficulty);
 
   const seedNumber = /^\d+$/.test(seed.trim()) ? Number(seed.trim()) : null;
   const seedValid = seedNumber !== null && seedNumber <= 2 ** 31 - 1;

@@ -32,6 +32,11 @@ export interface GameState {
    * (as the desktop game backs it up).
    */
   backup: Progress | null;
+  /**
+   * The game as it was last generated, opened or saved, to tell whether there are unsaved
+   * changes (as the desktop game's 8.6.1 does). Null when unknown: then there are.
+   */
+  saved: Baseline | null;
   /** True while the engine generates a puzzle. */
   busy: boolean;
   status: string;
@@ -43,9 +48,16 @@ export interface Progress {
   notes: number[][];
 }
 
+/** The givens, entries and notes: what "unsaved changes" compares. */
+export interface Baseline extends Progress {
+  cells: number[];
+}
+
 /** What the browser keeps of the game on screen, to bring it back next time. */
 export interface Snapshot extends Progress {
   puzzle: Puzzle;
+  /** Missing in snapshots kept before it was added. */
+  saved?: Baseline | null;
   backup: Progress | null;
   solutionShown: boolean;
   pencil: boolean;
@@ -59,6 +71,7 @@ export type GameAction =
   | { type: 'solutionFailed'; name: string; message: string }
   | { type: 'status'; status: string }
   | { type: 'resume' }
+  | { type: 'markSaved' }
   | { type: 'setInitial'; solution: number[] | null }
   | { type: 'clearInitial' }
   | { type: 'restored'; snapshot: Snapshot }
@@ -90,6 +103,7 @@ export const initialState: GameState = {
   mistakes: new Set(),
   solutionShown: false,
   backup: null,
+  saved: null,
   busy: false,
   status: 'Welcome to Sudoku!',
 };
@@ -162,8 +176,24 @@ function hasNotes(notes: number[][]): boolean {
 /** What the browser keeps of the game on screen. */
 export function snapshot(state: GameState): Snapshot | null {
   if (!state.puzzle) return null;
-  const { puzzle, values, notes, backup, solutionShown, pencil } = state;
-  return { puzzle, values, notes, backup, solutionShown, pencil };
+  const { puzzle, values, notes, backup, solutionShown, pencil, saved } = state;
+  return { puzzle, values, notes, backup, solutionShown, pencil, saved };
+}
+
+function baseline(state: GameState): Baseline {
+  return { cells: state.puzzle!.cells.slice(), values: state.values.slice(), notes: state.notes };
+}
+
+/**
+ * Whether the game on screen differs from the one last generated, opened or saved (givens,
+ * entries and notes), so replacing it would lose something. When unsure, it says yes.
+ */
+export function hasUnsavedChanges(state: GameState): boolean {
+  if (!state.puzzle) return false;
+  const { saved } = state;
+  if (!saved) return true;
+  return !sameCells(saved.cells, state.puzzle.cells) || !sameCells(saved.values, state.values)
+    || saved.notes.length !== state.notes.length || saved.notes.some((cell, i) => !sameCells(cell, state.notes[i]));
 }
 
 export function emptyCells(values: number[]): number {
@@ -216,6 +246,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         values,
         notes: emptyNotes(values.length),
         pencil: state.pencil,
+        saved: { cells: action.puzzle.cells.slice(), values: values.slice(), notes: emptyNotes(values.length) },
         status: `'${action.puzzle.name}' is shown. Empty cells: ${emptyCells(values)}`,
       };
     }
@@ -232,6 +263,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
     case 'status':
       return { ...state, status: action.status };
+
+    case 'markSaved':
+      return state.puzzle ? { ...state, saved: baseline(state) } : state;
 
     case 'resume':
       if (!canResume(state)) return state;
@@ -270,13 +304,14 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       };
 
     case 'restored': {
-      const { puzzle, values, notes, backup, solutionShown, pencil } = action.snapshot;
+      const { puzzle, values, notes, backup, solutionShown, pencil, saved } = action.snapshot;
       return {
         ...initialState,
         puzzle,
         values,
         notes,
         backup,
+        saved: saved ?? null,
         solutionShown,
         pencil,
         status: `'${puzzle.name}' is back where you left it. Empty cells: ${emptyCells(values)}`,
@@ -293,6 +328,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         values: action.values.slice(),
         notes: action.notes,
         pencil: state.pencil,
+        saved: { cells: action.puzzle.cells.slice(), values: action.values.slice(), notes: action.notes },
         // A full board is a solved one, as the desktop game takes it.
         solutionShown: emptyCells(action.values) === 0,
         status: action.status,

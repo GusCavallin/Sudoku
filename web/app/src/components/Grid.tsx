@@ -42,9 +42,10 @@ export function Grid({ state, dispatch }: GridProps) {
 
   useEffect(() => {
     const listener = (event: KeyboardEvent) => {
-      // Keys belong to the board, except in form fields and while a dialog is open.
+      // Keys belong to the board, except in form fields and menus, and while a dialog is open.
       const dialogOpen = document.querySelector('dialog[open]') !== null;
-      if (!isFormField(event.target) && !dialogOpen && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      const inMenu = event.target instanceof Element && event.target.closest('.menu') !== null;
+      if (!isFormField(event.target) && !dialogOpen && !inMenu && !event.ctrlKey && !event.metaKey && !event.altKey) {
         onKeyDown(event);
       }
     };

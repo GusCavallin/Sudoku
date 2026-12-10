@@ -29,8 +29,17 @@ const snapshot: Snapshot = {
 describe('the game on screen', () => {
   it('comes back as it was saved', () => {
     const storage = memoryStorage();
+    const saved = { cells: snapshot.puzzle.cells, values: snapshot.puzzle.cells, notes: snapshot.notes };
+    saveSnapshot(storage, { ...snapshot, saved });
+    expect(loadSnapshot(storage)).toEqual({ version: 1, ...snapshot, saved });
+  });
+
+  it('forgets what was last saved when it is missing or makes no sense', () => {
+    const storage = memoryStorage();
     saveSnapshot(storage, snapshot);
-    expect(loadSnapshot(storage)).toEqual({ version: 1, ...snapshot });
+    expect(loadSnapshot(storage)!.saved).toBeNull();
+    saveSnapshot(storage, { ...snapshot, saved: { cells: [1], values: [], notes: [] } });
+    expect(loadSnapshot(storage)!.saved).toBeNull();
   });
 
   it('is nothing when nothing was saved', () => {

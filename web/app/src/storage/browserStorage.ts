@@ -39,7 +39,12 @@ export function saveSnapshot(storage: Storage, snapshot: Snapshot) {
 export function loadSnapshot(storage: Storage): Snapshot | null {
   try {
     const data = JSON.parse(storage.getItem(CURRENT_KEY) ?? 'null');
-    return data?.version === 1 && isSnapshot(data) ? data : null;
+    if (data?.version !== 1 || !isSnapshot(data)) return null;
+    // What was last saved only decides whether to ask before replacing the game: if it does
+    // not make sense, forget it, and the game asks.
+    const n = boardSize(data.puzzle.box);
+    if (!(cellsOf(n)(data.saved?.cells) && cellsOf(n)(data.saved?.values) && notesOf(n)(data.saved?.notes))) data.saved = null;
+    return data;
   } catch {
     return null;
   }
@@ -52,14 +57,18 @@ function isSnapshot(data: Snapshot): boolean {
     return false;
   }
   const n = boardSize(box);
-  const cells = (values: unknown) => Array.isArray(values) && values.length === n * n
-    && values.every((v) => Number.isInteger(v) && v >= 0 && v <= n);
-  const notes = (value: unknown) => Array.isArray(value) && value.length === n * n
-    && value.every((cell) => Array.isArray(cell) && cell.length === NOTE_SLOTS && cell.every((v) => Number.isInteger(v) && v >= 0 && v <= n));
+  const cells = cellsOf(n);
+  const notes = notesOf(n);
   const backupOk = data.backup === null || (cells(data.backup?.values) && notes(data.backup?.notes));
   return cells(puzzle.cells) && cells(data.values) && notes(data.notes) && backupOk
     && typeof data.solutionShown === 'boolean' && typeof data.pencil === 'boolean';
 }
+
+const cellsOf = (n: number) => (values: unknown) => Array.isArray(values) && values.length === n * n
+  && values.every((v) => Number.isInteger(v) && v >= 0 && v <= n);
+
+const notesOf = (n: number) => (value: unknown) => Array.isArray(value) && value.length === n * n
+  && value.every((cell) => Array.isArray(cell) && cell.length === NOTE_SLOTS && cell.every((v) => Number.isInteger(v) && v >= 0 && v <= n));
 
 /* -- My games -- */
 

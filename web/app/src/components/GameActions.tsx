@@ -1,43 +1,42 @@
-import type { Dispatch } from 'react';
 import type { GameAction, GameState } from '../game/game';
 import { canClearInitial, canResume, canSetInitial, hasGivens } from '../game/game';
+import type { MenuItem } from './Menu';
 
 /**
  * The desktop game's Game menu: Check progress, Show solution, Restart game, Resume game, and
  * Set as / Clear initial board, for a puzzle you type in yourself.
  */
-export function GameActions({ state, dispatch, onSetInitial }: {
-  state: GameState;
-  dispatch: Dispatch<GameAction>;
-  /** Setting the initial board asks the engine first whether the board has a solution. */
-  onSetInitial: () => void;
-}) {
+export function gameMenuItems(state: GameState, run: (action: GameAction) => void, onSetInitial: () => void): MenuItem[] {
   const playing = hasGivens(state) && !state.busy;
   const idle = state.puzzle !== null && !state.busy;
+  return [
+    { label: 'Check progress', onSelect: () => run({ type: 'check' }), disabled: !playing },
+    { label: 'Show solution', onSelect: () => run({ type: 'showSolution' }), disabled: !playing || state.solutionShown },
+    { label: 'Restart game', onSelect: () => run({ type: 'restart' }), disabled: !playing },
+    { label: 'Resume game', onSelect: () => run({ type: 'resume' }), disabled: !playing || !canResume(state) },
+    { label: 'Set as initial board', onSelect: onSetInitial, disabled: !idle || !canSetInitial(state) },
+    { label: 'Clear initial board', onSelect: () => run({ type: 'clearInitial' }), disabled: !idle || !canClearInitial(state) },
+  ];
+}
 
+/**
+ * The everyday ones as buttons under the board: the Game menu's first four, plus Set as initial
+ * board while you type in a puzzle of your own.
+ */
+export function GameActions({ state, run, onSetInitial }: {
+  state: GameState;
+  run: (action: GameAction) => void;
+  onSetInitial: () => void;
+}) {
+  const items = gameMenuItems(state, run, onSetInitial);
+  const shown = hasGivens(state) ? items.slice(0, 4) : [items[4]];
   return (
     <div className="actions">
-      <button type="button" disabled={!playing} onClick={() => dispatch({ type: 'check' })}>
-        Check progress
-      </button>
-      <button type="button" disabled={!playing || state.solutionShown} onClick={() => dispatch({ type: 'showSolution' })}>
-        Show solution
-      </button>
-      <button type="button" className="secondary" disabled={!playing} onClick={() => dispatch({ type: 'restart' })}>
-        Restart
-      </button>
-      <button type="button" className="secondary" disabled={!playing || !canResume(state)} onClick={() => dispatch({ type: 'resume' })}>
-        Resume game
-      </button>
-      {hasGivens(state) ? (
-        <button type="button" className="secondary" disabled={!idle || !canClearInitial(state)} onClick={() => dispatch({ type: 'clearInitial' })}>
-          Clear initial board
+      {shown.map((item, i) => (
+        <button key={item.label} type="button" className={i >= 2 ? 'secondary' : undefined} disabled={item.disabled} onClick={item.onSelect}>
+          {item.label}
         </button>
-      ) : (
-        <button type="button" disabled={!idle || !canSetInitial(state)} onClick={onSetInitial}>
-          Set as initial board
-        </button>
-      )}
+      ))}
     </div>
   );
 }

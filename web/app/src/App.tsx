@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { FileActions } from './components/FileActions';
-import { GameActions } from './components/GameActions';
+import { AboutDialog } from './components/AboutDialog';
+import type { Question } from './components/ConfirmDialog';
+import { ConfirmDialog } from './components/ConfirmDialog';
+import { GameActions, gameMenuItems } from './components/GameActions';
+import { Menu } from './components/Menu';
+import { SettingsDialog } from './components/SettingsDialog';
 import { MyGames } from './components/MyGames';
 import { Grid } from './components/Grid';
 import { NewPuzzle } from './components/NewPuzzle';
@@ -12,10 +16,12 @@ import { EngineError } from './engine/types';
 import { boardFileName, gameFileName, loadFile, toBoardFile, toGameFile } from './files/gameFiles';
 import { saveFile } from './files/saveFile';
 import { writeBoard, writeGame } from './files/sudokuFiles';
-import type { GameState } from './game/game';
-import { gameReducer, initialState, noSingleSolution, snapshot } from './game/game';
+import type { GameAction, GameState } from './game/game';
+import { gameReducer, hasUnsavedChanges, initialState, noSingleSolution, snapshot } from './game/game';
 import type { SavedGame } from './storage/browserStorage';
 import { browserStorage, deleteGame, listGames, loadSnapshot, saveGame, saveSnapshot } from './storage/browserStorage';
+import type { Settings } from './storage/settings';
+import { loadSettings, saveSettings } from './storage/settings';
 
 /** Some seeds run out of open cells; a random board just tries another seed, as the desktop game does. */
 const RANDOM_ATTEMPTS = 25;
@@ -43,8 +49,53 @@ export function App() {
   const [state, dispatch] = useReducer(gameReducer, storage, restoredState);
   const [games, setGames] = useState(() => (storage ? listGames(storage) : []));
   const [showGames, setShowGames] = useState(false);
+  const [settings, setSettings] = useState(() => loadSettings(storage));
+  const [showSettings, setShowSettings] = useState(false);
+  const [showAbout, setShowAbout] = useState(false);
+  const [question, setQuestion] = useState<Question | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
   const generation = useRef(0);
   const restored = useRef(state.puzzle !== null);
+
+  const changeSettings = (changed: Settings) => {
+    setSettings(changed);
+    try {
+      if (storage) saveSettings(storage, changed);
+    } catch {
+      // Not kept: they still apply until the page closes.
+    }
+  };
+
+  /**
+   * As the desktop game: when the setting is on and the game has unsaved changes, asks
+   * "Are you sure you want to <action> (and ignore current changes)?". True to go ahead.
+   */
+  const confirmed = (ask: boolean, action: string): Promise<boolean> => {
+    if (!ask || !hasUnsavedChanges(state)) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      let answered = false;
+      setQuestion({
+        action,
+        answer: (yes) => {
+          if (answered) return;
+          answered = true;
+          setQuestion(null);
+          resolve(yes);
+        },
+      });
+    });
+  };
+
+  /** Game actions that can lose changes ask first, as their settings say. */
+  const run = async (action: GameAction) => {
+    const asks: Partial<Record<GameAction['type'], [boolean, string]>> = {
+      restart: [settings.confirm.restart, 'restart the game'],
+      showSolution: [settings.confirm.showSolution, 'see the solution'],
+      clearInitial: [settings.confirm.clearInitialBoard, 'clear the initial board'],
+    };
+    const ask = asks[action.type];
+    if (!ask || (await confirmed(...ask))) dispatch(action);
+  };
 
   /** Finds the solution in the background, for Check progress and Show solution. */
   const solveInBackground = useCallback(
@@ -63,7 +114,7 @@ export function App() {
   );
 
   const generate = useCallback(
-    async (request: PuzzleRequest) => {
+    async (request: PuzzleRequest, retry: boolean) => {
       if (!engine) return;
       const run = ++generation.current;
       for (let attempt = 1; attempt <= RANDOM_ATTEMPTS; attempt++) {
@@ -76,7 +127,7 @@ export function App() {
           await solveInBackground(puzzle);
           return;
         } catch (e) {
-          if (request.seed === null && e instanceof EngineError && e.kind === 'NoMoreOpenCellsException') {
+          if (request.seed === null && retry && e instanceof EngineError && e.kind === 'NoMoreOpenCellsException') {
             continue;
           }
           const reason = e instanceof EngineError && e.kind === 'NoMoreOpenCellsException'
@@ -105,14 +156,23 @@ export function App() {
     [solveInBackground],
   );
 
-  const open = useCallback(
-    async (file: File) => openXml(file.name, await file.text(), `The file you selected (${file.name})`),
-    [openXml],
-  );
+  const open = async (file: File) => openXml(file.name, await file.text(), `The file you selected (${file.name})`);
+
+  /* -- Starting another game asks first when the game on screen has unsaved changes -- */
+
+  const newGame = async (request: PuzzleRequest) => {
+    const action = request.seed === null ? 'generate a random board' : 'generate a board';
+    if (await confirmed(settings.confirm.newGame, action)) generate(request, settings.retryOnGenerationError);
+  };
+
+  const chooseFile = async () => {
+    if (await confirmed(settings.confirm.newGame, 'open another game')) fileInput.current?.click();
+  };
 
   /* -- A puzzle typed in -- */
 
-  const emptyBoard = (box: Puzzle['box']) => {
+  const emptyBoard = async (box: Puzzle['box']) => {
+    if (!(await confirmed(settings.confirm.newGame, 'create a new board'))) return;
     const n = box.width * box.height;
     const cells = new Array<number>(n * n).fill(0);
     const name = 'New Empty Board';
@@ -147,6 +207,7 @@ export function App() {
   const keepGame = (name: string) => {
     try {
       setGames(saveGame(storage!, name, writeGame(toGameFile(state))));
+      dispatch({ type: 'markSaved' });
       dispatch({ type: 'status', status: `'${name}' saved in this browser.` });
       setShowGames(false);
     } catch (e) {
@@ -154,8 +215,9 @@ export function App() {
     }
   };
 
-  const openKept = (game: SavedGame) => {
+  const openKept = async (game: SavedGame) => {
     setShowGames(false);
+    if (!(await confirmed(settings.confirm.newGame, 'open another game'))) return;
     openXml(`${game.name}.gxml`, game.gxml, `The saved game '${game.name}'`);
   };
 
@@ -190,6 +252,7 @@ export function App() {
         : [gameFileName(state), writeGame(toGameFile(state)), 'Sudoku games in progress'];
       try {
         const result = await saveFile(fileName, xml, description);
+        if (result.saved !== 'cancelled') dispatch({ type: 'markSaved' });
         if (result.saved === 'picked') dispatch({ type: 'status', status: `'${name}' ${kind} saved.` });
         if (result.saved === 'downloaded') dispatch({ type: 'status', status: `'${name}' ${kind} saved to your downloads as ${result.name}.` });
       } catch (e) {
@@ -199,51 +262,90 @@ export function App() {
     [state],
   );
 
-  // When the page opens: the game from last time, or else a random 9×9 puzzle, as the desktop
-  // game generates one at start-up.
+  // Leaving the page with unsaved changes: the browser's own "Leave site?" warning, when the
+  // setting asks for it (the desktop game's confirm_quit).
+  useEffect(() => {
+    if (!settings.confirm.leave || !hasUnsavedChanges(state)) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [settings.confirm.leave, state]);
+
+  // When the page opens: the game from last time, or else a random puzzle, as the desktop game
+  // generates one at start-up (when the settings say so).
   useEffect(() => {
     if (!engine) return;
     if (restored.current) {
       solveInBackground(state.puzzle!);
-    } else {
-      generate({ seed: null, box: { width: 3, height: 3 }, difficulty: 'MODERATE' });
+    } else if (settings.generateOnStartUp) {
+      generate({ seed: null, box: settings.box, difficulty: settings.difficulty }, settings.retryOnGenerationError);
     }
     // Only once the engine is there; later changes to the game do not start this again.
   }, [engine]);
+
+  const canSave = state.puzzle !== null && !state.busy;
+  const engineName = kind && (kind === 'wasm' ? 'WebAssembly' : 'JavaScript');
 
   return (
     <main className="app">
       <header>
         <h1>Sudoku</h1>
+        <nav className="menu-bar" aria-label="Menu">
+          <Menu
+            label="File"
+            items={[
+              { label: 'Open file…', onSelect: chooseFile, disabled: state.busy },
+              { label: 'Save board', onSelect: () => save('board'), disabled: !canSave },
+              { label: 'Save game', onSelect: () => save('game'), disabled: !canSave },
+              ...(storage ? [{ label: 'My games…', onSelect: () => setShowGames(true), disabled: state.busy }] : []),
+            ]}
+          />
+          <Menu label="Game" items={gameMenuItems(state, run, setInitial)} />
+          <button type="button" className="menu-button" onClick={() => setShowSettings(true)}>Settings</button>
+          <button type="button" className="menu-button" onClick={() => setShowAbout(true)}>About</button>
+        </nav>
       </header>
-      <NewPuzzle busy={state.busy || !engine} onGenerate={generate} onEmpty={emptyBoard} />
+      <NewPuzzle
+        key={JSON.stringify([settings.box, settings.difficulty])}
+        busy={state.busy || !engine}
+        defaults={settings}
+        onGenerate={newGame}
+        onEmpty={emptyBoard}
+      />
       <Grid state={state} dispatch={dispatch} />
       <NumberPad state={state} dispatch={dispatch} />
-      <GameActions state={state} dispatch={dispatch} onSetInitial={setInitial} />
-      <FileActions
-        state={state}
-        onOpen={open}
-        onSaveBoard={() => save('board')}
-        onSaveGame={() => save('game')}
-        onMyGames={storage ? () => setShowGames(true) : undefined}
+      <GameActions state={state} run={run} onSetInitial={setInitial} />
+      <p className="status" role="status" aria-live="polite">
+        {error ?? (engine ? state.status : 'Loading the Sudoku engine…')}
+      </p>
+      <footer>
+        Puzzles and solutions by the game's own Java engine{engineName && <> ({engineName})</>}.
+      </footer>
+
+      <input
+        ref={fileInput}
+        type="file"
+        accept=".xml,.gxml,application/xml,text/xml"
+        hidden
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = ''; // so the same file can be opened again
+          if (file) open(file);
+        }}
       />
       <MyGames
         open={showGames}
         games={games}
         suggestedName={state.puzzle?.name ?? ''}
-        canSave={state.puzzle !== null && !state.busy}
+        canSave={canSave}
         onSave={keepGame}
         onOpen={openKept}
         onDelete={forgetGame}
         onClose={() => setShowGames(false)}
       />
-      <p className="status" role="status" aria-live="polite">
-        {error ?? (engine ? state.status : 'Loading the Sudoku engine…')}
-      </p>
-      <footer>
-        Puzzles and solutions by the game's own Java engine
-        {kind && <> ({kind === 'wasm' ? 'WebAssembly' : 'JavaScript'})</>}.
-      </footer>
+      <SettingsDialog open={showSettings} settings={settings} onChange={changeSettings} onClose={() => setShowSettings(false)} />
+      <AboutDialog open={showAbout} engine={engineName} onClose={() => setShowAbout(false)} />
+      <ConfirmDialog question={question} />
     </main>
   );
 }

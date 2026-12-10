@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canClearInitial, canResume, canSetInitial, gameReducer, hasGivens, initialState, isEditable, snapshot, toggleNote, typeDigit, visibleNotes } from './game';
+import { canClearInitial, canResume, canSetInitial, gameReducer, hasGivens, hasUnsavedChanges, initialState, isEditable, snapshot, toggleNote, typeDigit, visibleNotes } from './game';
 import type { GameState } from './game';
 import type { Puzzle } from '../engine/types';
 
@@ -314,5 +314,37 @@ describe('a puzzle typed in', () => {
 
   it('cannot clear the initial board of a full board', () => {
     expect(canClearInitial(play(started(), { type: 'showSolution' }))).toBe(false);
+  });
+});
+
+describe('unsaved changes', () => {
+  it('has none right after a puzzle is generated or opened', () => {
+    expect(hasUnsavedChanges(started())).toBe(false);
+    expect(hasUnsavedChanges(initialState)).toBe(false);
+  });
+
+  it('has some after an entry or a note, and none once that is undone', () => {
+    const entered = play(started(), { type: 'select', index: 1 }, { type: 'input', digit: 2 });
+    expect(hasUnsavedChanges(entered)).toBe(true);
+    expect(hasUnsavedChanges(play(entered, { type: 'erase' }))).toBe(false);
+    const noted = play(started(), { type: 'select', index: 1 }, { type: 'togglePencil' }, { type: 'input', digit: 2 });
+    expect(hasUnsavedChanges(noted)).toBe(true);
+  });
+
+  it('has none once saved', () => {
+    const entered = play(started(), { type: 'select', index: 1 }, { type: 'input', digit: 2 }, { type: 'markSaved' });
+    expect(hasUnsavedChanges(entered)).toBe(false);
+  });
+
+  it('counts showing the solution as a change, as the desktop game does', () => {
+    expect(hasUnsavedChanges(play(started(), { type: 'showSolution' }))).toBe(true);
+  });
+
+  it('comes back with the game from last time', () => {
+    const entered = play(started(), { type: 'select', index: 1 }, { type: 'input', digit: 2 });
+    const restored = gameReducer(initialState, { type: 'restored', snapshot: snapshot(entered)! });
+    expect(hasUnsavedChanges(restored)).toBe(true);
+    const savedThenRestored = gameReducer(initialState, { type: 'restored', snapshot: snapshot(play(entered, { type: 'markSaved' }))! });
+    expect(hasUnsavedChanges(savedThenRestored)).toBe(false);
   });
 });

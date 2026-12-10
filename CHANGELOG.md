@@ -3,7 +3,7 @@ title: Sudoku Changelog
 author: Gustavo Cavallin
 co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
 created: 2026-11-05
-covers: 1.0 (2006-07-13) to 8.6.1 (2026-11-05)
+covers: 1.0 (2006-07-13) to 8.7.0 (2026-12-10)
 sources: _Zips version archives, VERSION constants and code comments
 ---
 
@@ -22,17 +22,25 @@ and judgement calls.
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
-## [Unreleased]
+## [8.7.0] - 2026-12-10
+Sudoku in the browser: <https://guscavallin.github.io/Sudoku/>, installable and offline.
 
 ### Added
 - `web` module: the solver and generator compiled by TeaVM to WebAssembly and JavaScript, with a test page that generates and solves puzzles in a Web Worker. It gives exactly the same puzzles and solutions as the desktop game.
-- `web/app`: the game in the browser (React + TypeScript), work in progress. Puzzles and solutions come from the Java engine in a Web Worker (WebAssembly, or JavaScript in older browsers). It has the desktop game's features:
+- `web/app`: the game in the browser (React + TypeScript), published at <https://guscavallin.github.io/Sudoku/>. Puzzles and solutions come from the Java engine in a Web Worker (WebAssembly, or JavaScript in older browsers). It has the desktop game's features:
   - generate puzzles of any size, or type one in on an empty board and *Set as initial board* (and *Clear initial board*);
   - play with the keyboard or an on-screen number pad, with pencil marks (three per cell, as the desktop game);
   - *Check progress*, *Show solution*, *Restart game* and *Resume game*;
   - open and save board (`.xml`) and game (`.gxml`) files, read and written exactly as the desktop game does;
   - games kept in the browser (*My games*), and the game on screen comes back when the page opens again;
   - settings like `conf/sudoku.config`'s, and its confirmations, asked only when there are unsaved changes.
+- Pencil marks in the browser are quicker to use:
+  - switch pencil mode with the Pencil key, P or Space, or by right-clicking (or pressing and holding) a cell; the selected cell's ring is dashed in pencil mode;
+  - in pencil mode, a digit on a cell holding your number replaces the number with that note;
+  - each of the three notes keeps its place in the cell (left, middle, right), so adding one does not move the others;
+  - on boards up to 9×9 the digits, Erase and Pencil share one row; every button has a tooltip.
+- The browser version installs as an app (manifest and icons), plays offline after the first visit, engines included, and offers to reload when a new version is out (a service worker made by the build).
+- GitHub Actions builds and tests the Java game and the web app on every push and pull request, and publishes the web app to GitHub Pages when `main` changes.
 
 ### Changed
 - The build is split into three Maven modules: `core` (model, solver, generator, utilities), `swing` (the desktop game and its files) and `web`. The runnable jar is now `swing/target/sudoku-<version>.jar`, still a single jar with everything inside; `Sudoku.bat` and `mvn compile exec:java` work as before.

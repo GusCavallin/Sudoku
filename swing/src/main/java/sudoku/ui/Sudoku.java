@@ -296,7 +296,7 @@ public class Sudoku
     private static final String SAVE_STEP_BY_STEP_SOLUTION = "Save step-by-step solution";
     private static final String ABOUT = "About";
 
-    public static final String VERSION = "8.6.1";
+    public static final String VERSION = "8.7.0";
 //    public static final String VERSION_DATE = "April 6, 2011"; // 6.0
 //    public static final String VERSION_DATE = "November 8, 2014"; // 6.1
 //    public static final String VERSION_DATE = "November 10, 2014"; // 6.5 - Updated solver.
@@ -307,5 +307,6 @@ public class Sudoku
 //    public static final String VERSION_DATE = "October 12, 2018"; // 8.5 - last used folder added. Default settings were specified (no property file needed).
 //    public static final String VERSION_DATE = "February 1, 2022"; // 8.5.1 - Some minor changes to remove warnings
 //    public static final String VERSION_DATE = "November 5, 2026"; // 8.6.0 - Builds with Maven and runs on Java 21+. XStream replaced by a built-in XML reader/writer. JUnit tests.
-    public static final String VERSION_DATE = "November 5, 2026"; // 8.6.1 - Asks to ignore changes only when there are unsaved changes.
+//    public static final String VERSION_DATE = "November 5, 2026"; // 8.6.1 - Asks to ignore changes only when there are unsaved changes.
+    public static final String VERSION_DATE = "December 10, 2026"; // 8.7.0 - The game in the browser (web/app), installable and offline. Core split into Maven modules.
 }

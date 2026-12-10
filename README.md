@@ -1,7 +1,10 @@
 # Sudoku
 
-A Sudoku game for the desktop (Java Swing) with its own logic solver and puzzle
-generator. Written by Gustavo Cavallin, from 2006 to today.
+A Sudoku game for the desktop (Java Swing) and the browser, with its own logic solver
+and puzzle generator. Written by Gustavo Cavallin, from 2006 to today.
+
+**Play it in your browser: <https://guscavallin.github.io/Sudoku/>**. You can install it
+as an app, and it works offline.
 
 - **Play** puzzles of many sizes: boxes from 2×2 to 5×5, so boards from 4×4 to 25×25,
   including 6×6 with 2×3 boxes.
@@ -24,7 +27,7 @@ mvn clean package
 ```
 
 ```bash
-java -jar swing/target/sudoku-8.6.1.jar
+java -jar swing/target/sudoku-8.7.0.jar
 ```
 
 On Windows, after building once, you can also double-click `Sudoku.bat`. It starts the
@@ -116,15 +119,16 @@ Each module keeps its code in `src/main/java` and its JUnit 5 tests in
 `src/test/java`, with the test puzzles in `src/test/resources`. The `swing`
 module's tests also include three Swing dialog demos to run by hand.
 
-## Play in the browser (work in progress)
+## Play in the browser
 
-`web/app` is a React + TypeScript version of the game. Its puzzles and solutions
+Open <https://guscavallin.github.io/Sudoku/>. `web/app` is a React + TypeScript version of the game. Its puzzles and solutions
 come from the same Java engine, compiled to WebAssembly (or JavaScript in older
 browsers) and run in a background worker, so a seed gives the same puzzle as in the
 desktop game. It does what the desktop game does:
 
 - generate puzzles of any size, or type in your own and set it as the initial board;
-- play with the keyboard or the on-screen number pad, with pencil marks (P);
+- play with the keyboard or the on-screen number pad, with pencil marks: switch with the
+  Pencil key, P or Space, or right-click (or press and hold) a cell;
 - check your progress, show the solution, restart and resume;
 - open and save the desktop game's board (`.xml`) and game (`.gxml`) files, both ways;
 - keep games in the browser ("My games"); the game on screen comes back when you
@@ -132,7 +136,10 @@ desktop game. It does what the desktop game does:
 - settings like `conf/sudoku.config`'s, and the same "ignore current changes?"
   questions, asked only when there are unsaved changes.
 
-Installing it as an app and playing offline are coming.
+Your browser can install it as an app, with its own icon and window ("Install" or "Add
+to Home Screen"). After the first visit it works offline, generating puzzles included,
+and when a new version is out it offers to reload. Games stay in the browser of each
+device; use Save game and Open file to move one between devices.
 
 It needs [Node.js](https://nodejs.org) 22.12 or later. Build the engine once, then
 start the app:
@@ -147,7 +154,13 @@ cd web/app && npm install && npm run dev
 
 Then open <http://localhost:5173>. `npm test` runs its tests, including a check
 that the engine in the browser makes exactly the desktop game's puzzles, and
-`npm run build` makes a static site in `web/app/dist`.
+`npm run build` makes a static site in `web/app/dist`. Set `BASE_PATH` when it is
+served from a subfolder, as GitHub Pages does (`BASE_PATH=/Sudoku/ npm run build`).
+`npm run preview` serves the build, with offline play, which the dev server leaves out.
+
+Every push and pull request is built and tested by GitHub Actions
+([`.github/workflows/build.yml`](.github/workflows/build.yml)), and each change to
+`main` is published to GitHub Pages.
 
 There is also a bare test page for the engine alone: after `mvn clean package`,
 run `jwebserver -d "$PWD/web/target/web" -p 8765` and open <http://localhost:8765>.

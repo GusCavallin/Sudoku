@@ -336,6 +336,20 @@ describe('unsaved changes', () => {
     expect(hasUnsavedChanges(entered)).toBe(false);
   });
 
+  it('counts the game kept for Resume after Restart', () => {
+    const entered = play(started(), { type: 'select', index: 1 }, { type: 'input', digit: 2 });
+    expect(hasUnsavedChanges(play(entered, { type: 'restart' }))).toBe(true);
+    expect(hasUnsavedChanges(play(entered, { type: 'showSolution' }, { type: 'restart' }))).toBe(true);
+  });
+
+  it('has none after Restart of a game without progress, or of a saved one', () => {
+    expect(hasUnsavedChanges(play(started(), { type: 'restart' }))).toBe(false);
+    const saved = play(started(), { type: 'select', index: 1 }, { type: 'input', digit: 2 }, { type: 'markSaved' });
+    const restarted = play(saved, { type: 'restart' });
+    expect(hasUnsavedChanges(restarted)).toBe(true); // the screen differs from the saved game
+    expect(hasUnsavedChanges(play(restarted, { type: 'resume' }))).toBe(false);
+  });
+
   it('counts showing the solution as a change, as the desktop game does', () => {
     expect(hasUnsavedChanges(play(started(), { type: 'showSolution' }))).toBe(true);
   });

@@ -185,15 +185,18 @@ function baseline(state: GameState): Baseline {
 }
 
 /**
- * Whether the game on screen differs from the one last generated, opened or saved (givens,
- * entries and notes), so replacing it would lose something. When unsure, it says yes.
+ * Whether replacing the game would lose something not saved: the game on screen differs from
+ * the one last generated, opened or saved (givens, entries and notes), or the game kept for
+ * Resume game does (after Restart or Show solution, the screen alone does not tell).
+ * When unsure, it says yes.
  */
 export function hasUnsavedChanges(state: GameState): boolean {
   if (!state.puzzle) return false;
-  const { saved } = state;
+  const { saved, backup } = state;
   if (!saved) return true;
-  return !sameCells(saved.cells, state.puzzle.cells) || !sameCells(saved.values, state.values)
-    || saved.notes.length !== state.notes.length || saved.notes.some((cell, i) => !sameCells(cell, state.notes[i]));
+  const differs = (progress: Progress) => !sameCells(saved.values, progress.values)
+    || saved.notes.length !== progress.notes.length || saved.notes.some((cell, i) => !sameCells(cell, progress.notes[i]));
+  return !sameCells(saved.cells, state.puzzle.cells) || differs(state) || (backup !== null && differs(backup));
 }
 
 export function emptyCells(values: number[]): number {

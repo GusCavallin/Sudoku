@@ -356,10 +356,15 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         return state;
       }
       if (state.pencil) {
-        // Notes go on empty cells only.
-        return state.values[state.selected] === 0
-          ? withNotes(state, state.selected, toggleNote(state.notes[state.selected], action.digit))
-          : state;
+        const index = state.selected;
+        if (state.values[index] === 0) {
+          return withNotes(state, index, toggleNote(state.notes[index], action.digit));
+        }
+        // A number of yours gives way to the note: the number goes, the digit becomes a note
+        // (kept if the cell's notes already have it, rather than toggled away).
+        const cleared = withValue(state, index, 0);
+        const notes = cleared.notes[index];
+        return notes.includes(action.digit) ? cleared : withNotes(cleared, index, toggleNote(notes, action.digit));
       }
       return withValue(state, state.selected, action.digit);
 

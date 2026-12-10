@@ -168,11 +168,30 @@ describe('pencil marks', () => {
     expect(s.notes[1]).toEqual([0, 0, 0]);
   });
 
-  it('keeps notes off given cells and off a filled cell', () => {
-    let s = play(started(), { type: 'togglePencil' }, { type: 'select', index: 0 }, { type: 'input', digit: 2 });
+  it('keeps notes off given cells', () => {
+    const s = play(started(), { type: 'togglePencil' }, { type: 'select', index: 0 }, { type: 'input', digit: 2 });
     expect(s.notes[0]).toEqual([0, 0, 0]);
-    s = play(s, { type: 'togglePencil' }, { type: 'select', index: 1 }, { type: 'input', digit: 2 }, { type: 'togglePencil' }, { type: 'input', digit: 3 });
-    expect(s.notes[1]).toEqual([0, 0, 0]);
+    expect(s.values[0]).toBe(1);
+  });
+
+  it('replaces a number of yours with the note', () => {
+    const numbered = play(started(), { type: 'select', index: 1 }, { type: 'input', digit: 2 }, { type: 'togglePencil' });
+    const s = play(numbered, { type: 'input', digit: 3 });
+    expect(s.values[1]).toBe(0);
+    expect(visibleNotes(s, 1)).toEqual([3]);
+  });
+
+  it('keeps a note the cell already had when its number gives way to it', () => {
+    const s = play(started(), { type: 'select', index: 1 }, { type: 'togglePencil' }, { type: 'input', digit: 3 },
+      { type: 'togglePencil' }, { type: 'input', digit: 2 }, { type: 'togglePencil' }, { type: 'input', digit: 3 });
+    expect(s.values[1]).toBe(0);
+    expect(visibleNotes(s, 1)).toEqual([3]);
+  });
+
+  it('clears the wrong mark of a number that gives way to a note', () => {
+    const wrong = play(started(), { type: 'select', index: 1 }, { type: 'input', digit: 3 }, { type: 'check' });
+    expect(wrong.mistakes.has(1)).toBe(true);
+    expect(play(wrong, { type: 'togglePencil' }, { type: 'input', digit: 2 }).mistakes.has(1)).toBe(false);
   });
 
   it('clears notes on Restart and Show solution, as the desktop game does', () => {

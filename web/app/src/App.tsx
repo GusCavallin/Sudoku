@@ -339,9 +339,6 @@ export function App() {
           <button type="button" onClick={reloadForUpdate} title="Switch to the new version now; your game is kept">Reload</button>
         </p>
       )}
-      <footer>
-        Puzzles and solutions by the game's own Java engine{engineName && <> ({engineName})</>}.
-      </footer>
 
       <input
         ref={fileInput}

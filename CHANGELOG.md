@@ -3,7 +3,7 @@ title: Sudoku Changelog
 author: Gustavo L. Cavallin
 co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
 created: 2026-11-05
-covers: 1.0 (2006-07-13) to 8.7.0 (2026-12-10)
+covers: 1.0 (2006-07-13) to 8.8.0 (2026-12-10)
 sources: _Zips version archives, VERSION constants and code comments
 ---
 
@@ -22,10 +22,16 @@ and judgement calls.
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
-## [Unreleased]
+## [8.8.0] - 2026-12-10
+Boards of every size generate, up to 25×25.
+
+### Fixed
+- Generating a board could fail with "no more open cells", and on large boards it nearly always did: no 20×20 or 25×25 board could be generated, and 86% of 16×16 seeds failed (random boards retried with other seeds, mostly in vain). Adding random clues could place one that still looked possible but left the board with no solution, and every clue after it failed. When that happens, the generator now starts again and takes its clues from a random complete solution, so it cannot get stuck. Every seed that made a puzzle before still makes exactly the same puzzle; seeds that failed now make one. A 20×20 board takes about 10 seconds on the desktop and half a minute in the browser; a 25×25 board about a minute on the desktop and one or two in the browser.
 
 ### Added
 - The browser version's About shows the license (PolyForm Noncommercial 1.0.0, linked) and the copyright notice.
+- The browser version has a Stop button while a board is generated, and its status line says what to expect for large boards. A random board tries 10 seeds at most instead of 25.
+- `RandomSolution`, a random complete solution for the generator to fall back on, and tests that pin 198 puzzles from 8.7.0 cell by cell (`baseline-8.7.0.txt`). The 20×20 and 25×25 tests are tagged `slow` and run with `mvn test -DexcludedGroups= -Dgroups=slow`.
 
 ### Changed
 - The author is named Gustavo L. Cavallin throughout: the `@author` tags in the code, the license's Required Notice, the README and the Maven developer name, as the About boxes already did.

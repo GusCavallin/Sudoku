@@ -312,12 +312,24 @@ select:focus-visible {
 .notes {
   position: absolute;
   inset: 2px 3px auto 3px;
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   font-size: calc(var(--board) / var(--size) * 0.24);
   line-height: 1;
   color: var(--muted);
   font-weight: 400;
+}
+
+.notes > :nth-child(1) {
+  text-align: left;
+}
+
+.notes > :nth-child(2) {
+  text-align: center;
+}
+
+.notes > :nth-child(3) {
+  text-align: right;
 }
 
 /* ---- Game actions ---- */

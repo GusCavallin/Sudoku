@@ -204,8 +204,10 @@ export function Grid({ state, dispatch }: GridProps) {
                 onPointerLeave={cancelHold}
               >
                 {value ? value : notes.length > 0 && (
+                  // Each slot keeps its place (left, middle, right), so a note does not move
+                  // when another is added.
                   <span className="notes" aria-hidden="true">
-                    {notes.map((note, k) => <span key={k}>{note}</span>)}
+                    {state.notes[i].map((note, k) => <span key={k}>{note || ''}</span>)}
                   </span>
                 )}
               </div>

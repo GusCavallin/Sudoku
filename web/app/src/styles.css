@@ -1,10 +1,20 @@
 :root {
   --bg: #ffffff;
+  --surface: #f5f7fa;
   --text: #1f2933;
   --muted: #52606d;
   --line: #3e4c59;
   --thin: #cbd2d9;
   --given-bg: #e8f1fd;
+  --peer-bg: #f0f4f8;
+  --selected-bg: #fff3c4;
+  --selected-ring: #d08a1e;
+  --mistake-bg: #fde2e1;
+  --mistake-text: #b42318;
+  --entry: #2563c4;
+  --button-bg: #1f2933;
+  --button-text: #ffffff;
+  --radius: 6px;
   color-scheme: light dark;
   font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
 }
@@ -12,12 +22,25 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #14181d;
+    --surface: #1c2229;
     --text: #e4e7eb;
     --muted: #9aa5b1;
     --line: #9aa5b1;
     --thin: #3e4c59;
     --given-bg: #1f2a3a;
+    --peer-bg: #1a2028;
+    --selected-bg: #4a3b12;
+    --selected-ring: #e0a43c;
+    --mistake-bg: #4a1d1b;
+    --mistake-text: #ff8a80;
+    --entry: #7fb2ff;
+    --button-bg: #e4e7eb;
+    --button-text: #14181d;
   }
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
@@ -27,7 +50,8 @@ body {
 }
 
 .app {
-  max-width: 560px;
+  --board: min(100vw - 32px, 520px);
+  max-width: 552px;
   margin: 0 auto;
   padding: 16px;
 }
@@ -37,12 +61,89 @@ h1 {
   margin: 0 0 12px;
 }
 
+/* ---- New puzzle ---- */
+
+.new-puzzle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  align-items: end;
+  margin-bottom: 14px;
+}
+
+.new-puzzle label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.box-size {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text);
+}
+
+input,
+select,
+button {
+  font: inherit;
+  font-size: 14px;
+  padding: 6px 8px;
+  border: 1px solid var(--thin);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.new-puzzle input {
+  width: 110px;
+}
+
+button {
+  cursor: pointer;
+  background: var(--button-bg);
+  color: var(--button-text);
+  border-color: var(--button-bg);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--selected-ring);
+  outline-offset: 1px;
+}
+
+/* ---- Board ---- */
+
 .grid {
   display: grid;
-  grid-template-columns: repeat(var(--size), 1fr);
-  width: min(100%, 480px);
+  grid-template-columns: repeat(var(--size), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--size), minmax(0, 1fr));
+  width: var(--board);
   aspect-ratio: 1;
   border: 2px solid var(--line);
+  user-select: none;
+  outline: none;
+}
+
+.grid:focus-visible {
+  box-shadow: 0 0 0 3px var(--selected-ring);
+}
+
+.grid-empty {
+  background: var(--surface);
+}
+
+.row {
+  display: contents;
 }
 
 .cell {
@@ -51,16 +152,76 @@ h1 {
   justify-content: center;
   border-right: 1px solid var(--thin);
   border-bottom: 1px solid var(--thin);
-  font-size: clamp(12px, 4.5vw, 22px);
+  font-size: calc(var(--board) / var(--size) * 0.5);
+  color: var(--entry);
+  cursor: pointer;
+}
+
+.cell.box-right {
+  border-right: 2px solid var(--line);
+}
+
+.cell.box-bottom {
+  border-bottom: 2px solid var(--line);
 }
 
 .cell.given {
   background: var(--given-bg);
+  color: var(--text);
   font-weight: 600;
 }
 
-.status,
-.engine {
-  font-size: 13px;
+.cell.peer {
+  background: var(--peer-bg);
+}
+
+.cell.given.peer {
+  background: var(--given-bg);
+}
+
+.cell.mistake {
+  background: var(--mistake-bg);
+  color: var(--mistake-text);
+}
+
+.cell.selected {
+  background: var(--selected-bg);
+  box-shadow: inset 0 0 0 2px var(--selected-ring);
+}
+
+/* ---- Number pad ---- */
+
+.pad {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 6px;
+  width: var(--board);
+  margin-top: 12px;
+}
+
+.pad button {
+  min-height: 44px;
+  font-size: 18px;
+  padding: 4px;
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--thin);
+}
+
+.pad .erase {
+  grid-column: span 2;
+  font-size: 14px;
+}
+
+/* ---- Status ---- */
+
+.status {
+  min-height: 1.4em;
+  margin: 12px 0 6px;
+  font-size: 14px;
+}
+
+footer {
+  font-size: 12px;
   color: var(--muted);
 }

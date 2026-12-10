@@ -1,0 +1,63 @@
+import { useState } from 'react';
+import type { Box, Difficulty } from '../engine/types';
+
+export interface PuzzleRequest {
+  /** null = a random seed */
+  seed: number | null;
+  box: Box;
+  difficulty: Difficulty;
+}
+
+const SIDES = [2, 3, 4, 5];
+
+/**
+ * The desktop game's "Generate board..." (your seed) and "Generate random board",
+ * with its New Board choice of box width and height (2 to 5 each).
+ */
+export function NewPuzzle({ busy, onGenerate }: { busy: boolean; onGenerate: (request: PuzzleRequest) => void }) {
+  const [seed, setSeed] = useState('');
+  const [width, setWidth] = useState(3);
+  const [height, setHeight] = useState(3);
+  const [difficulty, setDifficulty] = useState<Difficulty>('MODERATE');
+
+  const seedNumber = /^\d+$/.test(seed.trim()) ? Number(seed.trim()) : null;
+  const seedValid = seedNumber !== null && seedNumber <= 2 ** 31 - 1;
+  const request = (s: number | null): PuzzleRequest => ({ seed: s, box: { width, height }, difficulty });
+
+  return (
+    <form
+      className="new-puzzle"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (seedValid) onGenerate(request(seedNumber));
+      }}
+    >
+      <label>
+        Box
+        <span className="box-size">
+          <select aria-label="Box width" value={width} onChange={(e) => setWidth(Number(e.target.value))}>
+            {SIDES.map((s) => <option key={s}>{s}</option>)}
+          </select>
+          ×
+          <select aria-label="Box height" value={height} onChange={(e) => setHeight(Number(e.target.value))}>
+            {SIDES.map((s) => <option key={s}>{s}</option>)}
+          </select>
+        </span>
+      </label>
+      <label>
+        Difficulty
+        <select value={difficulty} onChange={(e) => setDifficulty(e.target.value as Difficulty)}>
+          <option value="EASY">Easy</option>
+          <option value="MODERATE">Moderate</option>
+          <option value="DIFFICULT">Difficult (slow)</option>
+        </select>
+      </label>
+      <label>
+        Seed
+        <input inputMode="numeric" placeholder="any number" value={seed} onChange={(e) => setSeed(e.target.value)} />
+      </label>
+      <button type="submit" disabled={busy || !seedValid}>Generate</button>
+      <button type="button" disabled={busy} onClick={() => onGenerate(request(null))}>Random</button>
+    </form>
+  );
+}

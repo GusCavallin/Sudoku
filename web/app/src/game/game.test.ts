@@ -1,0 +1,164 @@
+import { describe, expect, it } from 'vitest';
+import { gameReducer, initialState, typeDigit } from './game';
+import type { GameState } from './game';
+import type { Puzzle } from '../engine/types';
+
+// A 4×4 board (2×2 boxes), row by row. 0 = empty.
+const puzzle: Puzzle = {
+  name: 'Test',
+  box: { width: 2, height: 2 },
+  cells: [
+    1, 0, 0, 4,
+    0, 0, 1, 0,
+    0, 1, 0, 0,
+    4, 0, 0, 1,
+  ],
+  emptyCells: 10,
+  millis: 0,
+};
+const solution = [
+  1, 2, 3, 4,
+  3, 4, 1, 2,
+  2, 1, 4, 3,
+  4, 3, 2, 1,
+];
+
+function started(): GameState {
+  let s = gameReducer(initialState, { type: 'generated', puzzle });
+  s = gameReducer(s, { type: 'solutionFound', name: 'Test', solution: { solved: true, complexity: 'Easy', cells: solution, millis: 0 } });
+  return s;
+}
+
+function play(s: GameState, ...actions: Parameters<typeof gameReducer>[1][]): GameState {
+  return actions.reduce(gameReducer, s);
+}
+
+describe('a new puzzle', () => {
+  it('shows the given cells and says how many are empty', () => {
+    const s = started();
+    expect(s.values).toEqual(puzzle.cells);
+    expect(s.status).toBe("'Test' is shown. Empty cells: 10");
+    expect(s.solution).toEqual(solution);
+  });
+
+  it('ignores a solution for another puzzle', () => {
+    const s = gameReducer(gameReducer(initialState, { type: 'generated', puzzle }), {
+      type: 'solutionFound', name: 'Other', solution: { solved: true, complexity: 'Easy', cells: solution, millis: 0 },
+    });
+    expect(s.solution).toBeNull();
+  });
+});
+
+describe('entering digits', () => {
+  it('fills the selected empty cell', () => {
+    const s = play(started(), { type: 'select', index: 1 }, { type: 'input', digit: 2 });
+    expect(s.values[1]).toBe(2);
+  });
+
+  it('leaves given cells alone', () => {
+    const s = play(started(), { type: 'select', index: 0 }, { type: 'input', digit: 3 }, { type: 'erase' });
+    expect(s.values[0]).toBe(1);
+  });
+
+  it('refuses digits that do not fit the board', () => {
+    const s = play(started(), { type: 'select', index: 1 }, { type: 'input', digit: 5 });
+    expect(s.values[1]).toBe(0);
+  });
+
+  it('erases an entry', () => {
+    const s = play(started(), { type: 'select', index: 1 }, { type: 'input', digit: 2 }, { type: 'erase' });
+    expect(s.values[1]).toBe(0);
+  });
+});
+
+describe('moving the selection', () => {
+  it('starts at the top-left cell and stops at the edges', () => {
+    let s = play(started(), { type: 'move', dx: 1, dy: 0 });
+    expect(s.selected).toBe(0);
+    s = play(s, { type: 'move', dx: -1, dy: -1 });
+    expect(s.selected).toBe(0);
+    s = play(s, { type: 'move', dx: 1, dy: 0 }, { type: 'move', dx: 0, dy: 1 });
+    expect(s.selected).toBe(5);
+    s = play(s, { type: 'move', dx: 9, dy: 9 });
+    expect(s.selected).toBe(15);
+  });
+});
+
+describe('check progress', () => {
+  it('highlights wrong entries and counts what is left', () => {
+    const s = play(started(),
+      { type: 'select', index: 1 }, { type: 'input', digit: 2 }, // right
+      { type: 'select', index: 2 }, { type: 'input', digit: 4 }, // wrong (3)
+      { type: 'check' });
+    expect([...s.mistakes]).toEqual([2]);
+    expect(s.status).toBe('Mistakes are highlighted. You have 9 to go!');
+  });
+
+  it('says so when there are no mistakes', () => {
+    const s = play(started(), { type: 'select', index: 1 }, { type: 'input', digit: 2 }, { type: 'check' });
+    expect(s.mistakes.size).toBe(0);
+    expect(s.status).toBe('No mistakes here. You have 9 to go!');
+  });
+
+  it('congratulates a solved board', () => {
+    let s = started();
+    solution.forEach((v, i) => {
+      s = play(s, { type: 'select', index: i }, { type: 'input', digit: v });
+    });
+    s = play(s, { type: 'check' });
+    expect(s.status).toBe('Congratulations! You have solved the game!');
+  });
+
+  it('unmarks a cell as soon as it changes', () => {
+    const s = play(started(),
+      { type: 'select', index: 2 }, { type: 'input', digit: 4 }, { type: 'check' },
+      { type: 'input', digit: 3 });
+    expect(s.mistakes.size).toBe(0);
+  });
+
+  it('waits for the solution if the engine is still working', () => {
+    const s = play(gameReducer(initialState, { type: 'generated', puzzle }), { type: 'check' });
+    expect(s.status).toBe("'Test' is still being solved. Try again in a moment.");
+  });
+});
+
+describe('show solution and restart', () => {
+  it('shows the solution and locks the board', () => {
+    const s = play(started(), { type: 'showSolution' }, { type: 'select', index: 1 }, { type: 'input', digit: 3 });
+    expect(s.values).toEqual(solution);
+    expect(s.solutionShown).toBe(true);
+    expect(s.status).toBe("'Test' solution shown.");
+    expect(play(s, { type: 'check' }).status).toBe('The game is solved.');
+  });
+
+  it('restarts with only the given cells', () => {
+    const s = play(started(), { type: 'select', index: 1 }, { type: 'input', digit: 2 }, { type: 'showSolution' }, { type: 'restart' });
+    expect(s.values).toEqual(puzzle.cells);
+    expect(s.solutionShown).toBe(false);
+    expect(s.status).toBe('Game restarted. Empty cells: 10');
+  });
+});
+
+describe('typing two-digit numbers', () => {
+  it('enters 1 to 9 at once on a 9×9 board', () => {
+    expect(typeDigit(null, 1, 9)).toEqual({ enter: 1, pending: null });
+    expect(typeDigit(null, 9, 9)).toEqual({ enter: 9, pending: null });
+  });
+
+  it('waits after a 1 on a 16×16 board', () => {
+    expect(typeDigit(null, 1, 16)).toEqual({ enter: null, pending: 1 });
+    expect(typeDigit(1, 6, 16)).toEqual({ enter: 16, pending: null });
+    expect(typeDigit(null, 2, 16)).toEqual({ enter: 2, pending: null });
+  });
+
+  it('starts over when the two digits are not a number on the board', () => {
+    expect(typeDigit(1, 7, 16)).toEqual({ enter: 7, pending: null });
+    expect(typeDigit(2, 6, 25)).toEqual({ enter: 6, pending: null });
+    expect(typeDigit(2, 5, 25)).toEqual({ enter: 25, pending: null });
+  });
+
+  it('ignores a lone 0', () => {
+    expect(typeDigit(null, 0, 16)).toEqual({ enter: null, pending: null });
+    expect(typeDigit(1, 0, 16)).toEqual({ enter: 10, pending: null });
+  });
+});

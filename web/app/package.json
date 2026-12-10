@@ -1,0 +1,35 @@
+{
+  "name": "sudoku-web-app",
+  "private": true,
+  "version": "8.6.1",
+  "description": "Sudoku in the browser: a React app running the game's Java engine (compiled by TeaVM).",
+  "license": "SEE LICENSE IN ../../LICENSE",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "engine": "node scripts/copy-engine.mjs",
+    "predev": "npm run engine",
+    "dev": "vite",
+    "prebuild": "npm run engine",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "pretest": "npm run engine",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "19.1.10",
+    "react-dom": "19.1.10"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.10",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "7.0.2",
+    "vite": "8.3.8",
+    "vitest": "5.1.2"
+  }
+}

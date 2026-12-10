@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# Copied from the Maven build by scripts/copy-engine.mjs
+public/engine/

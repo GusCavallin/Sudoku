@@ -14,7 +14,12 @@ const SIDES = [2, 3, 4, 5];
  * The desktop game's "Generate board..." (your seed) and "Generate random board",
  * with its New Board choice of box width and height (2 to 5 each).
  */
-export function NewPuzzle({ busy, onGenerate }: { busy: boolean; onGenerate: (request: PuzzleRequest) => void }) {
+export function NewPuzzle({ busy, onGenerate, onEmpty }: {
+  busy: boolean;
+  onGenerate: (request: PuzzleRequest) => void;
+  /** An empty board of the chosen size, to type in a puzzle from elsewhere. */
+  onEmpty: (box: PuzzleRequest['box']) => void;
+}) {
   const [seed, setSeed] = useState('');
   const [width, setWidth] = useState(3);
   const [height, setHeight] = useState(3);
@@ -58,6 +63,7 @@ export function NewPuzzle({ busy, onGenerate }: { busy: boolean; onGenerate: (re
       </label>
       <button type="submit" disabled={busy || !seedValid}>Generate</button>
       <button type="button" disabled={busy} onClick={() => onGenerate(request(null))}>Random</button>
+      <button type="button" className="secondary" disabled={busy} onClick={() => onEmpty({ width, height })}>Empty board</button>
     </form>
   );
 }

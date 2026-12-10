@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canResume, gameReducer, initialState, snapshot, toggleNote, typeDigit, visibleNotes } from './game';
+import { canClearInitial, canResume, canSetInitial, gameReducer, hasGivens, initialState, isEditable, snapshot, toggleNote, typeDigit, visibleNotes } from './game';
 import type { GameState } from './game';
 import type { Puzzle } from '../engine/types';
 
@@ -260,5 +260,59 @@ describe('coming back to the game', () => {
     expect(restored.backup).toEqual(before.backup);
     expect(canResume(restored)).toBe(true);
     expect(restored.status).toBe("'Test' is back where you left it. Empty cells: 10");
+  });
+});
+
+describe('a puzzle typed in', () => {
+  const empty = () => gameReducer(initialState, {
+    type: 'loaded',
+    puzzle: { name: 'New Empty Board', box: { width: 2, height: 2 }, cells: new Array(16).fill(0), emptyCells: 16, millis: 0 },
+    values: new Array(16).fill(0),
+    notes: Array.from({ length: 16 }, () => [0, 0, 0]),
+    status: "'New Empty Board' has been created.",
+  });
+  // The test puzzle's givens, typed in by hand.
+  const typed = () => play(empty(), ...puzzle.cells.flatMap((v, index) =>
+    v ? [{ type: 'select' as const, index }, { type: 'input' as const, digit: v }] : []));
+
+  it('starts with every cell editable and nothing to check', () => {
+    const s = empty();
+    expect(isEditable(s, 0)).toBe(true);
+    expect(hasGivens(s)).toBe(false);
+    expect(canSetInitial(s)).toBe(false); // nothing typed yet
+    expect(play(s, { type: 'check' })).toBe(s);
+    expect(play(s, { type: 'restart' })).toBe(s);
+  });
+
+  it('becomes the puzzle with Set as initial board', () => {
+    const s = typed();
+    expect(canSetInitial(s)).toBe(true);
+    const set = play(s, { type: 'setInitial', solution });
+    expect(set.puzzle!.cells).toEqual(puzzle.cells);
+    expect(isEditable(set, 0)).toBe(false);
+    expect(set.solution).toEqual(solution);
+    expect(set.status).toBe('The initial board has been set. Empty cells: 10');
+    expect(canSetInitial(set)).toBe(false);
+    expect(canClearInitial(set)).toBe(true);
+  });
+
+  it('gives its cells back with Clear initial board, keeping the digits', () => {
+    const set = play(typed(), { type: 'setInitial', solution }, { type: 'select', index: 1 }, { type: 'input', digit: 2 });
+    const cleared = play(set, { type: 'clearInitial' });
+    expect(cleared.values).toEqual(set.values);
+    expect(hasGivens(cleared)).toBe(false);
+    expect(isEditable(cleared, 0)).toBe(true);
+    expect(cleared.solution).toBeNull();
+    expect(cleared.status).toBe('The initial board has been cleared.');
+  });
+
+  it('takes a board the solver cannot finish, and says so on Check progress', () => {
+    const set = play(typed(), { type: 'setInitial', solution: null });
+    expect(hasGivens(set)).toBe(true);
+    expect(play(set, { type: 'check' }).status).toBe("'New Empty Board' has no single solution the solver can find.");
+  });
+
+  it('cannot clear the initial board of a full board', () => {
+    expect(canClearInitial(play(started(), { type: 'showSolution' }))).toBe(false);
   });
 });

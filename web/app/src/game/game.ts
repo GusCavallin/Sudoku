@@ -59,6 +59,8 @@ export type GameAction =
   | { type: 'solutionFailed'; name: string; message: string }
   | { type: 'status'; status: string }
   | { type: 'resume' }
+  | { type: 'setInitial'; solution: number[] | null }
+  | { type: 'clearInitial' }
   | { type: 'restored'; snapshot: Snapshot }
   | { type: 'loaded'; puzzle: Puzzle; values: number[]; notes: number[][]; status: string }
   | { type: 'select'; index: number }
@@ -118,6 +120,30 @@ export function canResume(state: GameState): boolean {
   if (!puzzle || !backup) return false;
   const backupHasProgress = !sameCells(backup.values, puzzle.cells) || hasNotes(backup.notes);
   return backupHasProgress && (state.solutionShown || initialShown(state));
+}
+
+/**
+ * The solver works by logic, as a person would, and stops when a puzzle has more than one
+ * solution (or needs guessing it does not do).
+ */
+export function noSingleSolution(name: string): string {
+  return `'${name}' has no single solution the solver can find.`;
+}
+
+/** The puzzle has givens: an initial board to play, check and restart. */
+export function hasGivens(state: GameState): state is GameState & { puzzle: Puzzle } {
+  return state.puzzle !== null && state.puzzle.cells.some((c) => c !== 0);
+}
+
+/** As the desktop game: there are no givens yet, and the board is neither empty nor full. */
+export function canSetInitial(state: GameState): boolean {
+  const filled = state.values.filter((v) => v !== 0).length;
+  return state.puzzle !== null && !hasGivens(state) && filled > 0 && filled < state.values.length;
+}
+
+/** As the desktop game: there are givens, and the board is not full. */
+export function canClearInitial(state: GameState): boolean {
+  return hasGivens(state) && emptyCells(state.values) > 0;
 }
 
 /** Only the puzzle's givens are on screen: no entries, no notes. */
@@ -218,6 +244,31 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         status: `The game in progress is shown. Empty cells: ${emptyCells(state.backup!.values)}`,
       };
 
+    case 'setInitial':
+      if (!canSetInitial(state)) return state;
+      return {
+        ...state,
+        puzzle: { ...state.puzzle!, cells: state.values.slice(), emptyCells: emptyCells(state.values) },
+        notes: emptyNotes(state.values.length),
+        solution: action.solution,
+        solutionError: action.solution ? null : noSingleSolution(state.puzzle!.name),
+        mistakes: new Set(),
+        backup: null,
+        status: `The initial board has been set. Empty cells: ${emptyCells(state.values)}`,
+      };
+
+    case 'clearInitial':
+      if (!canClearInitial(state)) return state;
+      return {
+        ...state,
+        puzzle: { ...state.puzzle!, cells: new Array<number>(state.values.length).fill(0), emptyCells: state.values.length },
+        solution: null,
+        solutionError: null,
+        mistakes: new Set(),
+        backup: null,
+        status: 'The initial board has been cleared.',
+      };
+
     case 'restored': {
       const { puzzle, values, notes, backup, solutionShown, pencil } = action.snapshot;
       return {
@@ -287,7 +338,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return check(state);
 
     case 'showSolution':
-      if (!state.puzzle) return state;
+      if (!hasGivens(state)) return state;
       if (state.solutionError) return { ...state, status: state.solutionError };
       if (!state.solution) return { ...state, status: named(state, 'is still being solved. Try again in a moment.') };
       return {
@@ -301,7 +352,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       };
 
     case 'restart':
-      if (!state.puzzle) return state;
+      if (!hasGivens(state)) return state;
       return {
         ...state,
         values: state.puzzle.cells.slice(),
@@ -316,7 +367,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
 /** "Check progress", with the desktop game's messages. */
 function check(state: GameState): GameState {
-  if (!state.puzzle) return state;
+  if (!hasGivens(state)) return state;
   if (state.solutionShown) return { ...state, status: 'The game is solved.' };
   if (state.solutionError) return { ...state, status: state.solutionError };
   if (!state.solution) return { ...state, status: named(state, 'is still being solved. Try again in a moment.') };

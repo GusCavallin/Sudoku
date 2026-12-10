@@ -13,7 +13,7 @@ import { boardFileName, gameFileName, loadFile, toBoardFile, toGameFile } from '
 import { saveFile } from './files/saveFile';
 import { writeBoard, writeGame } from './files/sudokuFiles';
 import type { GameState } from './game/game';
-import { gameReducer, initialState, snapshot } from './game/game';
+import { gameReducer, initialState, noSingleSolution, snapshot } from './game/game';
 import type { SavedGame } from './storage/browserStorage';
 import { browserStorage, deleteGame, listGames, loadSnapshot, saveGame, saveSnapshot } from './storage/browserStorage';
 
@@ -22,6 +22,13 @@ const RANDOM_ATTEMPTS = 25;
 
 function randomSeed(): number {
   return Math.floor(Math.random() * 2 ** 31);
+}
+
+/** The engine's reason a board cannot be solved, in the game's terms. */
+function whyUnsolvable(e: Error): string {
+  return e.message.includes('violates the game restrictions')
+    ? 'a number appears twice in a row, column or box.'
+    : e.message.split('\n')[0];
 }
 
 /** The game from last time, if the browser kept one. */
@@ -41,19 +48,15 @@ export function App() {
 
   /** Finds the solution in the background, for Check progress and Show solution. */
   const solveInBackground = useCallback(
-    async (puzzle: Puzzle, values: number[]) => {
-      if (!engine) return;
-      // A board typed in without givens is solved from what is on it.
-      const cells = puzzle.cells.some((c) => c !== 0) ? puzzle.cells : values;
+    async (puzzle: Puzzle) => {
+      // A board without givens has nothing to solve yet: Set as initial board solves it.
+      if (!engine || puzzle.cells.every((c) => c === 0)) return;
       try {
-        const solution = await engine.solve(cells, puzzle.box);
+        const solution = await engine.solve(puzzle.cells, puzzle.box);
         if (solution.solved) dispatch({ type: 'solutionFound', name: puzzle.name, solution });
-        else dispatch({ type: 'solutionFailed', name: puzzle.name, message: `'${puzzle.name}' has no solution.` });
+        else dispatch({ type: 'solutionFailed', name: puzzle.name, message: noSingleSolution(puzzle.name) });
       } catch (e) {
-        const reason = (e as Error).message.includes('violates the game restrictions')
-          ? 'a number appears twice in a row, column or box.'
-          : (e as Error).message.split('\n')[0];
-        dispatch({ type: 'solutionFailed', name: puzzle.name, message: `'${puzzle.name}' cannot be solved: ${reason}` });
+        dispatch({ type: 'solutionFailed', name: puzzle.name, message: `'${puzzle.name}' cannot be solved: ${whyUnsolvable(e as Error)}` });
       }
     },
     [engine],
@@ -70,7 +73,7 @@ export function App() {
           const puzzle = await engine.generate(seed, request.box, request.difficulty);
           if (run !== generation.current) return; // a newer request replaced this one
           dispatch({ type: 'generated', puzzle });
-          await solveInBackground(puzzle, puzzle.cells);
+          await solveInBackground(puzzle);
           return;
         } catch (e) {
           if (request.seed === null && e instanceof EngineError && e.kind === 'NoMoreOpenCellsException') {
@@ -94,7 +97,7 @@ export function App() {
         const action = loadFile(fileName, xml);
         generation.current++; // a puzzle still being generated no longer replaces this one
         dispatch(action);
-        await solveInBackground(action.puzzle, action.values);
+        await solveInBackground(action.puzzle);
       } catch (e) {
         dispatch({ type: 'failed', message: `${what} is not a valid Sudoku board or game: ${(e as Error).message}` });
       }
@@ -106,6 +109,38 @@ export function App() {
     async (file: File) => openXml(file.name, await file.text(), `The file you selected (${file.name})`),
     [openXml],
   );
+
+  /* -- A puzzle typed in -- */
+
+  const emptyBoard = (box: Puzzle['box']) => {
+    const n = box.width * box.height;
+    const cells = new Array<number>(n * n).fill(0);
+    const name = 'New Empty Board';
+    generation.current++; // a puzzle still being generated no longer replaces this one
+    dispatch({
+      type: 'loaded',
+      puzzle: { name, box, cells, emptyCells: cells.length, millis: 0 },
+      values: cells,
+      notes: Array.from({ length: cells.length }, () => [0, 0, 0]),
+      status: `'${name}' has been created.`,
+    });
+  };
+
+  /**
+   * Locks the digits on the board as the puzzle's givens. As in the desktop game, the engine
+   * first tries to solve it, and a board that breaks the rules is refused.
+   */
+  const setInitial = async () => {
+    if (!engine || !state.puzzle) return;
+    const { puzzle, values } = state;
+    dispatch({ type: 'status', status: 'Checking the board…' });
+    try {
+      const solution = await engine.solve(values, puzzle.box);
+      dispatch({ type: 'setInitial', solution: solution.solved ? solution.cells : null });
+    } catch (e) {
+      dispatch({ type: 'status', status: `'${puzzle.name}' cannot be the initial board: ${whyUnsolvable(e as Error)}` });
+    }
+  };
 
   /* -- My games, kept in this browser -- */
 
@@ -169,7 +204,7 @@ export function App() {
   useEffect(() => {
     if (!engine) return;
     if (restored.current) {
-      solveInBackground(state.puzzle!, state.values);
+      solveInBackground(state.puzzle!);
     } else {
       generate({ seed: null, box: { width: 3, height: 3 }, difficulty: 'MODERATE' });
     }
@@ -181,10 +216,10 @@ export function App() {
       <header>
         <h1>Sudoku</h1>
       </header>
-      <NewPuzzle busy={state.busy || !engine} onGenerate={generate} />
+      <NewPuzzle busy={state.busy || !engine} onGenerate={generate} onEmpty={emptyBoard} />
       <Grid state={state} dispatch={dispatch} />
       <NumberPad state={state} dispatch={dispatch} />
-      <GameActions state={state} dispatch={dispatch} />
+      <GameActions state={state} dispatch={dispatch} onSetInitial={setInitial} />
       <FileActions
         state={state}
         onOpen={open}

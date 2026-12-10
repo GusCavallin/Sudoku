@@ -18,7 +18,7 @@ export function AboutDialog({ open, engine, onClose }: { open: boolean; engine: 
           </a>
           : free for personal and other noncommercial use.
           <br />
-          Copyright (c) 2006-2026 Gustavo Cavallin
+          Copyright (c) 2006-2026 Gustavo L. Cavallin
         </dd>
       </dl>
       <p>

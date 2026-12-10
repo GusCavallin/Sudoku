@@ -296,6 +296,17 @@ select:focus-visible {
 
 .cell {
   position: relative;
+  /* Press and hold switches pencil mode: no text selection or iPhone callout menu. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* In pencil mode the selected cell's ring is dashed, so the mode shows on the board too. */
+.grid.pencil-on .cell.selected {
+  box-shadow: none;
+  outline: 2px dashed var(--selected-ring);
+  outline-offset: -2px;
 }
 
 .notes {

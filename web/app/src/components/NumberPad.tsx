@@ -38,7 +38,7 @@ export function NumberPad({ state, dispatch }: { state: GameState; dispatch: Dis
         className="pencil"
         aria-pressed={state.pencil}
         aria-keyshortcuts="P"
-        title="Pencil marks: when on, digits go into the selected cell's notes (P)"
+        title="Pencil marks: when on, digits go into the selected cell's notes (P, or right-click or press and hold a cell)"
         onClick={() => dispatch({ type: 'togglePencil' })}
       >
         ✎ Pencil (P)

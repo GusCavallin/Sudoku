@@ -6,6 +6,12 @@ import { isGiven, size, typeDigit, visibleNotes } from '../game/game';
 /** How long to wait for a second digit (10 and up) on boards bigger than 9×9. */
 const SECOND_DIGIT_MS = 900;
 
+/** Press and hold a cell this long to switch pencil mode (before Android's own long press). */
+const HOLD_MS = 450;
+
+/** A finger that moves farther than this is scrolling, not holding. */
+const HOLD_SLOP_PX = 10;
+
 const MOVES: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
@@ -33,6 +39,24 @@ export function Grid({ state, dispatch }: GridProps) {
   const n = size(state);
   const box = state.puzzle?.box;
   const gridRef = useRef<HTMLDivElement>(null);
+  const hold = useRef<{ timer: number; x: number; y: number } | null>(null);
+  const lastHold = useRef(0);
+
+  /**
+   * Right-click, or press and hold, on a cell: select it and switch pencil mode, which stays
+   * switched (as the Pencil button and P do).
+   */
+  const switchModeOn = (index: number) => {
+    dispatch({ type: 'select', index });
+    dispatch({ type: 'togglePencil' });
+    navigator.vibrate?.(15);
+    gridRef.current?.focus();
+  };
+
+  const cancelHold = () => {
+    if (hold.current) window.clearTimeout(hold.current.timer);
+    hold.current = null;
+  };
   const pending = useRef<{ digit: number; timer: number } | null>(null);
   const boardSize = useRef(n);
   boardSize.current = n;
@@ -112,7 +136,7 @@ export function Grid({ state, dispatch }: GridProps) {
   return (
     <div
       ref={gridRef}
-      className="grid"
+      className={state.pencil ? 'grid pencil-on' : 'grid'}
       role="grid"
       aria-label={`Sudoku board, ${n} by ${n}`}
       aria-rowcount={n}
@@ -152,6 +176,32 @@ export function Grid({ state, dispatch }: GridProps) {
                   dispatch({ type: 'select', index: i });
                   gridRef.current?.focus();
                 }}
+                onContextMenu={(event) => {
+                  event.preventDefault();
+                  // Android sends this after a long press too: the hold below already switched.
+                  if (Date.now() - lastHold.current < 1000) return;
+                  switchModeOn(i);
+                }}
+                onPointerDown={(event) => {
+                  if (event.pointerType === 'mouse') return; // a mouse right-clicks instead
+                  cancelHold();
+                  hold.current = {
+                    x: event.clientX,
+                    y: event.clientY,
+                    timer: window.setTimeout(() => {
+                      hold.current = null;
+                      lastHold.current = Date.now();
+                      switchModeOn(i);
+                    }, HOLD_MS),
+                  };
+                }}
+                onPointerMove={(event) => {
+                  const start = hold.current;
+                  if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > HOLD_SLOP_PX) cancelHold();
+                }}
+                onPointerUp={cancelHold}
+                onPointerCancel={cancelHold}
+                onPointerLeave={cancelHold}
               >
                 {value ? value : notes.length > 0 && (
                   <span className="notes" aria-hidden="true">

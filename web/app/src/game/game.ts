@@ -27,9 +27,28 @@ export interface GameState {
   /** Cells highlighted as wrong by the last "Check progress". */
   mistakes: ReadonlySet<number>;
   solutionShown: boolean;
+  /**
+   * The game in progress, kept when Restart or Show solution replaces it, for Resume game
+   * (as the desktop game backs it up).
+   */
+  backup: Progress | null;
   /** True while the engine generates a puzzle. */
   busy: boolean;
   status: string;
+}
+
+/** Your entries and pencil marks. */
+export interface Progress {
+  values: number[];
+  notes: number[][];
+}
+
+/** What the browser keeps of the game on screen, to bring it back next time. */
+export interface Snapshot extends Progress {
+  puzzle: Puzzle;
+  backup: Progress | null;
+  solutionShown: boolean;
+  pencil: boolean;
 }
 
 export type GameAction =
@@ -39,6 +58,8 @@ export type GameAction =
   | { type: 'solutionFound'; name: string; solution: Solution }
   | { type: 'solutionFailed'; name: string; message: string }
   | { type: 'status'; status: string }
+  | { type: 'resume' }
+  | { type: 'restored'; snapshot: Snapshot }
   | { type: 'loaded'; puzzle: Puzzle; values: number[]; notes: number[][]; status: string }
   | { type: 'select'; index: number }
   | { type: 'move'; dx: number; dy: number }
@@ -66,6 +87,7 @@ export const initialState: GameState = {
   selected: null,
   mistakes: new Set(),
   solutionShown: false,
+  backup: null,
   busy: false,
   status: 'Welcome to Sudoku!',
 };
@@ -81,6 +103,41 @@ export function isGiven(state: GameState, index: number): boolean {
 /** Whether the cell can take an entry now: a cell you fill in, and the solution not shown. */
 export function isEditable(state: GameState, index: number | null): index is number {
   return index !== null && state.puzzle !== null && !isGiven(state, index) && !state.solutionShown;
+}
+
+function progress(state: GameState): Progress {
+  return { values: state.values.slice(), notes: state.notes };
+}
+
+/**
+ * Resume game is there while Restart or Show solution has replaced a game in progress: the
+ * solution is shown, or the initial board is, and the backup has more than the initial board.
+ */
+export function canResume(state: GameState): boolean {
+  const { puzzle, backup } = state;
+  if (!puzzle || !backup) return false;
+  const backupHasProgress = !sameCells(backup.values, puzzle.cells) || hasNotes(backup.notes);
+  return backupHasProgress && (state.solutionShown || initialShown(state));
+}
+
+/** Only the puzzle's givens are on screen: no entries, no notes. */
+export function initialShown(state: GameState): boolean {
+  return state.puzzle !== null && sameCells(state.values, state.puzzle.cells) && !hasNotes(state.notes);
+}
+
+function sameCells(a: number[], b: number[]): boolean {
+  return a.length === b.length && a.every((v, i) => v === b[i]);
+}
+
+function hasNotes(notes: number[][]): boolean {
+  return notes.some((cell) => cell.some((n) => n !== 0));
+}
+
+/** What the browser keeps of the game on screen. */
+export function snapshot(state: GameState): Snapshot | null {
+  if (!state.puzzle) return null;
+  const { puzzle, values, notes, backup, solutionShown, pencil } = state;
+  return { puzzle, values, notes, backup, solutionShown, pencil };
 }
 
 export function emptyCells(values: number[]): number {
@@ -150,6 +207,31 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'status':
       return { ...state, status: action.status };
 
+    case 'resume':
+      if (!canResume(state)) return state;
+      return {
+        ...state,
+        values: state.backup!.values.slice(),
+        notes: state.backup!.notes,
+        mistakes: new Set(),
+        solutionShown: false,
+        status: `The game in progress is shown. Empty cells: ${emptyCells(state.backup!.values)}`,
+      };
+
+    case 'restored': {
+      const { puzzle, values, notes, backup, solutionShown, pencil } = action.snapshot;
+      return {
+        ...initialState,
+        puzzle,
+        values,
+        notes,
+        backup,
+        solutionShown,
+        pencil,
+        status: `'${puzzle.name}' is back where you left it. Empty cells: ${emptyCells(values)}`,
+      };
+    }
+
     case 'solutionFailed':
       return state.puzzle?.name === action.name ? { ...state, solutionError: action.message } : state;
 
@@ -212,6 +294,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ...state,
         values: state.solution.slice(),
         notes: emptyNotes(state.values.length),
+        backup: state.solutionShown ? state.backup : progress(state),
         mistakes: new Set(),
         solutionShown: true,
         status: named(state, 'solution shown.'),
@@ -223,6 +306,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ...state,
         values: state.puzzle.cells.slice(),
         notes: emptyNotes(state.puzzle.cells.length),
+        backup: state.solutionShown || initialShown(state) ? state.backup : progress(state),
         mistakes: new Set(),
         solutionShown: false,
         status: `Game restarted. Empty cells: ${emptyCells(state.puzzle.cells)}`,

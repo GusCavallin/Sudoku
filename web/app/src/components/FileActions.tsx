@@ -5,11 +5,13 @@ import type { GameState } from '../game/game';
  * Open a board (.xml) or game (.gxml), from the desktop game or saved here, and save the one on
  * screen as either.
  */
-export function FileActions({ state, onOpen, onSaveBoard, onSaveGame }: {
+export function FileActions({ state, onOpen, onSaveBoard, onSaveGame, onMyGames }: {
   state: GameState;
   onOpen: (file: File) => void;
   onSaveBoard: () => void;
   onSaveGame: () => void;
+  /** Absent when the browser cannot keep games (storage turned off). */
+  onMyGames?: () => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const canSave = state.puzzle !== null && !state.busy;
@@ -25,6 +27,11 @@ export function FileActions({ state, onOpen, onSaveBoard, onSaveGame }: {
       <button type="button" className="secondary" disabled={!canSave} onClick={onSaveGame}>
         Save game
       </button>
+      {onMyGames && (
+        <button type="button" className="secondary" disabled={state.busy} onClick={onMyGames}>
+          My games…
+        </button>
+      )}
       <input
         ref={input}
         type="file"

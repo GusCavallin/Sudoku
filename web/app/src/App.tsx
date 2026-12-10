@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useReducer, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { FileActions } from './components/FileActions';
 import { GameActions } from './components/GameActions';
+import { MyGames } from './components/MyGames';
 import { Grid } from './components/Grid';
 import { NewPuzzle } from './components/NewPuzzle';
 import type { PuzzleRequest } from './components/NewPuzzle';
@@ -11,7 +12,10 @@ import { EngineError } from './engine/types';
 import { boardFileName, gameFileName, loadFile, toBoardFile, toGameFile } from './files/gameFiles';
 import { saveFile } from './files/saveFile';
 import { writeBoard, writeGame } from './files/sudokuFiles';
-import { gameReducer, initialState } from './game/game';
+import type { GameState } from './game/game';
+import { gameReducer, initialState, snapshot } from './game/game';
+import type { SavedGame } from './storage/browserStorage';
+import { browserStorage, deleteGame, listGames, loadSnapshot, saveGame, saveSnapshot } from './storage/browserStorage';
 
 /** Some seeds run out of open cells; a random board just tries another seed, as the desktop game does. */
 const RANDOM_ATTEMPTS = 25;
@@ -20,10 +24,20 @@ function randomSeed(): number {
   return Math.floor(Math.random() * 2 ** 31);
 }
 
+/** The game from last time, if the browser kept one. */
+function restoredState(storage: Storage | null): GameState {
+  const kept = storage && loadSnapshot(storage);
+  return kept ? gameReducer(initialState, { type: 'restored', snapshot: kept }) : initialState;
+}
+
 export function App() {
   const { engine, kind, error } = useEngine();
-  const [state, dispatch] = useReducer(gameReducer, initialState);
+  const storage = useMemo(browserStorage, []);
+  const [state, dispatch] = useReducer(gameReducer, storage, restoredState);
+  const [games, setGames] = useState(() => (storage ? listGames(storage) : []));
+  const [showGames, setShowGames] = useState(false);
   const generation = useRef(0);
+  const restored = useRef(state.puzzle !== null);
 
   /** Finds the solution in the background, for Check progress and Show solution. */
   const solveInBackground = useCallback(
@@ -74,19 +88,64 @@ export function App() {
     [engine, solveInBackground],
   );
 
-  const open = useCallback(
-    async (file: File) => {
+  const openXml = useCallback(
+    async (fileName: string, xml: string, what: string) => {
       try {
-        const action = loadFile(file.name, await file.text());
+        const action = loadFile(fileName, xml);
         generation.current++; // a puzzle still being generated no longer replaces this one
         dispatch(action);
         await solveInBackground(action.puzzle, action.values);
       } catch (e) {
-        dispatch({ type: 'failed', message: `The file you selected (${file.name}) is not a valid Sudoku board or game: ${(e as Error).message}` });
+        dispatch({ type: 'failed', message: `${what} is not a valid Sudoku board or game: ${(e as Error).message}` });
       }
     },
     [solveInBackground],
   );
+
+  const open = useCallback(
+    async (file: File) => openXml(file.name, await file.text(), `The file you selected (${file.name})`),
+    [openXml],
+  );
+
+  /* -- My games, kept in this browser -- */
+
+  const keepGame = (name: string) => {
+    try {
+      setGames(saveGame(storage!, name, writeGame(toGameFile(state))));
+      dispatch({ type: 'status', status: `'${name}' saved in this browser.` });
+      setShowGames(false);
+    } catch (e) {
+      dispatch({ type: 'status', status: `The game could not be saved in this browser: ${(e as Error).message}` });
+    }
+  };
+
+  const openKept = (game: SavedGame) => {
+    setShowGames(false);
+    openXml(`${game.name}.gxml`, game.gxml, `The saved game '${game.name}'`);
+  };
+
+  const forgetGame = (name: string) => {
+    try {
+      setGames(deleteGame(storage!, name));
+      dispatch({ type: 'status', status: `'${name}' deleted from this browser.` });
+    } catch (e) {
+      dispatch({ type: 'status', status: `'${name}' could not be deleted: ${(e as Error).message}` });
+    }
+  };
+
+  // The game on screen is kept as you play, to bring it back next time.
+  useEffect(() => {
+    const kept = snapshot(state);
+    if (!storage || !kept || state.busy) return;
+    const timer = setTimeout(() => {
+      try {
+        saveSnapshot(storage, kept);
+      } catch {
+        // Storage full or turned off: the game just will not come back next time.
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [storage, state]);
 
   const save = useCallback(
     async (kind: 'board' | 'game') => {
@@ -105,10 +164,17 @@ export function App() {
     [state],
   );
 
-  // A random 9×9 puzzle when the page opens, as the desktop game does at start-up.
+  // When the page opens: the game from last time, or else a random 9×9 puzzle, as the desktop
+  // game generates one at start-up.
   useEffect(() => {
-    generate({ seed: null, box: { width: 3, height: 3 }, difficulty: 'MODERATE' });
-  }, [generate]);
+    if (!engine) return;
+    if (restored.current) {
+      solveInBackground(state.puzzle!, state.values);
+    } else {
+      generate({ seed: null, box: { width: 3, height: 3 }, difficulty: 'MODERATE' });
+    }
+    // Only once the engine is there; later changes to the game do not start this again.
+  }, [engine]);
 
   return (
     <main className="app">
@@ -119,7 +185,23 @@ export function App() {
       <Grid state={state} dispatch={dispatch} />
       <NumberPad state={state} dispatch={dispatch} />
       <GameActions state={state} dispatch={dispatch} />
-      <FileActions state={state} onOpen={open} onSaveBoard={() => save('board')} onSaveGame={() => save('game')} />
+      <FileActions
+        state={state}
+        onOpen={open}
+        onSaveBoard={() => save('board')}
+        onSaveGame={() => save('game')}
+        onMyGames={storage ? () => setShowGames(true) : undefined}
+      />
+      <MyGames
+        open={showGames}
+        games={games}
+        suggestedName={state.puzzle?.name ?? ''}
+        canSave={state.puzzle !== null && !state.busy}
+        onSave={keepGame}
+        onOpen={openKept}
+        onDelete={forgetGame}
+        onClose={() => setShowGames(false)}
+      />
       <p className="status" role="status" aria-live="polite">
         {error ?? (engine ? state.status : 'Loading the Sudoku engine…')}
       </p>

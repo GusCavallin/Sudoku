@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gameReducer, initialState, toggleNote, typeDigit, visibleNotes } from './game';
+import { canResume, gameReducer, initialState, snapshot, toggleNote, typeDigit, visibleNotes } from './game';
 import type { GameState } from './game';
 import type { Puzzle } from '../engine/types';
 
@@ -203,5 +203,62 @@ describe('typing two-digit numbers', () => {
   it('ignores a lone 0', () => {
     expect(typeDigit(null, 0, 16)).toEqual({ enter: null, pending: null });
     expect(typeDigit(1, 0, 16)).toEqual({ enter: 10, pending: null });
+  });
+});
+
+describe('resume game', () => {
+  // Cell 1 is empty in the puzzle; its answer is 2.
+  const inProgress = () => play(started(), { type: 'select', index: 1 }, { type: 'input', digit: 2 },
+    { type: 'select', index: 2 }, { type: 'togglePencil' }, { type: 'input', digit: 3 }, { type: 'togglePencil' });
+
+  it('is not there before Restart or Show solution', () => {
+    expect(canResume(inProgress())).toBe(false);
+  });
+
+  it('brings the game back after Restart', () => {
+    const before = inProgress();
+    const restarted = play(before, { type: 'restart' });
+    expect(canResume(restarted)).toBe(true);
+    const resumed = play(restarted, { type: 'resume' });
+    expect(resumed.values).toEqual(before.values);
+    expect(resumed.notes).toEqual(before.notes);
+    expect(resumed.status).toBe(`The game in progress is shown. Empty cells: ${before.values.filter((v) => v === 0).length}`);
+    expect(canResume(resumed)).toBe(false);
+  });
+
+  it('brings the game back after Show solution, also after a Restart in between', () => {
+    const before = inProgress();
+    const solved = play(before, { type: 'showSolution' });
+    expect(canResume(solved)).toBe(true);
+    expect(play(solved, { type: 'resume' }).values).toEqual(before.values);
+    const restarted = play(solved, { type: 'restart' });
+    expect(play(restarted, { type: 'resume' }).values).toEqual(before.values);
+  });
+
+  it('keeps the backup when Restart is pressed twice', () => {
+    const before = inProgress();
+    const twice = play(before, { type: 'restart' }, { type: 'restart' });
+    expect(play(twice, { type: 'resume' }).values).toEqual(before.values);
+  });
+
+  it('is gone once you play on from the initial board', () => {
+    const s = play(inProgress(), { type: 'restart' }, { type: 'select', index: 1 }, { type: 'input', digit: 2 });
+    expect(canResume(s)).toBe(false);
+  });
+
+  it('is gone with a new puzzle', () => {
+    const s = play(inProgress(), { type: 'restart' }, { type: 'generated', puzzle });
+    expect(canResume(s)).toBe(false);
+  });
+});
+
+describe('coming back to the game', () => {
+  it('restores the game where you left it', () => {
+    const before = play(started(), { type: 'select', index: 1 }, { type: 'input', digit: 2 }, { type: 'restart' });
+    const restored = gameReducer(initialState, { type: 'restored', snapshot: snapshot(before)! });
+    expect(restored.values).toEqual(before.values);
+    expect(restored.backup).toEqual(before.backup);
+    expect(canResume(restored)).toBe(true);
+    expect(restored.status).toBe("'Test' is back where you left it. Empty cells: 10");
   });
 });

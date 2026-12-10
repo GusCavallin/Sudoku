@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+import type { Snapshot } from '../game/game';
+import { deleteGame, listGames, loadSnapshot, saveGame, saveSnapshot } from './browserStorage';
+
+/** The part of the browser's Storage these functions use. */
+function memoryStorage(): Storage {
+  const items = new Map<string, string>();
+  return {
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => void items.set(key, value),
+    removeItem: (key: string) => void items.delete(key),
+    clear: () => items.clear(),
+    key: (i: number) => [...items.keys()][i] ?? null,
+    get length() {
+      return items.size;
+    },
+  };
+}
+
+const snapshot: Snapshot = {
+  puzzle: { name: 'Tiny', box: { width: 2, height: 2 }, cells: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], emptyCells: 15, millis: 0 },
+  values: [1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  notes: Array.from({ length: 16 }, () => [0, 0, 0]),
+  backup: null,
+  solutionShown: false,
+  pencil: true,
+};
+
+describe('the game on screen', () => {
+  it('comes back as it was saved', () => {
+    const storage = memoryStorage();
+    saveSnapshot(storage, snapshot);
+    expect(loadSnapshot(storage)).toEqual({ version: 1, ...snapshot });
+  });
+
+  it('is nothing when nothing was saved', () => {
+    expect(loadSnapshot(memoryStorage())).toBeNull();
+  });
+
+  it.each([
+    ['not JSON', 'not json'],
+    ['another version', JSON.stringify({ ...snapshot, version: 2 })],
+    ['a value too large', JSON.stringify({ version: 1, ...snapshot, values: snapshot.values.map(() => 9) })],
+    ['missing notes', JSON.stringify({ version: 1, ...snapshot, notes: [] })],
+    ['a box too big', JSON.stringify({ version: 1, ...snapshot, puzzle: { ...snapshot.puzzle, box: { width: 9, height: 9 } } })],
+  ])('is ignored when it is %s', (_, stored) => {
+    const storage = memoryStorage();
+    storage.setItem('sudoku.current', stored);
+    expect(loadSnapshot(storage)).toBeNull();
+  });
+});
+
+describe('my games', () => {
+  it('lists saved games, the most recent first', () => {
+    const storage = memoryStorage();
+    saveGame(storage, 'Morning', '<a/>', new Date('2026-12-01T08:00:00Z'));
+    saveGame(storage, 'Evening', '<b/>', new Date('2026-12-01T20:00:00Z'));
+    expect(listGames(storage).map((g) => g.name)).toEqual(['Evening', 'Morning']);
+  });
+
+  it('replaces a game saved under the same name', () => {
+    const storage = memoryStorage();
+    saveGame(storage, 'Mine', '<old/>', new Date('2026-12-01T08:00:00Z'));
+    saveGame(storage, 'Mine', '<new/>', new Date('2026-12-02T08:00:00Z'));
+    expect(listGames(storage)).toEqual([{ name: 'Mine', savedAt: '2026-12-02T08:00:00.000Z', gxml: '<new/>' }]);
+  });
+
+  it('deletes a game', () => {
+    const storage = memoryStorage();
+    saveGame(storage, 'Keep', '<a/>');
+    saveGame(storage, 'Drop', '<b/>');
+    expect(deleteGame(storage, 'Drop').map((g) => g.name)).toEqual(['Keep']);
+    expect(listGames(storage).map((g) => g.name)).toEqual(['Keep']);
+  });
+
+  it('skips entries that make no sense', () => {
+    const storage = memoryStorage();
+    storage.setItem('sudoku.games', JSON.stringify([{ name: 'Good', savedAt: '2026-12-01T08:00:00Z', gxml: '<a/>' }, { name: 3 }, null]));
+    expect(listGames(storage).map((g) => g.name)).toEqual(['Good']);
+  });
+});

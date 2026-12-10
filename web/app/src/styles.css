@@ -208,9 +208,37 @@ select:focus-visible {
   border-color: var(--thin);
 }
 
-.pad .erase {
+.pad .erase,
+.pad .pencil {
   grid-column: span 2;
   font-size: 14px;
+}
+
+.pad .pencil[aria-pressed="true"] {
+  background: var(--selected-bg);
+  border-color: var(--selected-ring);
+}
+
+.pad.pencil-on button:not(.pencil):not(.erase) {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ---- Pencil marks: small numbers along the top of an empty cell ---- */
+
+.cell {
+  position: relative;
+}
+
+.notes {
+  position: absolute;
+  inset: 2px 3px auto 3px;
+  display: flex;
+  justify-content: space-between;
+  font-size: calc(var(--board) / var(--size) * 0.24);
+  line-height: 1;
+  color: var(--muted);
+  font-weight: 400;
 }
 
 /* ---- Game actions ---- */

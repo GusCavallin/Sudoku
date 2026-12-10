@@ -12,6 +12,13 @@ export interface GameState {
   puzzle: Puzzle | null;
   /** The board on screen: the given cells plus your entries. */
   values: number[];
+  /**
+   * Pencil marks: NOTE_SLOTS numbers per cell, 0 = empty slot, as the desktop game's
+   * "auxiliary cells" (and its .gxml files) keep them. Shown on empty cells only.
+   */
+  notes: number[][];
+  /** True when digits go into the selected cell's notes instead of the cell. */
+  pencil: boolean;
   /** The puzzle's solution, once the engine has found it. */
   solution: number[] | null;
   selected: number | null;
@@ -32,13 +39,23 @@ export type GameAction =
   | { type: 'move'; dx: number; dy: number }
   | { type: 'input'; digit: number }
   | { type: 'erase' }
+  | { type: 'togglePencil' }
   | { type: 'check' }
   | { type: 'showSolution' }
   | { type: 'restart' };
 
+/** Pencil-mark slots per cell, as in the desktop game. */
+export const NOTE_SLOTS = 3;
+
+export function emptyNotes(cells: number): number[][] {
+  return Array.from({ length: cells }, () => new Array<number>(NOTE_SLOTS).fill(0));
+}
+
 export const initialState: GameState = {
   puzzle: null,
   values: [],
+  notes: [],
+  pencil: false,
   solution: null,
   selected: null,
   mistakes: new Set(),
@@ -76,6 +93,27 @@ function withValue(state: GameState, index: number, value: number): GameState {
   return { ...state, values, mistakes };
 }
 
+function withNotes(state: GameState, index: number, cellNotes: number[]): GameState {
+  const notes = state.notes.slice();
+  notes[index] = cellNotes;
+  return { ...state, notes };
+}
+
+/**
+ * A digit typed in pencil mode: removes it if the cell's notes have it, otherwise adds it
+ * in the first free slot. With all slots taken, the oldest note makes room.
+ */
+export function toggleNote(cellNotes: number[], digit: number): number[] {
+  const kept = cellNotes.filter((n) => n !== 0);
+  const next = kept.includes(digit) ? kept.filter((n) => n !== digit) : [...kept, digit].slice(-NOTE_SLOTS);
+  return [...next, ...new Array<number>(NOTE_SLOTS - next.length).fill(0)];
+}
+
+/** The notes worth showing for a cell: only on an empty cell. */
+export function visibleNotes(state: GameState, index: number): number[] {
+  return state.values[index] === 0 ? (state.notes[index] ?? []).filter((n) => n !== 0) : [];
+}
+
 export function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'generating':
@@ -87,6 +125,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ...initialState,
         puzzle: action.puzzle,
         values,
+        notes: emptyNotes(values.length),
+        pencil: state.pencil,
         status: `'${action.puzzle.name}' is shown. Empty cells: ${emptyCells(values)}`,
       };
     }
@@ -119,10 +159,23 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       if (!isEditable(state, state.selected) || action.digit < 1 || action.digit > size(state)) {
         return state;
       }
+      if (state.pencil) {
+        // Notes go on empty cells only.
+        return state.values[state.selected] === 0
+          ? withNotes(state, state.selected, toggleNote(state.notes[state.selected], action.digit))
+          : state;
+      }
       return withValue(state, state.selected, action.digit);
 
     case 'erase':
-      return isEditable(state, state.selected) ? withValue(state, state.selected, 0) : state;
+      if (!isEditable(state, state.selected)) return state;
+      // A digit goes first; on an empty cell, Erase clears its notes.
+      return state.values[state.selected] !== 0
+        ? withValue(state, state.selected, 0)
+        : withNotes(state, state.selected, new Array<number>(NOTE_SLOTS).fill(0));
+
+    case 'togglePencil':
+      return { ...state, pencil: !state.pencil };
 
     case 'check':
       return check(state);
@@ -133,6 +186,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return {
         ...state,
         values: state.solution.slice(),
+        notes: emptyNotes(state.values.length),
         mistakes: new Set(),
         solutionShown: true,
         status: named(state, 'solution shown.'),
@@ -143,6 +197,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return {
         ...state,
         values: state.puzzle.cells.slice(),
+        notes: emptyNotes(state.puzzle.cells.length),
         mistakes: new Set(),
         solutionShown: false,
         status: `Game restarted. Empty cells: ${emptyCells(state.puzzle.cells)}`,

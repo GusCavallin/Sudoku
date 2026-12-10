@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { Dispatch } from 'react';
 import type { GameAction, GameState } from '../game/game';
-import { isGiven, size, typeDigit } from '../game/game';
+import { isGiven, size, typeDigit, visibleNotes } from '../game/game';
 
 /** How long to wait for a second digit (10 and up) on boards bigger than 9×9. */
 const SECOND_DIGIT_MS = 900;
@@ -66,6 +66,12 @@ export function Grid({ state, dispatch }: GridProps) {
       dispatch({ type: 'move', dx: move[0], dy: move[1] });
       return;
     }
+    if (event.key === 'p' || event.key === 'P') {
+      event.preventDefault();
+      clearPending();
+      dispatch({ type: 'togglePencil' });
+      return;
+    }
     if (event.key === 'Backspace' || event.key === 'Delete') {
       event.preventDefault();
       clearPending();
@@ -126,7 +132,9 @@ export function Grid({ state, dispatch }: GridProps) {
             else if (x === selX || y === selY || sameBox(x, y)) classes.push('peer');
             if ((x + 1) % box.width === 0 && x < n - 1) classes.push('box-right');
             if ((y + 1) % box.height === 0 && y < n - 1) classes.push('box-bottom');
-            const label = `Row ${y + 1}, column ${x + 1}: ${value || 'empty'}${given ? ', given' : ''}${mistake ? ', wrong' : ''}`;
+            const notes = visibleNotes(state, i);
+            const label = `Row ${y + 1}, column ${x + 1}: ${value || 'empty'}${given ? ', given' : ''}${mistake ? ', wrong' : ''}`
+              + (notes.length ? `, notes ${notes.join(' ')}` : '');
             return (
               <div
                 key={x}
@@ -142,7 +150,11 @@ export function Grid({ state, dispatch }: GridProps) {
                   gridRef.current?.focus();
                 }}
               >
-                {value || ''}
+                {value ? value : notes.length > 0 && (
+                  <span className="notes" aria-hidden="true">
+                    {notes.map((note, k) => <span key={k}>{note}</span>)}
+                  </span>
+                )}
               </div>
             );
           })}

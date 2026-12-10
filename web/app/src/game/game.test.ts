@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gameReducer, initialState, typeDigit } from './game';
+import { gameReducer, initialState, toggleNote, typeDigit, visibleNotes } from './game';
 import type { GameState } from './game';
 import type { Puzzle } from '../engine/types';
 
@@ -136,6 +136,49 @@ describe('show solution and restart', () => {
     expect(s.values).toEqual(puzzle.cells);
     expect(s.solutionShown).toBe(false);
     expect(s.status).toBe('Game restarted. Empty cells: 10');
+  });
+});
+
+describe('pencil marks', () => {
+  it('toggles notes in three slots, the oldest making room', () => {
+    expect(toggleNote([0, 0, 0], 2)).toEqual([2, 0, 0]);
+    expect(toggleNote([2, 0, 0], 4)).toEqual([2, 4, 0]);
+    expect(toggleNote([2, 4, 0], 2)).toEqual([4, 0, 0]);
+    expect(toggleNote([2, 4, 3], 1)).toEqual([4, 3, 1]);
+  });
+
+  it('puts digits into the notes in pencil mode', () => {
+    const s = play(started(), { type: 'togglePencil' }, { type: 'select', index: 1 }, { type: 'input', digit: 2 }, { type: 'input', digit: 3 });
+    expect(s.values[1]).toBe(0);
+    expect(s.notes[1]).toEqual([2, 3, 0]);
+    expect(visibleNotes(s, 1)).toEqual([2, 3]);
+  });
+
+  it('hides notes while the cell has a digit, and shows them again when it is erased', () => {
+    let s = play(started(), { type: 'togglePencil' }, { type: 'select', index: 1 }, { type: 'input', digit: 2 },
+      { type: 'togglePencil' }, { type: 'input', digit: 3 });
+    expect(visibleNotes(s, 1)).toEqual([]);
+    s = play(s, { type: 'erase' });
+    expect(s.values[1]).toBe(0);
+    expect(visibleNotes(s, 1)).toEqual([2]);
+  });
+
+  it('erases the notes of an empty cell', () => {
+    const s = play(started(), { type: 'togglePencil' }, { type: 'select', index: 1 }, { type: 'input', digit: 2 }, { type: 'erase' });
+    expect(s.notes[1]).toEqual([0, 0, 0]);
+  });
+
+  it('keeps notes off given cells and off a filled cell', () => {
+    let s = play(started(), { type: 'togglePencil' }, { type: 'select', index: 0 }, { type: 'input', digit: 2 });
+    expect(s.notes[0]).toEqual([0, 0, 0]);
+    s = play(s, { type: 'togglePencil' }, { type: 'select', index: 1 }, { type: 'input', digit: 2 }, { type: 'togglePencil' }, { type: 'input', digit: 3 });
+    expect(s.notes[1]).toEqual([0, 0, 0]);
+  });
+
+  it('clears notes on Restart and Show solution, as the desktop game does', () => {
+    const noted = play(started(), { type: 'togglePencil' }, { type: 'select', index: 1 }, { type: 'input', digit: 2 });
+    expect(play(noted, { type: 'restart' }).notes[1]).toEqual([0, 0, 0]);
+    expect(play(noted, { type: 'showSolution' }).notes[1]).toEqual([0, 0, 0]);
   });
 });
 

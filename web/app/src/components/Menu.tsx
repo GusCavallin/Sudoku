@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 
 export interface MenuItem {
   label: string;
+  /** What it does, shown as a tooltip. */
+  title?: string;
   onSelect: () => void;
   disabled?: boolean;
 }
@@ -80,6 +82,7 @@ export function Menu({ label, items }: { label: string; items: MenuItem[] }) {
                 type="button"
                 role="menuitem"
                 disabled={item.disabled}
+                title={item.title}
                 onClick={() => {
                   close(true);
                   item.onSelect();

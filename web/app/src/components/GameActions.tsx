@@ -10,12 +10,30 @@ export function gameMenuItems(state: GameState, run: (action: GameAction) => voi
   const playing = hasGivens(state) && !state.busy;
   const idle = state.puzzle !== null && !state.busy;
   return [
-    { label: 'Check progress', onSelect: () => run({ type: 'check' }), disabled: !playing },
-    { label: 'Show solution', onSelect: () => run({ type: 'showSolution' }), disabled: !playing || state.solutionShown },
-    { label: 'Restart game', onSelect: () => run({ type: 'restart' }), disabled: !playing },
-    { label: 'Resume game', onSelect: () => run({ type: 'resume' }), disabled: !playing || !canResume(state) },
-    { label: 'Set as initial board', onSelect: onSetInitial, disabled: !idle || !canSetInitial(state) },
-    { label: 'Clear initial board', onSelect: () => run({ type: 'clearInitial' }), disabled: !idle || !canClearInitial(state) },
+    {
+      label: 'Check progress', title: 'Highlight wrong entries and count the cells left',
+      onSelect: () => run({ type: 'check' }), disabled: !playing,
+    },
+    {
+      label: 'Show solution', title: 'Fill in the whole solution (Resume game brings your game back)',
+      onSelect: () => run({ type: 'showSolution' }), disabled: !playing || state.solutionShown,
+    },
+    {
+      label: 'Restart game', title: 'Clear your entries and notes, back to the puzzle as given (Resume game brings them back)',
+      onSelect: () => run({ type: 'restart' }), disabled: !playing,
+    },
+    {
+      label: 'Resume game', title: 'Bring back the game you had before Restart game or Show solution',
+      onSelect: () => run({ type: 'resume' }), disabled: !playing || !canResume(state),
+    },
+    {
+      label: 'Set as initial board', title: 'Lock the digits on the board as the puzzle\'s givens',
+      onSelect: onSetInitial, disabled: !idle || !canSetInitial(state),
+    },
+    {
+      label: 'Clear initial board', title: 'Make the givens editable again, keeping the digits',
+      onSelect: () => run({ type: 'clearInitial' }), disabled: !idle || !canClearInitial(state),
+    },
   ];
 }
 
@@ -34,7 +52,14 @@ export function GameActions({ state, run, onSetInitial }: {
   return (
     <div className="actions">
       {shown.map((item, i) => (
-        <button key={item.label} type="button" className={i >= 1 ? 'secondary' : undefined} disabled={item.disabled} onClick={item.onSelect}>
+        <button
+          key={item.label}
+          type="button"
+          className={i >= 1 ? 'secondary' : undefined}
+          disabled={item.disabled}
+          title={item.title}
+          onClick={item.onSelect}
+        >
           {item.label}
         </button>
       ))}

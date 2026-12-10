@@ -294,10 +294,10 @@ export function App() {
           <Menu
             label="File"
             items={[
-              { label: 'Open file…', onSelect: chooseFile, disabled: state.busy },
-              { label: 'Save board', onSelect: () => save('board'), disabled: !canSave },
-              { label: 'Save game', onSelect: () => save('game'), disabled: !canSave },
-              ...(storage ? [{ label: 'My games…', onSelect: () => setShowGames(true), disabled: state.busy }] : []),
+              { label: 'Open file…', title: 'Open a board (.xml) or game (.gxml), also from the desktop game', onSelect: chooseFile, disabled: state.busy },
+              { label: 'Save board', title: 'Save the board on screen as a .xml file', onSelect: () => save('board'), disabled: !canSave },
+              { label: 'Save game', title: 'Save the game with its entries and notes as a .gxml file', onSelect: () => save('game'), disabled: !canSave },
+              ...(storage ? [{ label: 'My games…', title: 'Games kept in this browser', onSelect: () => setShowGames(true), disabled: state.busy }] : []),
             ]}
           />
           <Menu label="Game" items={gameMenuItems(state, run, setInitial)} />

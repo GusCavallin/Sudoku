@@ -53,7 +53,7 @@ export function NewPuzzle({ busy, defaults, onGenerate, onEmpty }: {
       </label>
       <label>
         Difficulty
-        <select value={difficulty} onChange={(e) => setDifficulty(e.target.value as Difficulty)}>
+        <select className="difficulty" value={difficulty} onChange={(e) => setDifficulty(e.target.value as Difficulty)}>
           <option value="EASY">Easy</option>
           <option value="MODERATE">Moderate</option>
           <option value="DIFFICULT">Difficult (slow)</option>
@@ -61,11 +61,24 @@ export function NewPuzzle({ busy, defaults, onGenerate, onEmpty }: {
       </label>
       <label>
         Seed
-        <input inputMode="numeric" placeholder="any number" value={seed} onChange={(e) => setSeed(e.target.value)} />
+        <input className="seed" inputMode="numeric" placeholder="number" value={seed} onChange={(e) => setSeed(e.target.value)} />
       </label>
-      <button type="submit" disabled={busy || !seedValid}>Generate</button>
-      <button type="button" disabled={busy} onClick={() => onGenerate(request(null))}>Random</button>
-      <button type="button" className="secondary" disabled={busy} onClick={() => onEmpty({ width, height })}>Empty board</button>
+      <button type="submit" disabled={busy || !seedValid} title="Generate the puzzle for the seed you typed: the same seed always gives the same puzzle">
+        Generate
+      </button>
+      <button type="button" disabled={busy} onClick={() => onGenerate(request(null))} title="Generate a puzzle from a random seed">
+        Random
+      </button>
+      <button
+        type="button"
+        className="secondary"
+        disabled={busy}
+        onClick={() => onEmpty({ width, height })}
+        aria-label="Empty board"
+        title="Start an empty board of this size, to type in a puzzle from elsewhere"
+      >
+        Empty
+      </button>
     </form>
   );
 }

@@ -14,11 +14,23 @@ export function NumberPad({ state, dispatch }: { state: GameState; dispatch: Dis
   return (
     <div className={state.pencil ? 'pad pencil-on' : 'pad'} role="group" aria-label={state.pencil ? 'Enter a note' : 'Enter a number'}>
       {Array.from({ length: n }, (_, i) => i + 1).map((digit) => (
-        <button key={digit} type="button" disabled={!enabled} onClick={() => dispatch({ type: 'input', digit })}>
+        <button
+          key={digit}
+          type="button"
+          disabled={!enabled}
+          onClick={() => dispatch({ type: 'input', digit })}
+          title={state.pencil ? `Add or remove the note ${digit} in the selected cell` : `Enter ${digit} in the selected cell`}
+        >
           {digit}
         </button>
       ))}
-      <button type="button" className="erase" disabled={!enabled} onClick={() => dispatch({ type: 'erase' })}>
+      <button
+        type="button"
+        className="erase"
+        disabled={!enabled}
+        onClick={() => dispatch({ type: 'erase' })}
+        title="Clear the selected cell; on an empty cell, clear its notes (Backspace or Delete)"
+      >
         Erase
       </button>
       <button
@@ -26,6 +38,7 @@ export function NumberPad({ state, dispatch }: { state: GameState; dispatch: Dis
         className="pencil"
         aria-pressed={state.pencil}
         aria-keyshortcuts="P"
+        title="Pencil marks: when on, digits go into the selected cell's notes (P)"
         onClick={() => dispatch({ type: 'togglePencil' })}
       >
         ✎ Pencil (P)

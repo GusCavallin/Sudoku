@@ -130,7 +130,7 @@ button.menu-button[aria-expanded="true"] {
 .new-puzzle {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 10px;
+  gap: 8px;
   align-items: end;
   margin-bottom: 14px;
 }
@@ -162,8 +162,12 @@ button {
   color: var(--text);
 }
 
-.new-puzzle input {
-  width: 110px;
+.new-puzzle .seed {
+  width: 68px;
+}
+
+.new-puzzle .difficulty {
+  width: 100px;
 }
 
 button {

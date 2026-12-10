@@ -49,6 +49,9 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <junit.version>5.11.4</junit.version>
         <teavm.version>0.17.0</teavm.version>
+        <!-- Tests tagged "slow" (up to a minute or two each) run only when asked:
+             mvn test -DexcludedGroups= -Dgroups=slow -->
+        <excludedGroups>slow</excludedGroups>
     </properties>
 
     <dependencyManagement>

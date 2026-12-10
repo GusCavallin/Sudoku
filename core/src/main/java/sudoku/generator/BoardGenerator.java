@@ -93,6 +93,12 @@ public class BoardGenerator
     /**
      * This method generates a board by adding a number in a cell at a time
      * from the available possibilities (given by openCells) until a solution can be found.
+     * <p>
+     * A number can look possible and still leave the board with no solution; every number
+     * added after it then fails, until no possibility is left (common on large boards). In
+     * that case the board is generated again, adding only numbers from a random complete
+     * solution, so it cannot get stuck. Seeds that never get stuck make the same board as
+     * before this fallback existed.
      */
     public Board generateBoardByRandomAddition(BoardComplexity maximumComplexity)
             throws NoMoreOpenCellsException, InvalidValueOnCellException, BoardOfInterestException
@@ -102,7 +108,15 @@ public class BoardGenerator
         generatedBoard = new Board(boardName, quadrantDimension);
         log.println("Board generation started...");
 
-        complexity = addCells(maximumComplexity);
+        try {
+            complexity = addCells(maximumComplexity, null);
+        } catch (NoMoreOpenCellsException exc) {
+            log.println("No more open cells (empty cells: " + generatedBoard.countEmptyCells() + "). Generating again from a complete solution...");
+            int[][] solution = new RandomSolution(quadrantDimension, random).fill();
+            matrix = new Matrix(boardName, quadrantDimension);
+            generatedBoard = new Board(boardName, quadrantDimension);
+            complexity = addCells(maximumComplexity, solution);
+        }
         // while (addCells(maximumComplexity) == Solver.SOLUTION_NOT_FOUND) {}
 
         log.println("Generation complete. Complexity: " + complexity + ". Elapsed time: " + stopWatch.getElapsedTime() + ".\n");
@@ -113,12 +127,16 @@ public class BoardGenerator
         return complexity;
     }
 
-    private BoardComplexity addCells(BoardComplexity maximumComplexity)
+    /**
+     * Adds numbers until the board can be solved. With a solution, only its numbers are
+     * candidates; without one (null), any number still possible is.
+     */
+    private BoardComplexity addCells(BoardComplexity maximumComplexity, int[][] solution)
             throws NoMoreOpenCellsException, InvalidValueOnCellException, BoardOfInterestException
     {
         BoardComplexity complexity = BoardComplexity.SOLUTION_NOT_FOUND;
         int step = 0;
-        List<Point3D> openCells = matrix.getOpenCells();
+        List<Point3D> openCells = openCells(solution);
         List<Point3D> skippedCells  = new ArrayList<>();
         do {
             Point3D nextCell = null;
@@ -135,7 +153,7 @@ public class BoardGenerator
                 // If no exception has been thrown, the board is updated to include the new cell.
                 generatedBoard.setCell(nextCell);
                 matrix = analysisMatrix;
-                openCells = matrix.getOpenCells();
+                openCells = openCells(solution);
 
                 if (analysisMatrix.isSolved()) {
                     complexity = ms.getComplexity();
@@ -196,6 +214,16 @@ public class BoardGenerator
         catch (SudokuException e) {
             log.println("   EXCEPTION: " + e.getMessage());
         }
+    }
+
+    /** The numbers that can still be added: every open one, or only the solution's. */
+    private List<Point3D> openCells(int[][] solution)
+    {
+        List<Point3D> openCells = matrix.getOpenCells();
+        if (solution != null) {
+            openCells.removeIf(cell -> cell.z != Matrix.valueToZ(solution[cell.x][cell.y]));
+        }
+        return openCells;
     }
 
     private Point3D getNextCell(List<Point3D> openCells)

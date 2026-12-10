@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
-import sudoku.generator.exceptions.NoMoreOpenCellsException;
 import sudoku.model.Board;
 import sudoku.model.BoardComplexity;
 import sudoku.model.exceptions.SudokuException;
@@ -96,13 +95,18 @@ class BoardGeneratorTest
     }
 
     /**
-     * Known limitation: for some seeds the generator runs out of candidate cells and gives up.
-     * The game catches this and retries with another seed (sudoku.retry_on_generation_error).
+     * These seeds used to run out of candidate cells and give up (before 8.8.0). The generator
+     * now starts again from a random complete solution, so they make a puzzle too.
      */
     @ParameterizedTest(name = "seed {0}")
     @ValueSource(longs = {16, 1671068102})
-    void someSeedsRunOutOfOpenCells(long seed)
+    void seedsThatRanOutOfOpenCellsMakeAPuzzle(long seed) throws SudokuException
     {
-        assertThrows(NoMoreOpenCellsException.class, () -> generator(seed).generateBoard(TARGET));
+        Board puzzle = generator(seed).generateBoard(TARGET);
+
+        Solver solver = new Solver(puzzle);
+        solver.solve();
+        assertTrue(solver.getBoard().isSolved());
+        assertEquals(puzzle, generator(seed).generateBoard(TARGET), "the same seed should make the same puzzle");
     }
 }

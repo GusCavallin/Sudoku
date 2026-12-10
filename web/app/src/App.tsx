@@ -20,6 +20,7 @@ import type { GameAction, GameState } from './game/game';
 import { gameReducer, hasUnsavedChanges, initialState, noSingleSolution, snapshot } from './game/game';
 import type { SavedGame } from './storage/browserStorage';
 import { browserStorage, deleteGame, listGames, loadSnapshot, saveGame, saveSnapshot } from './storage/browserStorage';
+import { registerServiceWorker } from './pwa/serviceWorker';
 import type { Settings } from './storage/settings';
 import { loadSettings, saveSettings } from './storage/settings';
 
@@ -56,6 +57,20 @@ export function App() {
   const fileInput = useRef<HTMLInputElement>(null);
   const generation = useRef(0);
   const restored = useRef(state.puzzle !== null);
+  const [applyUpdate, setApplyUpdate] = useState<(() => void) | null>(null);
+
+  useEffect(() => registerServiceWorker((apply) => setApplyUpdate(() => apply)), []);
+
+  /** Keep the game right now (not 300 ms later), then switch to the new version. */
+  const reloadForUpdate = () => {
+    const kept = snapshot(state);
+    try {
+      if (storage && kept) saveSnapshot(storage, kept);
+    } catch {
+      // Not kept: the reload still brings the new version.
+    }
+    applyUpdate?.();
+  };
 
   const changeSettings = (changed: Settings) => {
     setSettings(changed);
@@ -318,6 +333,12 @@ export function App() {
       <p className="status" role="status" aria-live="polite">
         {error ?? (engine ? state.status : 'Loading the Sudoku engine…')}
       </p>
+      {applyUpdate && (
+        <p className="update" role="status">
+          A new version is ready.
+          <button type="button" onClick={reloadForUpdate} title="Switch to the new version now; your game is kept">Reload</button>
+        </p>
+      )}
       <footer>
         Puzzles and solutions by the game's own Java engine{engineName && <> ({engineName})</>}.
       </footer>

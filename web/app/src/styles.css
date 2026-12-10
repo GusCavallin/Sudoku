@@ -377,6 +377,23 @@ select:focus-visible {
   font-size: 14px;
 }
 
+.update {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--selected-ring);
+  border-radius: var(--radius);
+  background: var(--selected-bg);
+  font-size: 14px;
+}
+
+.update button {
+  margin-left: auto;
+  padding: 4px 12px;
+}
+
 footer {
   font-size: 12px;
   color: var(--muted);

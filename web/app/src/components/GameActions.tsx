@@ -20,20 +20,21 @@ export function gameMenuItems(state: GameState, run: (action: GameAction) => voi
 }
 
 /**
- * The everyday ones as buttons under the board: the Game menu's first four, plus Set as initial
- * board while you type in a puzzle of your own.
+ * The everyday ones as buttons under the board: Check progress, Restart game and Resume game,
+ * or Set as initial board while you type in a puzzle of your own. Show solution is in the Game
+ * menu only, so it is not pressed by mistake.
  */
 export function GameActions({ state, run, onSetInitial }: {
   state: GameState;
   run: (action: GameAction) => void;
   onSetInitial: () => void;
 }) {
-  const items = gameMenuItems(state, run, onSetInitial);
-  const shown = hasGivens(state) ? items.slice(0, 4) : [items[4]];
+  const [check, , restart, resume, setInitial] = gameMenuItems(state, run, onSetInitial);
+  const shown = hasGivens(state) ? [check, restart, resume] : [setInitial];
   return (
     <div className="actions">
       {shown.map((item, i) => (
-        <button key={item.label} type="button" className={i >= 2 ? 'secondary' : undefined} disabled={item.disabled} onClick={item.onSelect}>
+        <button key={item.label} type="button" className={i >= 1 ? 'secondary' : undefined} disabled={item.disabled} onClick={item.onSelect}>
           {item.label}
         </button>
       ))}

@@ -10,9 +10,19 @@ export function NumberPad({ state, dispatch }: { state: GameState; dispatch: Dis
   const n = size(state);
   if (n === 0) return null;
   const enabled = isEditable(state, state.selected);
+  // Up to 9×9 the digits, Erase and Pencil share one row; bigger boards wrap onto more rows.
+  const oneRow = n <= 9;
+  const classes = ['pad'];
+  if (oneRow) classes.push('one-row');
+  if (state.pencil) classes.push('pencil-on');
 
   return (
-    <div className={state.pencil ? 'pad pencil-on' : 'pad'} role="group" aria-label={state.pencil ? 'Enter a note' : 'Enter a number'}>
+    <div
+      className={classes.join(' ')}
+      role="group"
+      aria-label={state.pencil ? 'Enter a note' : 'Enter a number'}
+      style={{ ['--keys' as string]: n + 2 }}
+    >
       {Array.from({ length: n }, (_, i) => i + 1).map((digit) => (
         <button
           key={digit}
@@ -29,19 +39,21 @@ export function NumberPad({ state, dispatch }: { state: GameState; dispatch: Dis
         className="erase"
         disabled={!enabled}
         onClick={() => dispatch({ type: 'erase' })}
-        title="Clear the selected cell; on an empty cell, clear its notes (Backspace or Delete)"
+        aria-label="Erase"
+        title="Erase: clear the selected cell; on an empty cell, clear its notes (Backspace or Delete)"
       >
-        Erase
+        {oneRow ? '⌫' : 'Erase'}
       </button>
       <button
         type="button"
         className="pencil"
         aria-pressed={state.pencil}
         aria-keyshortcuts="P"
+        aria-label="Pencil"
         title="Pencil marks: when on, digits go into the selected cell's notes (P, or right-click or press and hold a cell)"
         onClick={() => dispatch({ type: 'togglePencil' })}
       >
-        ✎ Pencil (P)
+        {oneRow ? '✎' : '✎ Pencil (P)'}
       </button>
     </div>
   );

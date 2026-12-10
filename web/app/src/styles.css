@@ -282,6 +282,23 @@ select:focus-visible {
   font-size: 14px;
 }
 
+/* Up to 9×9: the digits, Erase and Pencil in one row of equal keys. */
+.pad.one-row {
+  grid-template-columns: repeat(var(--keys), 1fr);
+  gap: 4px;
+}
+
+.pad.one-row button {
+  min-width: 0;
+  padding: 4px 0;
+}
+
+.pad.one-row .erase,
+.pad.one-row .pencil {
+  grid-column: auto;
+  font-size: 20px;
+}
+
 .pad .pencil[aria-pressed="true"] {
   background: var(--selected-bg);
   border-color: var(--selected-ring);

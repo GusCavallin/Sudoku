@@ -10,6 +10,7 @@ import { Grid } from './components/Grid';
 import { NewPuzzle } from './components/NewPuzzle';
 import type { PuzzleRequest } from './components/NewPuzzle';
 import { NumberPad } from './components/NumberPad';
+import { EngineStoppedError } from './engine/engine';
 import { useEngine } from './engine/useEngine';
 import type { Puzzle } from './engine/types';
 import { EngineError } from './engine/types';
@@ -24,8 +25,11 @@ import { registerServiceWorker } from './pwa/serviceWorker';
 import type { Settings } from './storage/settings';
 import { loadSettings, saveSettings } from './storage/settings';
 
-/** Some seeds run out of open cells; a random board just tries another seed, as the desktop game does. */
-const RANDOM_ATTEMPTS = 25;
+/**
+ * A random board that fails tries another seed, as the desktop game does. Since 8.8.0 the
+ * generator no longer runs out of open cells, so this is only a safety net.
+ */
+const RANDOM_ATTEMPTS = 10;
 
 function randomSeed(): number {
   return Math.floor(Math.random() * 2 ** 31);
@@ -45,7 +49,8 @@ function restoredState(storage: Storage | null): GameState {
 }
 
 export function App() {
-  const { engine, kind, error } = useEngine();
+  const { engine, kind, error, restart: restartEngine } = useEngine();
+  const [generating, setGenerating] = useState(false);
   const storage = useMemo(browserStorage, []);
   const [state, dispatch] = useReducer(gameReducer, storage, restoredState);
   const [games, setGames] = useState(() => (storage ? listGames(storage) : []));
@@ -122,6 +127,7 @@ export function App() {
         if (solution.solved) dispatch({ type: 'solutionFound', name: puzzle.name, solution });
         else dispatch({ type: 'solutionFailed', name: puzzle.name, message: noSingleSolution(puzzle.name) });
       } catch (e) {
+        if (e instanceof EngineStoppedError) return; // Stop: the fresh engine looks for it again
         dispatch({ type: 'solutionFailed', name: puzzle.name, message: `'${puzzle.name}' cannot be solved: ${whyUnsolvable(e as Error)}` });
       }
     },
@@ -132,27 +138,35 @@ export function App() {
     async (request: PuzzleRequest, retry: boolean) => {
       if (!engine) return;
       const run = ++generation.current;
-      for (let attempt = 1; attempt <= RANDOM_ATTEMPTS; attempt++) {
-        const seed = request.seed ?? randomSeed();
-        dispatch({ type: 'generating', seed });
-        try {
-          const puzzle = await engine.generate(seed, request.box, request.difficulty);
-          if (run !== generation.current) return; // a newer request replaced this one
-          dispatch({ type: 'generated', puzzle });
-          await solveInBackground(puzzle);
-          return;
-        } catch (e) {
-          if (request.seed === null && retry && e instanceof EngineError && e.kind === 'NoMoreOpenCellsException') {
-            continue;
+      const size = request.box.width * request.box.height;
+      setGenerating(true);
+      try {
+        for (let attempt = 1; attempt <= RANDOM_ATTEMPTS; attempt++) {
+          const seed = request.seed ?? randomSeed();
+          dispatch({ type: 'generating', seed, size });
+          try {
+            const puzzle = await engine.generate(seed, request.box, request.difficulty);
+            if (run !== generation.current) return; // a newer request replaced this one
+            setGenerating(false);
+            dispatch({ type: 'generated', puzzle });
+            await solveInBackground(puzzle);
+            return;
+          } catch (e) {
+            if (run !== generation.current) return; // stopped, or replaced by a newer request
+            if (request.seed === null && retry && e instanceof EngineError) {
+              continue;
+            }
+            const reason = e instanceof EngineError && e.kind === 'NoMoreOpenCellsException'
+              ? 'no clue can be added (choose another seed).'
+              : (e as Error).message.split('\n')[0];
+            dispatch({ type: 'failed', message: `Board generation with seed ${seed} failed: ${reason}` });
+            return;
           }
-          const reason = e instanceof EngineError && e.kind === 'NoMoreOpenCellsException'
-            ? 'no clue can be added (choose another seed).'
-            : (e as Error).message.split('\n')[0];
-          dispatch({ type: 'failed', message: `Board generation with seed ${seed} failed: ${reason}` });
-          return;
         }
+        dispatch({ type: 'failed', message: `Board generation failed for ${RANDOM_ATTEMPTS} seeds in a row. Please try again.` });
+      } finally {
+        if (run === generation.current) setGenerating(false);
       }
-      dispatch({ type: 'failed', message: 'Board generation failed for every seed tried. Please try again.' });
     },
     [engine, solveInBackground],
   );
@@ -172,6 +186,14 @@ export function App() {
   );
 
   const open = async (file: File) => openXml(file.name, await file.text(), `The file you selected (${file.name})`);
+
+  /** Stop: ends the engine's work (a fresh engine loads) and keeps the game on screen as it was. */
+  const stopGenerating = () => {
+    generation.current++;
+    setGenerating(false);
+    restartEngine();
+    dispatch({ type: 'failed', message: 'Generation stopped. The game on screen is as it was.' });
+  };
 
   /* -- Starting another game asks first when the game on screen has unsaved changes -- */
 
@@ -287,9 +309,16 @@ export function App() {
   }, [settings.confirm.leave, state]);
 
   // When the page opens: the game from last time, or else a random puzzle, as the desktop game
-  // generates one at start-up (when the settings say so).
+  // generates one at start-up (when the settings say so). A fresh engine after Stop only
+  // finishes looking for the solution, if Stop cut that short.
+  const started = useRef(false);
   useEffect(() => {
     if (!engine) return;
+    if (started.current) {
+      if (state.puzzle && !state.solution && !state.solutionError) solveInBackground(state.puzzle);
+      return;
+    }
+    started.current = true;
     if (restored.current) {
       solveInBackground(state.puzzle!);
     } else if (settings.generateOnStartUp) {
@@ -330,9 +359,16 @@ export function App() {
       <Grid state={state} dispatch={dispatch} />
       <NumberPad state={state} dispatch={dispatch} />
       <GameActions state={state} run={run} onSetInitial={setInitial} />
-      <p className="status" role="status" aria-live="polite">
-        {error ?? (engine ? state.status : 'Loading the Sudoku engine…')}
-      </p>
+      <div className="status-line">
+        <p className="status" role="status" aria-live="polite">
+          {error ?? (engine || generating ? state.status : 'Loading the Sudoku engine…')}
+        </p>
+        {generating && (
+          <button type="button" className="secondary" onClick={stopGenerating} title="Stop generating; the game on screen stays as it is">
+            Stop
+          </button>
+        )}
+      </div>
       {applyUpdate && (
         <p className="update" role="status">
           A new version is ready.

@@ -11,6 +11,14 @@ import type { Box, Difficulty, EngineKind, Puzzle, Solution } from './types';
 
 type Pending = { resolve: (json: string) => void; reject: (error: Error) => void };
 
+/** A call that was still running when the engine was stopped (Stop, or the page closing). */
+export class EngineStoppedError extends Error {
+  constructor() {
+    super('The Sudoku engine was stopped.');
+    this.name = 'EngineStoppedError';
+  }
+}
+
 export class Engine {
   /** Which build loaded: 'wasm' or 'js'. Rejects if neither could load. */
   readonly ready: Promise<EngineKind>;
@@ -62,7 +70,7 @@ export class Engine {
   terminate(): void {
     this.worker.terminate();
     for (const p of this.pending.values()) {
-      p.reject(new Error('The Sudoku engine was stopped.'));
+      p.reject(new EngineStoppedError());
     }
     this.pending.clear();
   }

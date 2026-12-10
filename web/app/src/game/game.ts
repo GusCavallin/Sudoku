@@ -64,7 +64,7 @@ export interface Snapshot extends Progress {
 }
 
 export type GameAction =
-  | { type: 'generating'; seed: number }
+  | { type: 'generating'; seed: number; size: number }
   | { type: 'generated'; puzzle: Puzzle }
   | { type: 'failed'; message: string }
   | { type: 'solutionFound'; name: string; solution: Solution }
@@ -236,10 +236,18 @@ export function visibleNotes(state: GameState, index: number): number[] {
   return state.values[index] === 0 ? (state.notes[index] ?? []).filter((n) => n !== 0) : [];
 }
 
+/** What to expect while a large board is generated (the engine in a browser, on a typical computer). */
+function generationTime(size: number): string {
+  if (size >= 25) return ' This takes a minute or two.';
+  if (size >= 20) return ' This takes about half a minute.';
+  if (size >= 16) return ' This takes a few seconds.';
+  return '';
+}
+
 export function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'generating':
-      return { ...state, busy: true, status: `Generating board with seed ${action.seed}…` };
+      return { ...state, busy: true, status: `Generating a ${action.size}×${action.size} board with seed ${action.seed}…${generationTime(action.size)}` };
 
     case 'generated': {
       const values = action.puzzle.cells.slice();

@@ -4,7 +4,7 @@ import { isEditable, size } from '../game/game';
 
 /**
  * Digits 1 to n, Erase and the Pencil toggle, for touch screens and for boards bigger than 9×9.
- * In pencil mode the digits go into the selected cell's notes (P on the keyboard does the same).
+ * In pencil mode the digits go into the selected cell's notes (P or Space on the keyboard does the same).
  */
 export function NumberPad({ state, dispatch }: { state: GameState; dispatch: Dispatch<GameAction> }) {
   const n = size(state);
@@ -22,6 +22,9 @@ export function NumberPad({ state, dispatch }: { state: GameState; dispatch: Dis
       role="group"
       aria-label={state.pencil ? 'Enter a note' : 'Enter a number'}
       style={{ ['--keys' as string]: n + 2 }}
+      // A click or tap leaves the focus on the board, so the keyboard (Space, P, digits, arrows)
+      // keeps working there. Tab still reaches the keys.
+      onMouseDown={(event) => event.preventDefault()}
     >
       {Array.from({ length: n }, (_, i) => i + 1).map((digit) => (
         <button
@@ -48,9 +51,9 @@ export function NumberPad({ state, dispatch }: { state: GameState; dispatch: Dis
         type="button"
         className="pencil"
         aria-pressed={state.pencil}
-        aria-keyshortcuts="P"
+        aria-keyshortcuts="P Space"
         aria-label="Pencil"
-        title="Pencil marks: when on, digits go into the selected cell's notes (P, or right-click or press and hold a cell)"
+        title="Pencil marks: when on, digits go into the selected cell's notes (P or Space, or right-click or press and hold a cell)"
         onClick={() => dispatch({ type: 'togglePencil' })}
       >
         {oneRow ? '✎' : '✎ Pencil (P)'}

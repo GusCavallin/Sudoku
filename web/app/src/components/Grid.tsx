@@ -93,7 +93,9 @@ export function Grid({ state, dispatch }: GridProps) {
       dispatch({ type: 'move', dx: move[0], dy: move[1] });
       return;
     }
-    if (event.key === 'p' || event.key === 'P') {
+    // Space too, except on a button, which Space presses.
+    const onButton = event.target instanceof Element && event.target.closest('button, a, summary') !== null;
+    if (event.key === 'p' || event.key === 'P' || (event.key === ' ' && !onButton)) {
       event.preventDefault();
       clearPending();
       dispatch({ type: 'togglePencil' });

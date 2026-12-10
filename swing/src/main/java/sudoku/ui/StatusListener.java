@@ -1,7 +1,7 @@
 package sudoku.ui;
 
 /**
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: 3/23/11
  * Time: 12:21 AM
  */

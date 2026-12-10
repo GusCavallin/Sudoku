@@ -1,7 +1,7 @@
 package sudoku.solver.exceptions;
 
 /**
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Feb 21, 2009
  * Time: 10:14:37 AM
  */

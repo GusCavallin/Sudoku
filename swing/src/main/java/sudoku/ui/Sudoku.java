@@ -16,7 +16,7 @@ import java.util.Map;
  * What is Sudoku? See:
  * <a href="https://en.wikipedia.org/wiki/Sudoku">Sudoku - Wikipedia</a>
  *
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Feb 18, 2009
  * Time: 4:05:18 PM
  */

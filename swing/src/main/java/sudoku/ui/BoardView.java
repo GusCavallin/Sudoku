@@ -12,7 +12,7 @@ import java.awt.event.KeyEvent;
 import java.util.Arrays;
 
 /**
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Feb 21, 2009
  * Time: 3:52:52 PM
  */

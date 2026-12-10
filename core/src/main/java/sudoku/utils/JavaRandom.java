@@ -7,7 +7,7 @@ package sudoku.utils;
  * gives other numbers for the same seed.)
  * Only what the generator uses: nextInt(bound).
  *
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Dec 9, 2026
  */
 public class JavaRandom

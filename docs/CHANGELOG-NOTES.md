@@ -1,6 +1,6 @@
 ---
 title: How the Sudoku Changelog Was Built
-author: Gustavo Cavallin
+author: Gustavo L. Cavallin
 co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
 created: 2026-11-05
 related: ../CHANGELOG.md

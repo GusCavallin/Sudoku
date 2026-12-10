@@ -10,7 +10,7 @@ import java.util.TreeSet;
 /**
  * An InProgressBoard is a type of Readable Board that has lists of possible values in each of the cells.  
  *
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Jul 18, 2006
  * Time: 12:43:46 AM
  */

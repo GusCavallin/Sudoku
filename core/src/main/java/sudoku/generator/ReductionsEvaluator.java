@@ -23,7 +23,7 @@ import java.util.List;
 import static sudoku.model.breadthfirst.InsertResult.*;
 
 /**
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Aug 21, 2006
  * Time: 8:03:56 PM
  */

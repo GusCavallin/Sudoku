@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * while the board still leads to the same solution. This shows that one solution board
  * can come from several initial boards.
  *
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: May 19, 2009
  */
 class ReductionsEvaluatorTest

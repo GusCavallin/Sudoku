@@ -11,7 +11,7 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Jul 12, 2006
  * Time: 10:24:34 PM
  */

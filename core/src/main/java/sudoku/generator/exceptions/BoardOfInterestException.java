@@ -4,7 +4,7 @@ import sudoku.model.Board;
 import sudoku.model.exceptions.SudokuException;
 
 /**
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: 11/9/2014
  */
 public class BoardOfInterestException

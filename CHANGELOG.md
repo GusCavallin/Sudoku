@@ -1,6 +1,6 @@
 ---
 title: Sudoku Changelog
-author: Gustavo Cavallin
+author: Gustavo L. Cavallin
 co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
 created: 2026-11-05
 covers: 1.0 (2006-07-13) to 8.7.0 (2026-12-10)
@@ -21,6 +21,15 @@ See [docs/CHANGELOG-NOTES.md](docs/CHANGELOG-NOTES.md) for sources, method
 and judgement calls.
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
+
+## [Unreleased]
+
+### Added
+- The browser version's About shows the license (PolyForm Noncommercial 1.0.0, linked) and the copyright notice.
+
+### Changed
+- The author is named Gustavo L. Cavallin throughout: the `@author` tags in the code, the license's Required Notice, the README and the Maven developer name, as the About boxes already did.
+- The browser version no longer shows "Puzzles and solutions by the game's own Java engine" under the board; About still says which engine runs.
 
 ## [8.7.0] - 2026-12-10
 Sudoku in the browser: <https://guscavallin.github.io/Sudoku/>, installable and offline.

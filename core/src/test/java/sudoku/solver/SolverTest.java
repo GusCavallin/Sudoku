@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * Solves the saved puzzles and compares the result with the solutions saved next to them
  * ("Sudoku_1.xml" is solved by "Sudoku_1_Solved.xml").
  *
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Jul 12, 2006
  */
 class SolverTest

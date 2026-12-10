@@ -4,7 +4,7 @@ import sudoku.utils.Point;
 import sudoku.model.InProgressBoard;
 
 /**
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Aug 16, 2006
  * Time: 12:48:02 AM
  */

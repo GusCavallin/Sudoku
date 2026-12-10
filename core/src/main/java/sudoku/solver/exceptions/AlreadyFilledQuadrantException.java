@@ -4,7 +4,7 @@ import sudoku.utils.Point;
 import sudoku.utils.Point3D;
 
 /**
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Aug 16, 2006
  * Time: 12:55:14 AM
  */

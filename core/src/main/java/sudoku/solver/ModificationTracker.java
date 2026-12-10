@@ -10,7 +10,7 @@ import java.io.Serializable;
  * A ModificationTracker is used to recall which cells, quadrants or depths have been modified.
  * This will indicate to the solver the next areas, columns or rows to analyze.
  *
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Aug 15, 2006
  * Time: 10:16:44 PM
  */

@@ -3,7 +3,7 @@ package sudoku.model.exceptions;
 import java.io.Serializable;
 
 /**
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Feb 18, 2009
  * Time: 10:18:55 PM
  */

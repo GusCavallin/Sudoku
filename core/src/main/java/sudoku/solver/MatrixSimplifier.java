@@ -21,7 +21,7 @@ import static sudoku.model.DimensionAxis.Y;
  * This class has the main logic to simplify or solve the Sudoku puzzle.<br>
  * It does so by reiterative evaluation of opened and blocked cells across rows, columns, quadrants and depths.
  *
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Aug 16, 2006
  * Time: 11:02:45 AM
  */

@@ -6,7 +6,7 @@ import sudoku.model.Matrix;
 /**
  * A MatrixTreeNode is a tree node that stores a Matrix to be used in a BackPropagation algorithm. 
  *
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Aug 15, 2006
  * Time: 10:05:08 PM
  */

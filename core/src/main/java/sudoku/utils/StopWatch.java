@@ -3,7 +3,7 @@ package sudoku.utils;
 import java.util.Date;
 
 /**
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: May 18, 2009
  * Time: 7:34:53 PM
  */

@@ -1,7 +1,7 @@
 package sudoku.utils;
 
 /**
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Aug 28, 2007
  * Time: 10:28:28 AM
  */

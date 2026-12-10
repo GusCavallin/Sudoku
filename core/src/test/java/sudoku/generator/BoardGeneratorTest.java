@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * Board generation is deterministic for a given seed, so these tests pin the results
  * for the seeds noted in the original test program (2022-02-01).
  *
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Jul 12, 2006
  */
 class BoardGeneratorTest

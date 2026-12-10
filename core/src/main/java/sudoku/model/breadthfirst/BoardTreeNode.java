@@ -5,7 +5,7 @@ import sudoku.model.Matrix;
 import sudoku.utils.Point;
 
 /**
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Aug 15, 2006
  * Time: 10:05:08 PM
  */

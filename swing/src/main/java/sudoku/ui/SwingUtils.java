@@ -9,7 +9,7 @@ import java.util.Map;
  * Swing helpers for the game window. Moved here from sudoku.utils.Utils so the solver,
  * generator and model do not depend on Swing or AWT.
  *
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Jul 14, 2006
  */
 public final class SwingUtils

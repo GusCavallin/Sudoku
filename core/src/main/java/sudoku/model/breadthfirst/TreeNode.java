@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.HashMap;
 
 /**
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Aug 22, 2006
  * Time: 11:28:20 PM
  */

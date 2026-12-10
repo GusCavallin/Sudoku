@@ -3,7 +3,7 @@ package sudoku.solver;
 import sudoku.utils.Point;
 
 /**
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Aug 15, 2006
  * Time: 11:20:50 PM
  */

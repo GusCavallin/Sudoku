@@ -7,7 +7,7 @@ import sudoku.model.NumberOfSteps;
  * Receives the board after each round of logic rules while MatrixSimplifier solves a puzzle,
  * for example to save a step-by-step solution. The solver itself never writes files.
  *
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Dec 9, 2026
  */
 @FunctionalInterface

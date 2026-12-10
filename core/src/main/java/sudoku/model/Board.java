@@ -6,7 +6,7 @@ import sudoku.model.exceptions.InvalidValueOnCellException;
 /**
  * A Board is a Readable Sudoku Board where each cell has only one possible value.
  *
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Jul 12, 2006
  * Time: 9:53:43 PM
  */

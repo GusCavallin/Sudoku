@@ -3,7 +3,7 @@ package sudoku.model.exceptions;
 import sudoku.model.AbstractBoard;
 
 /**
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Aug 21, 2006
  * Time: 2:20:32 PM
  */

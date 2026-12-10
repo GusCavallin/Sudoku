@@ -5,7 +5,7 @@ package sudoku.model;
  * A 9×9 board has 3×3 boxes; a 6×6 board can have 3×2 boxes.
  * The board is (width × height) cells on each side.
  *
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Dec 9, 2026
  */
 public record QuadrantDimension(int width, int height)

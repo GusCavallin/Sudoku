@@ -4,7 +4,7 @@ import sudoku.model.AbstractBoard;
 import sudoku.model.exceptions.SudokuException;
 
 /**
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Aug 21, 2006
  * Time: 10:55:49 PM
  */

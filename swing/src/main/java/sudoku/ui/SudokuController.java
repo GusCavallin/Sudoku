@@ -19,7 +19,7 @@ import java.util.Random;
 
 /**
  * Created by IntelliJ IDEA.
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: 3/22/11
  * Time: 11:17 PM
  */

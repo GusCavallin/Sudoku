@@ -47,7 +47,7 @@ import java.util.Map;
  * Any element may instead carry a {@code reference="../path"} attribute pointing to an
  * earlier element with the same content.
  *
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Nov 5, 2026
  */
 public final class SudokuXmlFormat

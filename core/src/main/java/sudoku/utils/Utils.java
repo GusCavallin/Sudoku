@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.io.Serializable;
 
 /**
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Jul 14, 2006
  * Time: 12:34:55 AM
  */

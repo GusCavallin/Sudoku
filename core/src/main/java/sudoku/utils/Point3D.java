@@ -3,7 +3,7 @@ package sudoku.utils;
 import java.io.Serializable;
 
 /**
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Jul 13, 2006
  * Time: 1:51:44 PM
  */

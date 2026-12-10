@@ -23,7 +23,7 @@ import static sudoku.model.breadthfirst.InsertResult.*;
  * Optimizations to the algorithm include:
  *  - detection of already analyzed boards
  *
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Aug 16, 2006
  * Time: 12:14:14 AM
  */

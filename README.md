@@ -1,7 +1,7 @@
 # Sudoku
 
 A Sudoku game for the desktop (Java Swing) and the browser, with its own logic solver
-and puzzle generator. Written by Gustavo Cavallin, from 2006 to today.
+and puzzle generator. Written by Gustavo L. Cavallin, from 2006 to today.
 
 **Play it in your browser: <https://guscavallin.github.io/Sudoku/>**. You can install it
 as an app, and it works offline.

@@ -4,7 +4,7 @@ package sudoku.utils;
  * The random numbers behind board generation. The same seed always gives the same numbers,
  * so the same seed always gives the same puzzle. Each instance has its own state.
  *
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: May 19, 2009
  * Time: 5:50:41 PM
  */

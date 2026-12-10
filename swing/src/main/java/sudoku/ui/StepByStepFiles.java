@@ -12,7 +12,7 @@ import java.io.IOException;
  * Saves each step of a solution as a board file: "&lt;board name&gt; (&lt;steps&gt;).xml" in the given folder.
  * Used by "Save step-by-step solution".
  *
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Dec 9, 2026
  */
 public class StepByStepFiles

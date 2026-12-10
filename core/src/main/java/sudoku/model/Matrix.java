@@ -22,7 +22,7 @@ import static sudoku.model.DimensionAxis.*;
  * a cell containing a 1 means that the value (the given z coordinate) must occupy that cell (FULL cell),
  * and any other number will indicate a "probability" of occurrence (the lower the number, the bigger the probability).
  *
- * @author Gustavo Cavallin
+ * @author Gustavo L. Cavallin
  * Date: Aug 15, 2006
  * Time: 10:09:47 PM
  */

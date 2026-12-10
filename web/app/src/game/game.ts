@@ -21,6 +21,8 @@ export interface GameState {
   pencil: boolean;
   /** The puzzle's solution, once the engine has found it. */
   solution: number[] | null;
+  /** Why there is no solution, when the engine found none (an opened file can be unsolvable). */
+  solutionError: string | null;
   selected: number | null;
   /** Cells highlighted as wrong by the last "Check progress". */
   mistakes: ReadonlySet<number>;
@@ -35,6 +37,9 @@ export type GameAction =
   | { type: 'generated'; puzzle: Puzzle }
   | { type: 'failed'; message: string }
   | { type: 'solutionFound'; name: string; solution: Solution }
+  | { type: 'solutionFailed'; name: string; message: string }
+  | { type: 'status'; status: string }
+  | { type: 'loaded'; puzzle: Puzzle; values: number[]; notes: number[][]; status: string }
   | { type: 'select'; index: number }
   | { type: 'move'; dx: number; dy: number }
   | { type: 'input'; digit: number }
@@ -57,6 +62,7 @@ export const initialState: GameState = {
   notes: [],
   pencil: false,
   solution: null,
+  solutionError: null,
   selected: null,
   mistakes: new Set(),
   solutionShown: false,
@@ -141,6 +147,24 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       }
       return { ...state, solution: action.solution.cells };
 
+    case 'status':
+      return { ...state, status: action.status };
+
+    case 'solutionFailed':
+      return state.puzzle?.name === action.name ? { ...state, solutionError: action.message } : state;
+
+    case 'loaded':
+      return {
+        ...initialState,
+        puzzle: action.puzzle,
+        values: action.values.slice(),
+        notes: action.notes,
+        pencil: state.pencil,
+        // A full board is a solved one, as the desktop game takes it.
+        solutionShown: emptyCells(action.values) === 0,
+        status: action.status,
+      };
+
     case 'select':
       return state.puzzle && action.index >= 0 && action.index < state.values.length
         ? { ...state, selected: action.index }
@@ -182,6 +206,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
     case 'showSolution':
       if (!state.puzzle) return state;
+      if (state.solutionError) return { ...state, status: state.solutionError };
       if (!state.solution) return { ...state, status: named(state, 'is still being solved. Try again in a moment.') };
       return {
         ...state,
@@ -209,6 +234,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 function check(state: GameState): GameState {
   if (!state.puzzle) return state;
   if (state.solutionShown) return { ...state, status: 'The game is solved.' };
+  if (state.solutionError) return { ...state, status: state.solutionError };
   if (!state.solution) return { ...state, status: named(state, 'is still being solved. Try again in a moment.') };
 
   const mistakes = new Set<number>();

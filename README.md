@@ -158,9 +158,10 @@ that the engine in the browser makes exactly the desktop game's puzzles, and
 served from a subfolder, as GitHub Pages does (`BASE_PATH=/Sudoku/ npm run build`).
 `npm run preview` serves the build, with offline play, which the dev server leaves out.
 
-Every push and pull request is built and tested by GitHub Actions
-([`.github/workflows/build.yml`](.github/workflows/build.yml)), and each change to
-`main` is published to GitHub Pages.
+Every push to `main` and every pull request is built and tested by GitHub Actions
+([`.github/workflows/build.yml`](.github/workflows/build.yml)). Pushing a release tag
+publishes to GitHub Pages; the tag must match the web app's version
+(`git push origin v8.8.0` for 8.8.0).
 
 There is also a bare test page for the engine alone: after `mvn clean package`,
 run `jwebserver -d "$PWD/web/target/web" -p 8765` and open <http://localhost:8765>.

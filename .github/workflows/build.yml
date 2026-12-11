@@ -1,10 +1,12 @@
-# Builds and tests the Java game and the web app on every push and pull request, and publishes
-# the web app to GitHub Pages when main changes. The actions are pinned to exact releases.
+# Builds and tests the Java game and the web app on every push to main and every pull request,
+# and publishes the web app to GitHub Pages when a release tag (v8.8.0, v8.9.0, ...) is pushed.
+# The actions are pinned to exact releases.
 name: Build, test and publish
 
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -60,15 +62,26 @@ jobs:
           BASE_PATH: /${{ github.event.repository.name }}/
         run: npm run build
 
+      # A release tag must match the version the web app shows in About.
+      - name: Check the tag against the version
+        if: startsWith(github.ref, 'refs/tags/v')
+        working-directory: web/app
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match the web app's version $version."
+            exit 1
+          fi
+
       - name: Prepare the web app for GitHub Pages
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: web/app/dist
 
   publish:
     name: Publish to GitHub Pages
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: ubuntu-latest
     permissions:

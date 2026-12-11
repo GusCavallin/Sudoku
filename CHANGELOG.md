@@ -22,6 +22,11 @@ and judgement calls.
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Changed
+- GitHub Pages is published when a release tag (such as `v8.8.0`) is pushed, instead of on every push to `main`, which is still built and tested. The tag must match the web app's version.
+
 ## [8.8.0] - 2026-12-10
 Boards of every size generate, up to 25×25.
 

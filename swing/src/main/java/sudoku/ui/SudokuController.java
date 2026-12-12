@@ -36,8 +36,7 @@ public class SudokuController
     private QuadrantDimension oldQuadrantDimension;
     private boolean solutionShown = false;
     private Game savedState; // The game as last saved, opened, created or generated. null = unknown.
-    private File lastUsedGameFolder;
-    private File lastUsedBoardFolder;
+    private final LastFolders lastFolders = new LastFolders();
 
     public SudokuController(File propertiesFile, Container container, SizeChangeListener sizeChangeListener, StatusListener statusListener, KeyListener keyListener)
     {
@@ -251,28 +250,16 @@ public class SudokuController
 //        return false;
 //    }
 
+    /** Where a board was last opened or saved, even in an earlier run, or else the default folder. */
     private File getBoardFolder()
     {
-        File folder;
-        if (lastUsedBoardFolder != null) {
-            folder = lastUsedBoardFolder;
-        } else {
-            folder = sudokuProperties.getDefaultGamePath();
-        }
-
-        return folder;
+        return lastFolders.getBoardFolder(sudokuProperties.getDefaultGamePath());
     }
 
+    /** Where a game was last opened or saved, even in an earlier run, or else the default folder. */
     private File getGameFolder()
     {
-        File folder;
-        if (lastUsedGameFolder != null) {
-            folder = lastUsedGameFolder;
-        } else {
-            folder = sudokuProperties.getDefaultGamePath();
-        }
-
-        return folder;
+        return lastFolders.getGameFolder(sudokuProperties.getDefaultGamePath());
     }
 
     boolean openBoard()
@@ -296,7 +283,7 @@ public class SudokuController
                 }
                 setStatus(game.currentBoard, "board loaded. Empty cells: " + game.currentBoard.countEmptyCells());
                 solutionShown = boardView.isFull();
-                lastUsedBoardFolder = file.getParentFile();
+                lastFolders.boardFile(file);
                 markSaved();
                 return true;
             } catch (Exception exc) {
@@ -329,7 +316,7 @@ public class SudokuController
                 }
                 setStatus(game.currentBoard, "game loaded. Empty cells: " + game.currentBoard.countEmptyCells());
                 solutionShown = boardView.isFull();
-                lastUsedGameFolder = file.getParentFile();
+                lastFolders.gameFile(file);
                 markSaved();
                 return true;
             } catch (Exception exc) {
@@ -370,7 +357,7 @@ public class SudokuController
                     log.println(game.currentBoard);
                     SudokuXmlFormat.writeBoard(game.currentBoard, file);  // Stores current game.
                     setStatus(game.currentBoard, "board saved.");
-                    lastUsedBoardFolder = file.getParentFile();
+                    lastFolders.boardFile(file);
                     // A board file has no auxiliary cells: any on screen are still unsaved.
                     markSaved();
                     if (savedState != null) {
@@ -415,7 +402,7 @@ public class SudokuController
                     log.println(game.currentBoard);
                     SudokuXmlFormat.writeGame(game, file);  // Stores current game.
                     setStatus(game.currentBoard, "game saved.");
-                    lastUsedGameFolder = file.getParentFile();
+                    lastFolders.gameFile(file);
                     markSaved();
                 } catch (Exception exc) {
                     showErrorMessage(exc);

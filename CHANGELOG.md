@@ -25,6 +25,7 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Changed
+- The desktop game remembers the folders where a board and a game were last opened or saved, also after it is closed (in the user's Java preferences). Before, it forgot them when it closed. A folder that no longer exists falls back to the default folder.
 - GitHub Pages is published when a release tag (such as `v8.8.0`) is pushed, instead of on every push to `main`, which is still built and tested. The tag must match the web app's version.
 
 ## [8.8.0] - 2026-12-10

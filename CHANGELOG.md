@@ -3,7 +3,7 @@ title: Sudoku Changelog
 author: Gustavo L. Cavallin
 co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
 created: 2026-11-05
-covers: 1.0 (2006-07-13) to 8.8.0 (2026-12-10)
+covers: 1.0 (2006-07-13) to 8.9.0 (2026-12-14)
 sources: _Zips version archives, VERSION constants and code comments
 ---
 
@@ -22,12 +22,14 @@ and judgement calls.
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
-## [Unreleased]
+## [8.9.0] - 2026-12-14
+Menus named Puzzle and Play, and a tidier browser version: the new-puzzle choices are in the Puzzle menu, and dialogs open over the board.
 
 ### Changed
+- Check progress says "Nothing to check yet. You have 57 to go!" when no number has been entered besides the givens (pencil notes do not count), instead of "No mistakes here", in the desktop game and in the browser.
 - The menus are named after what you do: **Puzzle** (new puzzles, my games, opening and saving; was File) and **Play** (check, show the solution, restart, resume, initial board; was Game), in the desktop game and in the browser. On the desktop, Alt+U opens Puzzle and Alt+Y opens Play.
-- The browser version's new-puzzle choices are no longer above the board. Puzzle ▸ New random puzzle starts one at once, at the size and difficulty last chosen; Puzzle ▸ New puzzle… asks for the size, the difficulty and a seed; Puzzle ▸ Empty board starts an empty one. The file items say what they do (Open from a file…, Save board to a file, Save game to a file).
-- The browser version's dialogs open over the middle of the board, inside the window, instead of in the middle of the window, where in a tall window they landed over the bottom of the board.
+- The browser version's new-puzzle choices are no longer above the board. Puzzle ▸ New random puzzle starts one at once, at the size and difficulty last chosen; Puzzle ▸ New puzzle… asks for the size, the difficulty and a seed (Generate picks a random seed when it is left empty, and Empty board starts an empty board of that size); Puzzle ▸ Empty board starts an empty one. The file items say what they do (Open from a file…, Save board to a file, Save game to a file).
+- The browser version's dialogs open over the middle of the board, inside the window, instead of in the middle of the window, where in a tall window they landed over the bottom of the board. Each has a × at the top right that closes it without doing anything (in a question, it answers No).
 - The desktop game remembers the folders where a board and a game were last opened or saved, also after it is closed (in the user's Java preferences). Before, it forgot them when it closed. A folder that no longer exists falls back to the default folder.
 - GitHub Pages is published when a release tag (such as `v8.8.0`) is pushed, instead of on every push to `main`, which is still built and tested. The tag must match the web app's version.
 

@@ -3,8 +3,8 @@ import { canClearInitial, canResume, canSetInitial, hasGivens } from '../game/ga
 import type { MenuItem } from './Menu';
 
 /**
- * The desktop game's Game menu: Check progress, Show solution, Restart game, Resume game, and
- * Set as / Clear initial board, for a puzzle you type in yourself.
+ * The Play menu (the desktop game's Play menu): Check progress, Show solution, Restart game,
+ * Resume game, and Set as / Clear initial board, for a puzzle you type in yourself.
  */
 export function gameMenuItems(state: GameState, run: (action: GameAction) => void, onSetInitial: () => void): MenuItem[] {
   const playing = hasGivens(state) && !state.busy;

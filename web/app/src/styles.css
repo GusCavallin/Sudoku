@@ -125,14 +125,29 @@ button.menu-button[aria-expanded="true"] {
   border-color: var(--thin);
 }
 
-/* ---- New puzzle ---- */
+.menu li.separator {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--thin);
+}
+
+/* ---- New puzzle (Puzzle ▸ New puzzle…) ---- */
+
+.modal.new-puzzle-dialog {
+  width: min(100vw - 32px, 540px);
+}
+
+.new-puzzle-buttons {
+  display: flex;
+  gap: 8px;
+}
 
 .new-puzzle {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: end;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .new-puzzle label {
@@ -408,7 +423,10 @@ select:focus-visible {
 
 /* ---- Dialogs (My games, Settings, About, confirmations) ---- */
 
+/* Modal places it over the middle of the board (margin-top), inside the window. */
 .modal {
+  margin-bottom: auto;
+  max-height: calc(100vh - 32px);
   width: min(100vw - 32px, 480px);
   padding: 20px;
   border: 1px solid var(--thin);

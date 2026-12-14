@@ -6,6 +6,8 @@ export interface MenuItem {
   title?: string;
   onSelect: () => void;
   disabled?: boolean;
+  /** A line above this item, to group the items. */
+  separatorBefore?: boolean;
 }
 
 /**
@@ -76,7 +78,8 @@ export function Menu({ label, items }: { label: string; items: MenuItem[] }) {
       </button>
       {open && (
         <ul id={id} ref={list} role="menu" aria-label={label} onKeyDown={onKeyDown}>
-          {items.map((item) => (
+          {items.flatMap((item) => [
+            ...(item.separatorBefore ? [<li key={`${item.label}-separator`} role="separator" className="separator" />] : []),
             <li key={item.label} role="none">
               <button
                 type="button"
@@ -90,8 +93,8 @@ export function Menu({ label, items }: { label: string; items: MenuItem[] }) {
               >
                 {item.label}
               </button>
-            </li>
-          ))}
+            </li>,
+          ])}
         </ul>
       )}
     </div>

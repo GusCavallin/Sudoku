@@ -181,10 +181,10 @@ public class Sudoku
         // Create the menu bar.
         JMenuBar menuBar = new JMenuBar();
 
-        // Build the first menu: File
-        JMenu menu = new JMenu("File");
-        menu.setMnemonic(KeyEvent.VK_F);
-        menu.getAccessibleContext().setAccessibleDescription("File Menu");
+        // Build the first menu: Puzzle (new puzzles, opening and saving)
+        JMenu menu = new JMenu("Puzzle");
+        menu.setMnemonic(KeyEvent.VK_U);
+        menu.getAccessibleContext().setAccessibleDescription("Puzzle Menu");
         menuBar.add(menu);
 
         addAMenuItem(NEW, KeyEvent.VK_N, menu);
@@ -200,10 +200,10 @@ public class Sudoku
         menu.addSeparator();
         addAMenuItem(QUIT, KeyEvent.VK_Q, menu);
 
-        // Build the second menu: Game
-        menu = new JMenu("Game");
-//        menu.setMnemonic(KeyEvent.VK_G);
-        menu.getAccessibleContext().setAccessibleDescription("Game Menu");
+        // Build the second menu: Play (the puzzle on screen)
+        menu = new JMenu("Play");
+        menu.setMnemonic(KeyEvent.VK_Y);
+        menu.getAccessibleContext().setAccessibleDescription("Play Menu");
         menuBar.add(menu);
 
         addAMenuItem(RESTART_GAME, KeyEvent.VK_E, menu);

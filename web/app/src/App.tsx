@@ -7,7 +7,7 @@ import { Menu } from './components/Menu';
 import { SettingsDialog } from './components/SettingsDialog';
 import { MyGames } from './components/MyGames';
 import { Grid } from './components/Grid';
-import { NewPuzzle } from './components/NewPuzzle';
+import { NewPuzzleDialog } from './components/NewPuzzle';
 import type { PuzzleRequest } from './components/NewPuzzle';
 import { NumberPad } from './components/NumberPad';
 import { EngineStoppedError } from './engine/engine';
@@ -24,6 +24,8 @@ import { browserStorage, deleteGame, listGames, loadSnapshot, saveGame, saveSnap
 import { registerServiceWorker } from './pwa/serviceWorker';
 import type { Settings } from './storage/settings';
 import { loadSettings, saveSettings } from './storage/settings';
+
+const DIFFICULTY_NAMES = { EASY: 'Easy', MODERATE: 'Moderate', DIFFICULT: 'Difficult' } as const;
 
 /**
  * A random board that fails tries another seed, as the desktop game does. Since 8.8.0 the
@@ -58,6 +60,14 @@ export function App() {
   const [settings, setSettings] = useState(() => loadSettings(storage));
   const [showSettings, setShowSettings] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
+  const [showNewPuzzle, setShowNewPuzzle] = useState(false);
+  // The size and difficulty last chosen in New puzzle…, for New random puzzle and Empty board.
+  const [choice, setChoice] = useState(() => ({ box: settings.box, difficulty: settings.difficulty }));
+  // A new default size or difficulty in Settings becomes the choice.
+  useEffect(
+    () => setChoice({ box: settings.box, difficulty: settings.difficulty }),
+    [settings.box.width, settings.box.height, settings.difficulty],
+  );
   const [question, setQuestion] = useState<Question | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const generation = useRef(0);
@@ -198,6 +208,7 @@ export function App() {
   /* -- Starting another game asks first when the game on screen has unsaved changes -- */
 
   const newGame = async (request: PuzzleRequest) => {
+    setChoice({ box: request.box, difficulty: request.difficulty });
     const action = request.seed === null ? 'generate a random board' : 'generate a board';
     if (await confirmed(settings.confirm.newGame, action)) generate(request, settings.retryOnGenerationError);
   };
@@ -209,6 +220,7 @@ export function App() {
   /* -- A puzzle typed in -- */
 
   const emptyBoard = async (box: Puzzle['box']) => {
+    setChoice((c) => ({ ...c, box }));
     if (!(await confirmed(settings.confirm.newGame, 'create a new board'))) return;
     const n = box.width * box.height;
     const cells = new Array<number>(n * n).fill(0);
@@ -328,6 +340,8 @@ export function App() {
   }, [engine]);
 
   const canSave = state.puzzle !== null && !state.busy;
+  const canGenerate = !state.busy && engine !== null;
+  const choiceSize = choice.box.width * choice.box.height;
   const engineName = kind && (kind === 'wasm' ? 'WebAssembly' : 'JavaScript');
 
   return (
@@ -336,26 +350,22 @@ export function App() {
         <h1>Sudoku</h1>
         <nav className="menu-bar" aria-label="Menu">
           <Menu
-            label="File"
+            label="Puzzle"
             items={[
-              { label: 'Open file…', title: 'Open a board (.xml) or game (.gxml), also from the desktop game', onSelect: chooseFile, disabled: state.busy },
-              { label: 'Save board', title: 'Save the board on screen as a .xml file', onSelect: () => save('board'), disabled: !canSave },
-              { label: 'Save game', title: 'Save the game with its entries and notes as a .gxml file', onSelect: () => save('game'), disabled: !canSave },
-              ...(storage ? [{ label: 'My games…', title: 'Games kept in this browser', onSelect: () => setShowGames(true), disabled: state.busy }] : []),
+              { label: 'New random puzzle', title: `A random ${choiceSize}×${choiceSize} ${DIFFICULTY_NAMES[choice.difficulty]} puzzle (New puzzle… changes the size and difficulty)`, onSelect: () => newGame({ seed: null, ...choice }), disabled: !canGenerate },
+              { label: 'New puzzle…', title: 'Choose the size, the difficulty and a seed', onSelect: () => setShowNewPuzzle(true), disabled: !canGenerate },
+              { label: 'Empty board', title: `An empty ${choiceSize}×${choiceSize} board, to type in a puzzle from elsewhere`, onSelect: () => emptyBoard(choice.box), disabled: state.busy },
+              ...(storage ? [{ label: 'My games…', title: 'Games kept in this browser', onSelect: () => setShowGames(true), disabled: state.busy, separatorBefore: true }] : []),
+              { label: 'Open from a file…', title: 'Open a board (.xml) or game (.gxml), also from the desktop game', onSelect: chooseFile, disabled: state.busy, separatorBefore: !storage },
+              { label: 'Save board to a file', title: 'Save the board on screen as a .xml file', onSelect: () => save('board'), disabled: !canSave },
+              { label: 'Save game to a file', title: 'Save the game with its entries and notes as a .gxml file', onSelect: () => save('game'), disabled: !canSave },
             ]}
           />
-          <Menu label="Game" items={gameMenuItems(state, run, setInitial)} />
+          <Menu label="Play" items={gameMenuItems(state, run, setInitial)} />
           <button type="button" className="menu-button" onClick={() => setShowSettings(true)}>Settings</button>
           <button type="button" className="menu-button" onClick={() => setShowAbout(true)}>About</button>
         </nav>
       </header>
-      <NewPuzzle
-        key={JSON.stringify([settings.box, settings.difficulty])}
-        busy={state.busy || !engine}
-        defaults={settings}
-        onGenerate={newGame}
-        onEmpty={emptyBoard}
-      />
       <Grid state={state} dispatch={dispatch} />
       <NumberPad state={state} dispatch={dispatch} />
       <GameActions state={state} run={run} onSetInitial={setInitial} />
@@ -396,6 +406,15 @@ export function App() {
         onOpen={openKept}
         onDelete={forgetGame}
         onClose={() => setShowGames(false)}
+      />
+      <NewPuzzleDialog
+        key={JSON.stringify(choice)}
+        open={showNewPuzzle}
+        onClose={() => setShowNewPuzzle(false)}
+        busy={!canGenerate}
+        defaults={choice}
+        onGenerate={newGame}
+        onEmpty={emptyBoard}
       />
       <SettingsDialog open={showSettings} settings={settings} onChange={changeSettings} onClose={() => setShowSettings(false)} />
       <AboutDialog open={showAbout} engine={engineName} onClose={() => setShowAbout(false)} />

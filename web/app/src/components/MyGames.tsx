@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SavedGame } from '../storage/browserStorage';
+import { useOverBoard } from './Modal';
 
 /**
  * Games kept in this browser: save the one on screen under a name, open one, or delete one.
@@ -30,6 +31,7 @@ export function MyGames({ open, games, suggestedName, canSave, onSave, onOpen, o
       element.close();
     }
   }, [open, suggestedName]);
+  useOverBoard(dialog, open);
 
   const trimmed = name.trim();
   const replaces = games.some((g) => g.name === trimmed);
@@ -37,7 +39,7 @@ export function MyGames({ open, games, suggestedName, canSave, onSave, onOpen, o
   return (
     <dialog ref={dialog} className="modal my-games" aria-labelledby="my-games-title" onClose={onClose}>
       <h2 id="my-games-title">My games</h2>
-      <p className="hint">Kept in this browser only. To move a game to another device or to the desktop game, use Save game.</p>
+      <p className="hint">Kept in this browser only. To move a game to another device or to the desktop game, use Puzzle ▸ Save game to a file.</p>
 
       <form
         className="save-here"

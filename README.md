@@ -53,14 +53,14 @@ mvn test
 
 | Menu | Item | Shortcut | What it does |
 |------|------|----------|--------------|
-| File | New game... | Alt+N | Empty board of a size you choose |
+| Puzzle | New game... | Alt+N | Empty board of a size you choose |
 | | Open game in progress... | Alt+O | Opens a saved game (`.gxml`) |
 | | Open board... | Alt+B | Opens a puzzle (`.xml`) |
 | | Generate board... | Alt+G | New puzzle from a seed you enter |
 | | Generate random board | Alt+R | New puzzle from a random seed |
 | | Save game in progress as... | Alt+S | Saves board and pencil marks (`.gxml`) |
 | | Save board as... | Alt+A | Saves only the board (`.xml`) |
-| Game | Restart game | Alt+E | Back to the starting puzzle |
+| Play | Restart game | Alt+E | Back to the starting puzzle |
 | | Resume game | Alt+C | Back to your game after Restart or Show solution |
 | | Set as initial board | Alt+I | Turns the board you typed into a puzzle |
 | | Clear initial board | Alt+L | Makes every cell editable again |
@@ -126,7 +126,8 @@ come from the same Java engine, compiled to WebAssembly (or JavaScript in older
 browsers) and run in a background worker, so a seed gives the same puzzle as in the
 desktop game. It does what the desktop game does:
 
-- generate puzzles of any size, or type in your own and set it as the initial board;
+- generate puzzles of any size (Puzzle ▸ New random puzzle, or New puzzle… for the size,
+  difficulty and seed), or type in your own and set it as the initial board;
 - play with the keyboard or the on-screen number pad, with pencil marks: switch with the
   Pencil key, P or Space, or right-click (or press and hold) a cell;
 - check your progress, show the solution, restart and resume;
@@ -139,7 +140,8 @@ desktop game. It does what the desktop game does:
 Your browser can install it as an app, with its own icon and window ("Install" or "Add
 to Home Screen"). After the first visit it works offline, generating puzzles included,
 and when a new version is out it offers to reload. Games stay in the browser of each
-device; use Save game and Open file to move one between devices.
+device; use Puzzle ▸ Save game to a file and Open from a file to move one between
+devices.
 
 It needs [Node.js](https://nodejs.org) 22.12 or later. Build the engine once, then
 start the app:

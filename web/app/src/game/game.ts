@@ -425,10 +425,11 @@ function check(state: GameState): GameState {
   if (!state.solution) return { ...state, status: named(state, 'is still being solved. Try again in a moment.') };
 
   const mistakes = new Set<number>();
+  let entries = 0;
   state.values.forEach((v, i) => {
-    if (v !== 0 && !isGiven(state, i) && v !== state.solution![i]) {
-      mistakes.add(i);
-    }
+    if (v === 0 || isGiven(state, i)) return;
+    entries++;
+    if (v !== state.solution![i]) mistakes.add(i);
   });
   const toGo = emptyCells(state.values) + mistakes.size;
 
@@ -437,6 +438,8 @@ function check(state: GameState): GameState {
     status = 'Congratulations! You have solved the game!';
   } else if (mistakes.size > 0) {
     status = `Mistakes are highlighted. You have ${toGo} to go!`;
+  } else if (entries === 0) {
+    status = `Nothing to check yet. You have ${toGo} to go!`; // only the givens (and maybe notes)
   } else {
     status = `No mistakes here. You have ${toGo} to go!`;
   }

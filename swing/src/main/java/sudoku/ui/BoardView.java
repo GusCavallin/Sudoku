@@ -392,6 +392,9 @@ public class BoardView
                         throw new CheckException(); // Should never happen (initial cells are not editable)
                     }
                 } else {
+                    if (currentValue != 0) {
+                        checkResult.entries++;
+                    }
                     if (currentValue != expectedValue && currentValue != 0) {
                         setFieldAsIncorrectInput(x, y);
                         checkResult.solved = false;
@@ -415,6 +418,7 @@ public class BoardView
         boolean solved = true;
         boolean errorsFound = false;
         int missingCells = 0;
+        int entries = 0; // numbers typed in (not the givens)
     }
 
     private static final int H_GAP = 2;

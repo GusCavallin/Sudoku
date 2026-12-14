@@ -134,28 +134,24 @@ button.menu-button[aria-expanded="true"] {
 /* ---- New puzzle (Puzzle ▸ New puzzle…) ---- */
 
 .modal.new-puzzle-dialog {
-  width: min(100vw - 32px, 540px);
+  width: min(100vw - 32px, 420px);
 }
 
-.new-puzzle-buttons {
-  display: flex;
-  gap: 8px;
+.new-puzzle .seed {
+  width: 140px;
 }
 
-.new-puzzle {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: end;
-  margin-bottom: 16px;
+.new-puzzle .hint {
+  margin: 4px 0 16px;
 }
 
-.new-puzzle label {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  font-size: 12px;
-  color: var(--muted);
+.new-puzzle .hint.invalid {
+  color: var(--mistake-text);
+}
+
+/* Empty board on the left, Cancel and Generate on the right. */
+.new-puzzle .dialog-buttons .empty {
+  margin-right: auto;
 }
 
 .box-size {
@@ -175,14 +171,6 @@ button {
   border-radius: var(--radius);
   background: var(--bg);
   color: var(--text);
-}
-
-.new-puzzle .seed {
-  width: 68px;
-}
-
-.new-puzzle .difficulty {
-  width: 100px;
 }
 
 button {
@@ -439,8 +427,31 @@ select:focus-visible {
   background: rgb(0 0 0 / 0.45);
 }
 
+/* The × at the top right: closes without doing anything. */
+.modal button.modal-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font-size: 22px;
+  line-height: 1;
+  background: transparent;
+  color: var(--muted);
+  border-color: transparent;
+}
+
+.modal button.modal-close:hover,
+.modal button.modal-close:focus-visible {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--thin);
+}
+
 .modal h2 {
   margin: 0 0 4px;
+  padding-right: 36px;
   font-size: 20px;
 }
 

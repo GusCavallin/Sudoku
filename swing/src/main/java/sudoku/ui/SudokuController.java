@@ -513,6 +513,8 @@ public class SudokuController
             } else {
                 if (result.errorsFound) {
                     setStatus("Mistakes are highlighted. You have " + result.missingCells + " to go!");
+                } else if (result.entries == 0) {
+                    setStatus("Nothing to check yet. You have " + result.missingCells + " to go!");
                 } else {
                     setStatus("No mistakes here. You have " + result.missingCells + " to go!");
                 }

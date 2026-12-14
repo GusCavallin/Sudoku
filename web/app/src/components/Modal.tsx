@@ -28,6 +28,18 @@ export function useOverBoard(dialog: RefObject<HTMLDialogElement | null>, open: 
 }
 
 /**
+ * The × at the top right of a dialog: closes it without doing anything, as Cancel, Close or
+ * Escape do (in a question, it answers No).
+ */
+export function CloseButton({ dialog }: { dialog: RefObject<HTMLDialogElement | null> }) {
+  return (
+    <button type="button" className="modal-close" aria-label="Close" title="Close" onClick={() => dialog.current?.close()}>
+      ×
+    </button>
+  );
+}
+
+/**
  * A modal dialog (the browser's own <dialog>): it keeps focus inside, closes with Escape, and
  * hides the page from screen readers while open. It opens over the middle of the board.
  */
@@ -53,6 +65,8 @@ export function Modal({ open, title, onClose, className, children }: {
     <dialog ref={dialog} className={`modal ${className ?? ''}`} aria-labelledby={titleId} onClose={onClose}>
       <h2 id={titleId}>{title}</h2>
       {children}
+      {/* Last, so opening the dialog focuses its first control rather than the ×. */}
+      <CloseButton dialog={dialog} />
     </dialog>
   );
 }

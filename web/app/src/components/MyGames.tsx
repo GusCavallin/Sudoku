@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SavedGame } from '../storage/browserStorage';
-import { useOverBoard } from './Modal';
+import { CloseButton, useOverBoard } from './Modal';
 
 /**
  * Games kept in this browser: save the one on screen under a name, open one, or delete one.
@@ -85,6 +85,7 @@ export function MyGames({ open, games, suggestedName, canSave, onSave, onOpen, o
       <form method="dialog" className="dialog-buttons">
         <button type="submit" className="secondary">Close</button>
       </form>
+      <CloseButton dialog={dialog} />
     </dialog>
   );
 }

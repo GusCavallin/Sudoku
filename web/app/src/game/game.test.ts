@@ -100,6 +100,17 @@ describe('check progress', () => {
     expect(s.status).toBe('No mistakes here. You have 9 to go!');
   });
 
+  it('says there is nothing to check yet when only the givens are on the board', () => {
+    const s = play(started(), { type: 'check' });
+    expect(s.mistakes.size).toBe(0);
+    expect(s.status).toBe('Nothing to check yet. You have 10 to go!');
+  });
+
+  it('counts pencil notes as nothing to check', () => {
+    const s = play(started(), { type: 'togglePencil' }, { type: 'select', index: 1 }, { type: 'input', digit: 2 }, { type: 'check' });
+    expect(s.status).toBe('Nothing to check yet. You have 10 to go!');
+  });
+
   it('congratulates a solved board', () => {
     let s = started();
     solution.forEach((v, i) => {

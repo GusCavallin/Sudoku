@@ -3,7 +3,7 @@ title: Sudoku Changelog
 author: Gustavo L. Cavallin
 co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
 created: 2026-11-05
-covers: 1.0 (2006-07-13) to 8.9.0 (2026-12-14)
+covers: 1.0 (2006-07-13) to 8.10.0 (2026-12-15)
 sources: _Zips version archives, VERSION constants and code comments
 ---
 
@@ -21,6 +21,16 @@ See [docs/CHANGELOG-NOTES.md](docs/CHANGELOG-NOTES.md) for sources, method
 and judgement calls.
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
+
+## [8.10.0] - 2026-12-15
+Undo and redo, confetti for a solved puzzle, and a choice to keep mistakes hidden, in the browser version. The desktop game is unchanged.
+
+### Added
+- Undo and redo, with Ctrl+Z and Ctrl+Shift+Z (or Ctrl+Y; Cmd on a Mac) and with Undo and Redo buttons. A move is a number typed or erased, or a pencil mark added or removed; undoing one selects its cell. Restart game, Show solution, setting or clearing the initial board, and a new or opened game start the history over (Resume game still brings a game back after Restart or Show solution).
+- A row of Undo, Redo, Erase and Pencil buttons under the number buttons, for every board size. Erase and Pencil were at the end of the digits before.
+- The puzzle tells you when you solve it, without Check progress: when the last number goes in and the board matches the solution, confetti falls over the page (no sound, and none for people who ask their system for less motion) and the status line says "Congratulations! You have solved the game!". Show solution is not celebrated, and neither is a solved game that comes back when the page opens again.
+- Once a puzzle is solved, New random puzzle and New puzzle… buttons take the number pad's place. They do not ask about ignoring changes, since the puzzle is done.
+- A setting, "Check progress shows the mistakes", on by default. When it is off, Check progress only says "Some numbers are wrong. Keep looking!": it does not highlight them or say how many are left to go, which would tell how many are wrong.
 
 ## [8.9.0] - 2026-12-14
 Menus named Puzzle and Play, and a tidier browser version: the new-puzzle choices are in the Puzzle menu, and dialogs open over the board.

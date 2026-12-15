@@ -27,7 +27,7 @@ mvn clean package
 ```
 
 ```bash
-java -jar swing/target/sudoku-8.9.0.jar
+java -jar swing/target/sudoku-8.10.0.jar
 ```
 
 On Windows, after building once, you can also double-click `Sudoku.bat`. It starts the
@@ -137,6 +137,11 @@ desktop game. It does what the desktop game does:
 - settings like `conf/sudoku.config`'s, and the same "ignore current changes?"
   questions, asked only when there are unsaved changes.
 
+It also has a few things the desktop game does not have yet: undo and redo (Ctrl+Z,
+Ctrl+Shift+Z or Ctrl+Y, or the Undo and Redo buttons), confetti when you solve a
+puzzle, with buttons for the next one, and a setting to have Check progress only say
+there are mistakes, without showing them.
+
 Your browser can install it as an app, with its own icon and window ("Install" or "Add
 to Home Screen"). After the first visit it works offline, generating puzzles included,
 and when a new version is out it offers to reload. Games stay in the browser of each
@@ -163,7 +168,7 @@ served from a subfolder, as GitHub Pages does (`BASE_PATH=/Sudoku/ npm run build
 Every push to `main` and every pull request is built and tested by GitHub Actions
 ([`.github/workflows/build.yml`](.github/workflows/build.yml)). Pushing a release tag
 publishes to GitHub Pages; the tag must match the web app's version
-(`git push origin v8.9.0` for 8.9.0).
+(`git push origin v8.10.0` for 8.10.0).
 
 There is also a bare test page for the engine alone: after `mvn clean package`,
 run `jwebserver -d "$PWD/web/target/web" -p 8765` and open <http://localhost:8765>.

@@ -279,13 +279,25 @@ select:focus-visible {
   border-color: var(--thin);
 }
 
-.pad .erase,
-.pad .pencil {
-  grid-column: span 2;
-  font-size: 14px;
+/* Undo, Redo, Erase and Pencil: a row of their own under the digits. */
+.pad .tools {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
 }
 
-/* Up to 9×9: the digits, Erase and Pencil in one row of equal keys. */
+.pad .tools button {
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.pad .tools span {
+  font-size: 17px;
+  margin-right: 2px;
+}
+
+/* Up to 9×9: the digits in one row of equal keys. */
 .pad.one-row {
   grid-template-columns: repeat(var(--keys), 1fr);
   gap: 4px;
@@ -296,20 +308,49 @@ select:focus-visible {
   padding: 4px 0;
 }
 
-.pad.one-row .erase,
-.pad.one-row .pencil {
-  grid-column: auto;
-  font-size: 20px;
-}
-
 .pad .pencil[aria-pressed="true"] {
   background: var(--selected-bg);
   border-color: var(--selected-ring);
 }
 
-.pad.pencil-on button:not(.pencil):not(.erase) {
+.pad.pencil-on > button {
   font-size: 14px;
   color: var(--muted);
+}
+
+/* ---- Solved: the next puzzle, in the number pad's place ---- */
+
+.solved {
+  display: flex;
+  gap: 8px;
+  width: var(--board);
+  margin-top: 12px;
+}
+
+.solved button {
+  flex: 1 1 0;
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.solved .secondary {
+  background: var(--bg);
+  color: var(--text);
+  border-color: var(--thin);
+}
+
+/* Over the whole page, letting clicks through to it. */
+.confetti {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+.confetti[hidden] {
+  display: none;
 }
 
 /* ---- Pencil marks: small numbers along the top of an empty cell ---- */

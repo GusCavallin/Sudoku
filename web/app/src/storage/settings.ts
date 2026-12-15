@@ -15,6 +15,11 @@ export interface Settings {
   generateOnStartUp: boolean;
   /** sudoku.retry_on_generation_error: a random seed that fails is replaced by another. */
   retryOnGenerationError: boolean;
+  /**
+   * Check progress highlights the mistakes and counts what is left. When off, it only says
+   * there are some. (The web version's own.)
+   */
+  showMistakes: boolean;
   /** Ask before a change would replace a game with unsaved changes. */
   confirm: {
     /** sudoku.confirm_generate_random, also for Generate, Empty board and opening a game. */
@@ -39,6 +44,7 @@ export const DEFAULT_SETTINGS: Settings = {
   difficulty: 'MODERATE',
   generateOnStartUp: true,
   retryOnGenerationError: true,
+  showMistakes: true,
   confirm: { newGame: true, restart: false, showSolution: false, clearInitialBoard: true, leave: false },
 };
 
@@ -62,6 +68,7 @@ export function loadSettings(storage: Storage | null): Settings {
     difficulty: DIFFICULTIES.includes(saved.difficulty as Difficulty) ? (saved.difficulty as Difficulty) : d.difficulty,
     generateOnStartUp: flag(saved.generateOnStartUp, d.generateOnStartUp),
     retryOnGenerationError: flag(saved.retryOnGenerationError, d.retryOnGenerationError),
+    showMistakes: flag(saved.showMistakes, d.showMistakes),
     confirm: {
       newGame: flag(saved.confirm?.newGame, d.confirm.newGame),
       restart: flag(saved.confirm?.restart, d.confirm.restart),

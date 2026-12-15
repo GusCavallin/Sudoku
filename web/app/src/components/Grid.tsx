@@ -69,7 +69,16 @@ export function Grid({ state, dispatch }: GridProps) {
       // Keys belong to the board, except in form fields and menus, and while a dialog is open.
       const dialogOpen = document.querySelector('dialog[open]') !== null;
       const inMenu = event.target instanceof Element && event.target.closest('.menu') !== null;
-      if (!isFormField(event.target) && !dialogOpen && !inMenu && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      if (isFormField(event.target) || dialogOpen || inMenu) return;
+      // Ctrl+Z undoes; Ctrl+Shift+Z and Ctrl+Y redo (Cmd on a Mac).
+      const key = event.key.toLowerCase();
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && (key === 'z' || key === 'y')) {
+        event.preventDefault();
+        clearPending();
+        dispatch({ type: key === 'z' && !event.shiftKey ? 'undo' : 'redo' });
+        return;
+      }
+      if (!event.ctrlKey && !event.metaKey && !event.altKey) {
         onKeyDown(event);
       }
     };

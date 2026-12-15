@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'r
 import { AboutDialog } from './components/AboutDialog';
 import type { Question } from './components/ConfirmDialog';
 import { ConfirmDialog } from './components/ConfirmDialog';
+import { Confetti } from './components/Confetti';
 import { GameActions, gameMenuItems } from './components/GameActions';
 import { Menu } from './components/Menu';
 import { SettingsDialog } from './components/SettingsDialog';
@@ -18,7 +19,7 @@ import { boardFileName, gameFileName, loadFile, toBoardFile, toGameFile } from '
 import { saveFile } from './files/saveFile';
 import { writeBoard, writeGame } from './files/sudokuFiles';
 import type { GameAction, GameState } from './game/game';
-import { gameReducer, hasUnsavedChanges, initialState, noSingleSolution, snapshot } from './game/game';
+import { gameReducer, hasUnsavedChanges, initialState, noSingleSolution, snapshot, solvedByYou } from './game/game';
 import type { SavedGame } from './storage/browserStorage';
 import { browserStorage, deleteGame, listGames, loadSnapshot, saveGame, saveSnapshot } from './storage/browserStorage';
 import { registerServiceWorker } from './pwa/serviceWorker';
@@ -124,6 +125,7 @@ export function App() {
       clearInitial: [settings.confirm.clearInitialBoard, 'clear the initial board'],
     };
     const ask = asks[action.type];
+    if (action.type === 'check') action = { ...action, showMistakes: settings.showMistakes };
     if (!ask || (await confirmed(...ask))) dispatch(action);
   };
 
@@ -210,7 +212,8 @@ export function App() {
   const newGame = async (request: PuzzleRequest) => {
     setChoice({ box: request.box, difficulty: request.difficulty });
     const action = request.seed === null ? 'generate a random board' : 'generate a board';
-    if (await confirmed(settings.confirm.newGame, action)) generate(request, settings.retryOnGenerationError);
+    // A puzzle you solved is done with: the next one does not ask about it.
+    if (solved || (await confirmed(settings.confirm.newGame, action))) generate(request, settings.retryOnGenerationError);
   };
 
   const chooseFile = async () => {
@@ -339,6 +342,7 @@ export function App() {
     // Only once the engine is there; later changes to the game do not start this again.
   }, [engine]);
 
+  const solved = solvedByYou(state);
   const canSave = state.puzzle !== null && !state.busy;
   const canGenerate = !state.busy && engine !== null;
   const choiceSize = choice.box.width * choice.box.height;
@@ -367,7 +371,18 @@ export function App() {
         </nav>
       </header>
       <Grid state={state} dispatch={dispatch} />
-      <NumberPad state={state} dispatch={dispatch} />
+      {solved ? (
+        <div className="solved" role="group" aria-label="Play again">
+          <button type="button" onClick={() => newGame({ seed: null, ...choice })} disabled={!canGenerate} title={`A random ${choiceSize}×${choiceSize} ${DIFFICULTY_NAMES[choice.difficulty]} puzzle`}>
+            New random puzzle
+          </button>
+          <button type="button" className="secondary" onClick={() => setShowNewPuzzle(true)} disabled={!canGenerate} title="Choose the size, the difficulty and a seed">
+            New puzzle…
+          </button>
+        </div>
+      ) : (
+        <NumberPad state={state} dispatch={dispatch} />
+      )}
       <GameActions state={state} run={run} onSetInitial={setInitial} />
       <div className="status-line">
         <p className="status" role="status" aria-live="polite">
@@ -419,6 +434,7 @@ export function App() {
       <SettingsDialog open={showSettings} settings={settings} onChange={changeSettings} onClose={() => setShowSettings(false)} />
       <AboutDialog open={showAbout} engine={engineName} onClose={() => setShowAbout(false)} />
       <ConfirmDialog question={question} />
+      <Confetti fire={state.celebrations} />
     </main>
   );
 }

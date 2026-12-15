@@ -39,7 +39,24 @@ export interface GameState {
   saved: Baseline | null;
   /** True while the engine generates a puzzle. */
   busy: boolean;
+  /** Your moves, last one last, for Undo; and the ones undone, for Redo. */
+  undo: Move[];
+  redo: Move[];
+  /** Goes up each time you solve the puzzle, to set off the confetti. */
+  celebrations: number;
+  /** The last number went in before the engine had found the solution: the solution tells. */
+  solvedUnchecked: boolean;
   status: string;
+}
+
+/**
+ * One move: a number typed or erased, or a pencil mark added or removed. Each changes one
+ * cell, so a move keeps that cell as it was, to put back.
+ */
+export interface Move {
+  index: number;
+  value: number;
+  notes: number[];
 }
 
 /** Your entries and pencil marks. */
@@ -81,7 +98,9 @@ export type GameAction =
   | { type: 'input'; digit: number }
   | { type: 'erase' }
   | { type: 'togglePencil' }
-  | { type: 'check' }
+  | { type: 'check'; showMistakes?: boolean }
+  | { type: 'undo' }
+  | { type: 'redo' }
   | { type: 'showSolution' }
   | { type: 'restart' };
 
@@ -105,6 +124,10 @@ export const initialState: GameState = {
   backup: null,
   saved: null,
   busy: false,
+  undo: [],
+  redo: [],
+  celebrations: 0,
+  solvedUnchecked: false,
   status: 'Welcome to Sudoku!',
 };
 
@@ -203,6 +226,29 @@ export function emptyCells(values: number[]): number {
   return values.filter((v) => v === 0).length;
 }
 
+/**
+ * You solved it: every cell matches the solution, and the solution was not just shown.
+ * Known only once the engine has found the solution.
+ */
+export function solvedByYou(state: GameState): boolean {
+  return state.puzzle !== null && state.solution !== null && !state.solutionShown && hasGivens(state)
+    && sameCells(state.values, state.solution);
+}
+
+const CONGRATULATIONS = 'Congratulations! You have solved the game!';
+
+/**
+ * After the last number goes in: the status line says so at once, without Check progress,
+ * and the confetti falls. With the solution not found yet, it waits for the solution.
+ */
+function announceSolved(state: GameState): GameState {
+  if (solvedByYou(state)) {
+    return { ...state, mistakes: new Set(), solvedUnchecked: false, celebrations: state.celebrations + 1, status: CONGRATULATIONS };
+  }
+  const waiting = state.solution === null && hasGivens(state) && emptyCells(state.values) === 0;
+  return state.solvedUnchecked === waiting ? state : { ...state, solvedUnchecked: waiting };
+}
+
 function named(state: GameState, message: string): string {
   return `'${state.puzzle?.name ?? 'Board'}' ${message}`;
 }
@@ -213,6 +259,41 @@ function withValue(state: GameState, index: number, value: number): GameState {
   const mistakes = new Set(state.mistakes);
   mistakes.delete(index); // A cell marked wrong is no longer marked once you change it.
   return { ...state, values, mistakes };
+}
+
+/** The cell as it is now. */
+function cellMove(state: GameState, index: number): Move {
+  return { index, value: state.values[index], notes: state.notes[index] };
+}
+
+/** A move made: it can be undone, and what was undone can no longer be redone. */
+function recorded(before: GameState, after: GameState, index: number): GameState {
+  const unchanged = before.values[index] === after.values[index] && sameCells(before.notes[index], after.notes[index]);
+  return unchanged ? after : { ...after, undo: [...before.undo, cellMove(before, index)], redo: [] };
+}
+
+/** Undo or Redo: puts the cell back as the move kept it, and selects it. */
+function replay(state: GameState, from: 'undo' | 'redo'): GameState {
+  const to = from === 'undo' ? 'redo' : 'undo';
+  const move = state[from].at(-1);
+  if (!move || !isEditable(state, move.index)) return state;
+  const changed = withNotes(withValue(state, move.index, move.value), move.index, move.notes);
+  return announceSolved({
+    ...changed,
+    selected: move.index,
+    [from]: state[from].slice(0, -1),
+    [to]: [...state[to], cellMove(state, move.index)],
+    status: `${from === 'undo' ? 'Undone' : 'Redone'}. Empty cells: ${emptyCells(changed.values)}`,
+  });
+}
+
+/** Undo and Redo have something to do. */
+export function canUndo(state: GameState): boolean {
+  return state.undo.length > 0 && !state.solutionShown;
+}
+
+export function canRedo(state: GameState): boolean {
+  return state.redo.length > 0 && !state.solutionShown;
 }
 
 function withNotes(state: GameState, index: number, cellNotes: number[]): GameState {
@@ -270,7 +351,11 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       if (state.puzzle?.name !== action.name || !action.solution.solved) {
         return state;
       }
-      return { ...state, solution: action.solution.cells };
+      // The last number may have gone in before the solution was found. (A solved game
+      // brought back from last time is not celebrated again.)
+      return state.solvedUnchecked
+        ? announceSolved({ ...state, solution: action.solution.cells })
+        : { ...state, solution: action.solution.cells };
 
     case 'status':
       return { ...state, status: action.status };
@@ -285,6 +370,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         values: state.backup!.values.slice(),
         notes: state.backup!.notes,
         mistakes: new Set(),
+        undo: [],
+        redo: [],
         solutionShown: false,
         status: `The game in progress is shown. Empty cells: ${emptyCells(state.backup!.values)}`,
       };
@@ -298,6 +385,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         solution: action.solution,
         solutionError: action.solution ? null : noSingleSolution(state.puzzle!.name),
         mistakes: new Set(),
+        undo: [],
+        redo: [],
         backup: null,
         status: `The initial board has been set. Empty cells: ${emptyCells(state.values)}`,
       };
@@ -310,6 +399,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         solution: null,
         solutionError: null,
         mistakes: new Set(),
+        undo: [],
+        redo: [],
         backup: null,
         status: 'The initial board has been cleared.',
       };
@@ -360,34 +451,22 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     }
 
     case 'input':
-      if (!isEditable(state, state.selected) || action.digit < 1 || action.digit > size(state)) {
-        return state;
-      }
-      if (state.pencil) {
-        const index = state.selected;
-        if (state.values[index] === 0) {
-          return withNotes(state, index, toggleNote(state.notes[index], action.digit));
-        }
-        // A number of yours gives way to the note: the number goes, the digit becomes a note
-        // (kept if the cell's notes already have it, rather than toggled away).
-        const cleared = withValue(state, index, 0);
-        const notes = cleared.notes[index];
-        return notes.includes(action.digit) ? cleared : withNotes(cleared, index, toggleNote(notes, action.digit));
-      }
-      return withValue(state, state.selected, action.digit);
+      return isEditable(state, state.selected) ? recorded(state, typed(state, action.digit), state.selected) : state;
 
     case 'erase':
-      if (!isEditable(state, state.selected)) return state;
-      // A digit goes first; on an empty cell, Erase clears its notes.
-      return state.values[state.selected] !== 0
-        ? withValue(state, state.selected, 0)
-        : withNotes(state, state.selected, new Array<number>(NOTE_SLOTS).fill(0));
+      return isEditable(state, state.selected) ? recorded(state, erased(state), state.selected) : state;
+
+    case 'undo':
+      return replay(state, 'undo');
+
+    case 'redo':
+      return replay(state, 'redo');
 
     case 'togglePencil':
       return { ...state, pencil: !state.pencil };
 
     case 'check':
-      return check(state);
+      return check(state, action.showMistakes ?? true);
 
     case 'showSolution':
       if (!hasGivens(state)) return state;
@@ -399,6 +478,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         notes: emptyNotes(state.values.length),
         backup: state.solutionShown ? state.backup : progress(state),
         mistakes: new Set(),
+        undo: [],
+        redo: [],
         solutionShown: true,
         status: named(state, 'solution shown.'),
       };
@@ -411,14 +492,41 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         notes: emptyNotes(state.puzzle.cells.length),
         backup: state.solutionShown || initialShown(state) ? state.backup : progress(state),
         mistakes: new Set(),
+        undo: [],
+        redo: [],
         solutionShown: false,
         status: `Game restarted. Empty cells: ${emptyCells(state.puzzle.cells)}`,
       };
   }
 }
 
+/** A digit typed in the selected cell (an editable one): a number, or a note in pencil mode. */
+function typed(state: GameState, digit: number): GameState {
+  const index = state.selected!;
+  if (digit < 1 || digit > size(state)) return state;
+  if (state.pencil) {
+    if (state.values[index] === 0) {
+      return withNotes(state, index, toggleNote(state.notes[index], digit));
+    }
+    // A number of yours gives way to the note: the number goes, the digit becomes a note
+    // (kept if the cell's notes already have it, rather than toggled away).
+    const cleared = withValue(state, index, 0);
+    const notes = cleared.notes[index];
+    return notes.includes(digit) ? cleared : withNotes(cleared, index, toggleNote(notes, digit));
+  }
+  return announceSolved(withValue(state, index, digit));
+}
+
+/** Erase on the selected cell (an editable one): a digit goes first; on an empty cell, its notes. */
+function erased(state: GameState): GameState {
+  const index = state.selected!;
+  return state.values[index] !== 0
+    ? withValue(state, index, 0)
+    : withNotes(state, index, new Array<number>(NOTE_SLOTS).fill(0));
+}
+
 /** "Check progress", with the desktop game's messages. */
-function check(state: GameState): GameState {
+function check(state: GameState, showMistakes: boolean): GameState {
   if (!hasGivens(state)) return state;
   if (state.solutionShown) return { ...state, status: 'The game is solved.' };
   if (state.solutionError) return { ...state, status: state.solutionError };
@@ -435,7 +543,10 @@ function check(state: GameState): GameState {
 
   let status: string;
   if (toGo === 0) {
-    status = 'Congratulations! You have solved the game!';
+    status = CONGRATULATIONS;
+  } else if (mistakes.size > 0 && !showMistakes) {
+    // Not where, and not how many: the count to go would tell.
+    return { ...state, mistakes: new Set(), status: 'Some numbers are wrong. Keep looking!' };
   } else if (mistakes.size > 0) {
     status = `Mistakes are highlighted. You have ${toGo} to go!`;
   } else if (entries === 0) {

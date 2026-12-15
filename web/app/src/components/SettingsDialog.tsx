@@ -53,6 +53,15 @@ export function SettingsDialog({ open, settings, onChange, onClose }: {
       </fieldset>
 
       <fieldset>
+        <legend>Playing</legend>
+        <label className="check">
+          <input type="checkbox" checked={settings.showMistakes}
+            onChange={(e) => onChange({ ...settings, showMistakes: e.target.checked })} />
+          Check progress shows the mistakes (when off, it only says there are some)
+        </label>
+      </fieldset>
+
+      <fieldset>
         <legend>Ask before losing unsaved changes when you…</legend>
         {([
           ['newGame', 'generate, create or open another game'],

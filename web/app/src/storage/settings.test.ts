@@ -39,6 +39,14 @@ describe('settings', () => {
     expect(settings.confirm.restart).toBe(false);
   });
 
+  it('show mistakes unless turned off, also when saved before the setting existed', () => {
+    const storage = memoryStorage();
+    storage.setItem('sudoku.settings', JSON.stringify({ difficulty: 'EASY' }));
+    expect(loadSettings(storage).showMistakes).toBe(true);
+    saveSettings(storage, { ...DEFAULT_SETTINGS, showMistakes: false });
+    expect(loadSettings(storage).showMistakes).toBe(false);
+  });
+
   it('take the defaults when unreadable', () => {
     const storage = memoryStorage();
     storage.setItem('sudoku.settings', 'not json');

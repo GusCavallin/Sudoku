@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canClearInitial, canResume, canSetInitial, gameReducer, hasGivens, hasUnsavedChanges, initialState, isEditable, snapshot, toggleNote, typeDigit, visibleNotes } from './game';
+import { canClearInitial, canRedo, canResume, canUndo, canSetInitial, gameReducer, hasGivens, hasUnsavedChanges, initialState, isEditable, snapshot, solvedByYou, toggleNote, typeDigit, visibleNotes } from './game';
 import type { GameState } from './game';
 import type { Puzzle } from '../engine/types';
 
@@ -120,6 +120,20 @@ describe('check progress', () => {
     expect(s.status).toBe('Congratulations! You have solved the game!');
   });
 
+  it('only says there are mistakes when they are not to be shown', () => {
+    const s = play(started(),
+      { type: 'select', index: 1 }, { type: 'input', digit: 2 }, // right
+      { type: 'select', index: 2 }, { type: 'input', digit: 4 }, // wrong (3)
+      { type: 'check', showMistakes: false });
+    expect(s.mistakes.size).toBe(0);
+    expect(s.status).toBe('Some numbers are wrong. Keep looking!');
+  });
+
+  it('says the same as always when there are no mistakes to hide', () => {
+    const s = play(started(), { type: 'select', index: 1 }, { type: 'input', digit: 2 }, { type: 'check', showMistakes: false });
+    expect(s.status).toBe('No mistakes here. You have 9 to go!');
+  });
+
   it('unmarks a cell as soon as it changes', () => {
     const s = play(started(),
       { type: 'select', index: 2 }, { type: 'input', digit: 4 }, { type: 'check' },
@@ -130,6 +144,122 @@ describe('check progress', () => {
   it('waits for the solution if the engine is still working', () => {
     const s = play(gameReducer(initialState, { type: 'generated', puzzle }), { type: 'check' });
     expect(s.status).toBe("'Test' is still being solved. Try again in a moment.");
+  });
+});
+
+/** Every empty cell filled in with `digit(i)`: the solution unless it says otherwise. */
+function fillIn(s: GameState, digit: (i: number) => number = (i) => solution[i]): GameState {
+  puzzle.cells.forEach((given, i) => {
+    if (given === 0) s = play(s, { type: 'select', index: i }, { type: 'input', digit: digit(i) });
+  });
+  return s;
+}
+
+describe('the last number', () => {
+  it('congratulates you and sets off the confetti, without Check progress', () => {
+    const before = fillIn(started(), (i) => (i === 14 ? 0 : solution[i]));
+    expect(solvedByYou(before)).toBe(false);
+    expect(before.celebrations).toBe(0);
+    const s = play(before, { type: 'select', index: 14 }, { type: 'input', digit: solution[14] });
+    expect(solvedByYou(s)).toBe(true);
+    expect(s.status).toBe('Congratulations! You have solved the game!');
+    expect(s.celebrations).toBe(1);
+  });
+
+  it('says nothing when the board is full but wrong', () => {
+    const s = fillIn(started(), (i) => (i === 1 ? 3 : solution[i]));
+    expect(solvedByYou(s)).toBe(false);
+    expect(s.celebrations).toBe(0);
+    expect(s.status).not.toContain('Congratulations');
+  });
+
+  it('waits for the solution when the engine has not found it yet', () => {
+    const s = fillIn(gameReducer(initialState, { type: 'generated', puzzle }));
+    expect(s.celebrations).toBe(0);
+    const found = play(s, { type: 'solutionFound', name: 'Test', solution: { solved: true, complexity: 'Easy', cells: solution, millis: 0 } });
+    expect(found.status).toBe('Congratulations! You have solved the game!');
+    expect(found.celebrations).toBe(1);
+  });
+
+  it('is not celebrated when the solution is shown', () => {
+    const s = play(started(), { type: 'showSolution' });
+    expect(solvedByYou(s)).toBe(false);
+    expect(s.celebrations).toBe(0);
+  });
+
+  it('is not celebrated again when a solved game comes back', () => {
+    const restored = gameReducer(initialState, { type: 'restored', snapshot: snapshot(fillIn(started()))! });
+    const found = play(restored, { type: 'solutionFound', name: 'Test', solution: { solved: true, complexity: 'Easy', cells: solution, millis: 0 } });
+    expect(solvedByYou(found)).toBe(true); // the buttons for the next puzzle are there
+    expect(found.celebrations).toBe(0);
+    expect(found.status).toBe(restored.status);
+  });
+});
+
+describe('undo and redo', () => {
+  it('take back numbers one at a time, selecting the cell, and put them back', () => {
+    const typed = play(started(),
+      { type: 'select', index: 1 }, { type: 'input', digit: 2 },
+      { type: 'select', index: 2 }, { type: 'input', digit: 4 },
+      { type: 'input', digit: 3 }, // 4 becomes 3
+      { type: 'select', index: 5 });
+    expect(canUndo(typed)).toBe(true);
+    expect(canRedo(typed)).toBe(false);
+
+    const once = play(typed, { type: 'undo' });
+    expect(once.values[2]).toBe(4);
+    expect(once.selected).toBe(2);
+    const all = play(once, { type: 'undo' }, { type: 'undo' });
+    expect(all.values).toEqual(puzzle.cells);
+    expect(canUndo(all)).toBe(false);
+    expect(play(all, { type: 'undo' })).toBe(all); // nothing left to undo
+
+    const back = play(all, { type: 'redo' }, { type: 'redo' }, { type: 'redo' });
+    expect(back.values).toEqual(typed.values);
+    expect(canRedo(back)).toBe(false);
+  });
+
+  it('take back pencil marks and Erase', () => {
+    const s = play(started(),
+      { type: 'select', index: 1 }, { type: 'togglePencil' }, { type: 'input', digit: 2 }, { type: 'input', digit: 3 },
+      { type: 'togglePencil' }, { type: 'input', digit: 2 }, { type: 'erase' });
+    expect(s.values[1]).toBe(0);
+    const undone = play(s, { type: 'undo' });
+    expect(undone.values[1]).toBe(2); // the erase
+    const notes = play(undone, { type: 'undo' });
+    expect(notes.values[1]).toBe(0);
+    expect(notes.notes[1]).toEqual([2, 3, 0]); // the number, notes kept underneath
+    expect(play(notes, { type: 'undo' }, { type: 'undo' }).notes[1]).toEqual([0, 0, 0]);
+  });
+
+  it('skip what is not a move: selecting, pencil mode, check, and keys that change nothing', () => {
+    const s = play(started(),
+      { type: 'select', index: 0 }, { type: 'input', digit: 3 }, // a given
+      { type: 'select', index: 1 }, { type: 'erase' }, // already empty
+      { type: 'togglePencil' }, { type: 'check' });
+    expect(canUndo(s)).toBe(false);
+  });
+
+  it('forget what was undone once you make a new move', () => {
+    const s = play(started(), { type: 'select', index: 1 }, { type: 'input', digit: 2 }, { type: 'undo' }, { type: 'input', digit: 3 });
+    expect(canRedo(s)).toBe(false);
+    expect(s.undo).toHaveLength(1);
+  });
+
+  it('start over after Restart game and Show solution, which Resume game covers', () => {
+    const typed = play(started(), { type: 'select', index: 1 }, { type: 'input', digit: 2 });
+    expect(canUndo(play(typed, { type: 'restart' }))).toBe(false);
+    expect(canUndo(play(typed, { type: 'showSolution' }))).toBe(false);
+    expect(canUndo(play(typed, { type: 'generated', puzzle }))).toBe(false);
+  });
+
+  it('celebrate a redone last number again, and an undone one no longer counts as solved', () => {
+    const solved = fillIn(started());
+    const undone = play(solved, { type: 'undo' });
+    expect(solvedByYou(undone)).toBe(false);
+    const redone = play(undone, { type: 'redo' });
+    expect(solvedByYou(redone)).toBe(true);
+    expect(redone.celebrations).toBe(solved.celebrations + 1);
   });
 });
 

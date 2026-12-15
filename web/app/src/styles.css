@@ -263,11 +263,18 @@ select:focus-visible {
 /* ---- Number pad ---- */
 
 .pad {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: var(--board);
+  margin-top: 8px;
+}
+
+.pad .digits {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
   gap: 6px;
-  width: var(--board);
-  margin-top: 12px;
 }
 
 .pad button {
@@ -281,7 +288,6 @@ select:focus-visible {
 
 /* Undo, Redo, Erase and Pencil: a row of their own under the digits. */
 .pad .tools {
-  grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
@@ -298,12 +304,12 @@ select:focus-visible {
 }
 
 /* Up to 9×9: the digits in one row of equal keys. */
-.pad.one-row {
+.pad .digits.one-row {
   grid-template-columns: repeat(var(--keys), 1fr);
   gap: 4px;
 }
 
-.pad.one-row button {
+.pad .digits.one-row button {
   min-width: 0;
   padding: 4px 0;
 }
@@ -313,27 +319,36 @@ select:focus-visible {
   border-color: var(--selected-ring);
 }
 
-.pad.pencil-on > button {
+.pad .digits.pencil-on > button {
   font-size: 14px;
   color: var(--muted);
 }
 
-/* ---- Solved: the next puzzle, in the number pad's place ---- */
+/* ---- Solved: the next puzzle, over the digits, in the space they keep ---- */
 
-.solved {
-  display: flex;
-  gap: 8px;
-  width: var(--board);
-  margin-top: 12px;
+.pad .digits.covered > button {
+  visibility: hidden;
 }
 
-.solved button {
+.pad .solved {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pad .solved button {
   flex: 1 1 0;
   min-height: 44px;
   font-size: 16px;
+  padding: 4px 8px;
+  background: var(--button-bg);
+  color: var(--button-text);
+  border-color: var(--button-bg);
 }
 
-.solved .secondary {
+.pad .solved .secondary {
   background: var(--bg);
   color: var(--text);
   border-color: var(--thin);
@@ -415,17 +430,20 @@ select:focus-visible {
 
 /* ---- Status ---- */
 
+/* Under the board, two lines high, so the buttons below stay put as the messages change. */
 .status-line {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 12px 0 6px;
+  width: var(--board);
+  min-height: calc(2 * 1.4 * 14px);
+  margin-top: 8px;
 }
 
 .status {
-  min-height: 1.4em;
   margin: 0;
   font-size: 14px;
+  line-height: 1.4;
 }
 
 .status-line button {
@@ -528,9 +546,26 @@ select:focus-visible {
   color: var(--text);
 }
 
+.game-filter {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  font-size: 16px;
+  padding: 8px;
+  background: var(--surface);
+}
+
+.game-results {
+  margin-bottom: 16px;
+}
+
+.game-results.fixed {
+  height: 50vh;
+}
+
 .game-list {
   list-style: none;
-  margin: 0 0 16px;
+  margin: 0;
   padding: 0;
   max-height: 50vh;
   overflow-y: auto;
@@ -542,6 +577,43 @@ select:focus-visible {
   gap: 2px 8px;
   padding: 8px 0;
   border-top: 1px solid var(--thin);
+}
+
+.game-list .game-open {
+  grid-row: 1 / span 2;
+  grid-column: 1;
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  padding: 4px 6px;
+  margin: -4px -6px;
+  background: transparent;
+  border-color: transparent;
+  color: var(--text);
+}
+
+.game-list .game-open:hover {
+  background: var(--surface);
+}
+
+.game-list .icon-button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.game-list .icon-button:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.game-list .icon-button.delete:hover {
+  color: var(--mistake-text);
 }
 
 .game-list .game-name {
@@ -561,6 +633,29 @@ select:focus-visible {
   display: flex;
   gap: 6px;
   align-items: center;
+}
+
+.game-list .rename-game input {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 4px 6px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--thin);
+  border-radius: 6px;
+}
+
+.game-list .rename-game input[aria-invalid='true'] {
+  border-color: var(--mistake-text);
+}
+
+.game-list .rename-taken {
+  grid-row: 2;
+  color: var(--mistake-text);
+  font-size: 13px;
 }
 
 button.danger {

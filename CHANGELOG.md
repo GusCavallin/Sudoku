@@ -3,7 +3,7 @@ title: Sudoku Changelog
 author: Gustavo L. Cavallin
 co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
 created: 2026-11-05
-covers: 1.0 (2006-07-13) to 8.10.0 (2026-12-15)
+covers: 1.0 (2006-07-13) to 8.11.0 (2026-12-15)
 sources: _Zips version archives, VERSION constants and code comments
 ---
 
@@ -21,6 +21,18 @@ See [docs/CHANGELOG-NOTES.md](docs/CHANGELOG-NOTES.md) for sources, method
 and judgement calls.
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
+
+## [8.11.0] - 2026-12-15
+A steadier layout while you play, and My games that is easier to use with many games, in the browser version. The desktop game is unchanged.
+
+### Added
+- My games can rename a game: its pencil icon turns the name into a text box, and Rename (enabled once the name has changed) or Enter keeps the new name, while Cancel or Escape leaves it as it was. A name another game already has is refused. The game keeps its date and its place in the list.
+- When My games has more games than fit, a box above the list finds them by name: every word typed must be in the name, in any order and ignoring case ("sunday #3" finds "Sunday 25x25 #30"). Escape clears it. The dialog keeps its size and place while you type.
+
+### Changed
+- In My games, clicking a game's name or date opens it, and Rename and Delete are small pencil and trash icons with tooltips, instead of Open, Rename and Delete buttons that left little room for the name. Delete still asks "Really delete?".
+- The status line is under the board, above the number pad, and always two lines tall, so the buttons below do not move when the message gets longer or shorter.
+- Once a puzzle is solved, New random puzzle and New puzzle… cover only the number buttons; the Undo, Redo, Erase and Pencil row and the buttons below stay where they were.
 
 ## [8.10.0] - 2026-12-15
 Undo and redo, confetti for a solved puzzle, and a choice to keep mistakes hidden, in the browser version. The desktop game is unchanged.

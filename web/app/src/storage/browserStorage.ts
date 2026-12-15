@@ -92,6 +92,18 @@ export function saveGame(storage: Storage, name: string, gxml: string, now = new
   return games;
 }
 
+/**
+ * Gives a saved game another name, keeping its place in the list. Returns null, and changes
+ * nothing, when another game already has that name.
+ */
+export function renameGame(storage: Storage, from: string, to: string): SavedGame[] | null {
+  const games = listGames(storage);
+  if (to !== from && games.some((g) => g.name === to)) return null;
+  const renamed = games.map((g) => (g.name === from ? { ...g, name: to } : g));
+  storage.setItem(GAMES_KEY, JSON.stringify(renamed));
+  return renamed;
+}
+
 export function deleteGame(storage: Storage, name: string): SavedGame[] {
   const games = listGames(storage).filter((g) => g.name !== name);
   storage.setItem(GAMES_KEY, JSON.stringify(games));

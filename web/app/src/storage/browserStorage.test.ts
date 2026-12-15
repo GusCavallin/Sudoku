@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Snapshot } from '../game/game';
-import { deleteGame, listGames, loadSnapshot, saveGame, saveSnapshot } from './browserStorage';
+import { deleteGame, listGames, loadSnapshot, renameGame, saveGame, saveSnapshot } from './browserStorage';
 
 /** The part of the browser's Storage these functions use. */
 function memoryStorage(): Storage {
@@ -80,6 +80,26 @@ describe('my games', () => {
     saveGame(storage, 'Drop', '<b/>');
     expect(deleteGame(storage, 'Drop').map((g) => g.name)).toEqual(['Keep']);
     expect(listGames(storage).map((g) => g.name)).toEqual(['Keep']);
+  });
+
+  it('renames a game, keeping its place, date and contents', () => {
+    const storage = memoryStorage();
+    saveGame(storage, 'Older', '<a/>', new Date('2026-12-01T08:00:00Z'));
+    saveGame(storage, 'Newer', '<b/>', new Date('2026-12-02T08:00:00Z'));
+    renameGame(storage, 'Older', 'Sunday');
+    expect(listGames(storage)).toEqual([
+      { name: 'Newer', savedAt: '2026-12-02T08:00:00.000Z', gxml: '<b/>' },
+      { name: 'Sunday', savedAt: '2026-12-01T08:00:00.000Z', gxml: '<a/>' },
+    ]);
+  });
+
+  it('does not rename a game to a name another game has', () => {
+    const storage = memoryStorage();
+    saveGame(storage, 'One', '<a/>');
+    saveGame(storage, 'Two', '<b/>');
+    expect(renameGame(storage, 'One', 'Two')).toBeNull();
+    expect(listGames(storage).map((g) => g.name).sort()).toEqual(['One', 'Two']);
+    expect(renameGame(storage, 'One', 'One')?.map((g) => g.name).sort()).toEqual(['One', 'Two']);
   });
 
   it('skips entries that make no sense', () => {

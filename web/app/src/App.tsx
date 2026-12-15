@@ -21,7 +21,7 @@ import { writeBoard, writeGame } from './files/sudokuFiles';
 import type { GameAction, GameState } from './game/game';
 import { gameReducer, hasUnsavedChanges, initialState, noSingleSolution, snapshot, solvedByYou } from './game/game';
 import type { SavedGame } from './storage/browserStorage';
-import { browserStorage, deleteGame, listGames, loadSnapshot, saveGame, saveSnapshot } from './storage/browserStorage';
+import { browserStorage, deleteGame, listGames, loadSnapshot, renameGame, saveGame, saveSnapshot } from './storage/browserStorage';
 import { registerServiceWorker } from './pwa/serviceWorker';
 import type { Settings } from './storage/settings';
 import { loadSettings, saveSettings } from './storage/settings';
@@ -273,6 +273,20 @@ export function App() {
     openXml(`${game.name}.gxml`, game.gxml, `The saved game '${game.name}'`);
   };
 
+  /** Renames a kept game; false (nothing changed) when another game has that name. */
+  const renameKept = (from: string, to: string): boolean => {
+    try {
+      const renamed = renameGame(storage!, from, to);
+      if (!renamed) return false;
+      setGames(renamed);
+      dispatch({ type: 'status', status: `'${from}' renamed to '${to}'.` });
+      return true;
+    } catch (e) {
+      dispatch({ type: 'status', status: `'${from}' could not be renamed: ${(e as Error).message}` });
+      return true;
+    }
+  };
+
   const forgetGame = (name: string) => {
     try {
       setGames(deleteGame(storage!, name));
@@ -371,19 +385,6 @@ export function App() {
         </nav>
       </header>
       <Grid state={state} dispatch={dispatch} />
-      {solved ? (
-        <div className="solved" role="group" aria-label="Play again">
-          <button type="button" onClick={() => newGame({ seed: null, ...choice })} disabled={!canGenerate} title={`A random ${choiceSize}×${choiceSize} ${DIFFICULTY_NAMES[choice.difficulty]} puzzle`}>
-            New random puzzle
-          </button>
-          <button type="button" className="secondary" onClick={() => setShowNewPuzzle(true)} disabled={!canGenerate} title="Choose the size, the difficulty and a seed">
-            New puzzle…
-          </button>
-        </div>
-      ) : (
-        <NumberPad state={state} dispatch={dispatch} />
-      )}
-      <GameActions state={state} run={run} onSetInitial={setInitial} />
       <div className="status-line">
         <p className="status" role="status" aria-live="polite">
           {error ?? (engine || generating ? state.status : 'Loading the Sudoku engine…')}
@@ -394,6 +395,21 @@ export function App() {
           </button>
         )}
       </div>
+      <NumberPad
+        state={state}
+        dispatch={dispatch}
+        instead={solved && (
+          <div className="solved" role="group" aria-label="Play again">
+            <button type="button" onClick={() => newGame({ seed: null, ...choice })} disabled={!canGenerate} title={`A random ${choiceSize}×${choiceSize} ${DIFFICULTY_NAMES[choice.difficulty]} puzzle`}>
+              New random puzzle
+            </button>
+            <button type="button" className="secondary" onClick={() => setShowNewPuzzle(true)} disabled={!canGenerate} title="Choose the size, the difficulty and a seed">
+              New puzzle…
+            </button>
+          </div>
+        )}
+      />
+      <GameActions state={state} run={run} onSetInitial={setInitial} />
       {applyUpdate && (
         <p className="update" role="status">
           A new version is ready.
@@ -419,6 +435,7 @@ export function App() {
         canSave={canSave}
         onSave={keepGame}
         onOpen={openKept}
+        onRename={renameKept}
         onDelete={forgetGame}
         onClose={() => setShowGames(false)}
       />

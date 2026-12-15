@@ -4,14 +4,21 @@ import type { MenuItem } from './Menu';
 
 /**
  * The Play menu (the desktop game's Play menu): Check progress, Show solution, Restart game,
- * Resume game, and Set as / Clear initial board, for a puzzle you type in yourself.
+ * Resume game, and Set as / Clear initial board, for a puzzle you type in yourself. Check
+ * progress is left out when the settings turn checking off.
  */
-export function gameMenuItems(state: GameState, run: (action: GameAction) => void, onSetInitial: () => void): MenuItem[] {
+export function gameMenuItems(state: GameState, run: (action: GameAction) => void, onSetInitial: () => void, checking = true): MenuItem[] {
+  return playItems(state, run, onSetInitial).filter((item) => checking || item.label !== CHECK);
+}
+
+const CHECK = 'Check progress';
+
+function playItems(state: GameState, run: (action: GameAction) => void, onSetInitial: () => void): MenuItem[] {
   const playing = hasGivens(state) && !state.busy;
   const idle = state.puzzle !== null && !state.busy;
   return [
     {
-      label: 'Check progress', title: 'Highlight wrong entries and count the cells left',
+      label: CHECK, title: 'Highlight wrong entries and count the cells left',
       onSelect: () => run({ type: 'check' }), disabled: !playing,
     },
     {
@@ -39,23 +46,24 @@ export function gameMenuItems(state: GameState, run: (action: GameAction) => voi
 
 /**
  * The everyday ones as buttons under the board: Check progress, Restart game and Resume game,
- * or Set as initial board while you type in a puzzle of your own. Show solution is in the Game
- * menu only, so it is not pressed by mistake.
+ * or Set as initial board while you type in a puzzle of your own. Show solution is in the Play
+ * menu only, so it is not pressed by mistake. Check progress is left out when checking is off.
  */
-export function GameActions({ state, run, onSetInitial }: {
+export function GameActions({ state, run, onSetInitial, checking = true }: {
   state: GameState;
   run: (action: GameAction) => void;
   onSetInitial: () => void;
+  checking?: boolean;
 }) {
-  const [check, , restart, resume, setInitial] = gameMenuItems(state, run, onSetInitial);
-  const shown = hasGivens(state) ? [check, restart, resume] : [setInitial];
+  const [check, , restart, resume, setInitial] = playItems(state, run, onSetInitial);
+  const shown = hasGivens(state) ? (checking ? [check, restart, resume] : [restart, resume]) : [setInitial];
   return (
     <div className="actions">
-      {shown.map((item, i) => (
+      {shown.map((item) => (
         <button
           key={item.label}
           type="button"
-          className={i >= 1 ? 'secondary' : undefined}
+          className={item === restart || item === resume ? 'secondary' : undefined}
           disabled={item.disabled}
           title={item.title}
           onClick={item.onSelect}

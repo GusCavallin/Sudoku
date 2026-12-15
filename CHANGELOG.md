@@ -3,7 +3,7 @@ title: Sudoku Changelog
 author: Gustavo L. Cavallin
 co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
 created: 2026-11-05
-covers: 1.0 (2006-07-13) to 8.11.0 (2026-12-15)
+covers: 1.0 (2006-07-13) to 8.12.0 (2026-12-15)
 sources: _Zips version archives, VERSION constants and code comments
 ---
 
@@ -21,6 +21,13 @@ See [docs/CHANGELOG-NOTES.md](docs/CHANGELOG-NOTES.md) for sources, method
 and judgement calls.
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
+
+## [8.12.0] - 2026-12-15
+Choose how much Check progress helps, from showing the mistakes to no checking at all, in the browser version. The desktop game is unchanged.
+
+### Changed
+- The "Check progress shows the mistakes" checkbox is now a Check progress choice in Settings ▸ Playing: **Shows the mistakes** (highlights them and counts the cells left), **Only says if there are mistakes** (the new default), or **Off: no checking**, which hides Check progress from the buttons under the board and from the Play menu. A checkbox saved by 8.10.0 or 8.11.0 carries over: ticked is Shows the mistakes, unticked is Only says if there are mistakes. Show solution and the congratulations for a solved puzzle stay in every choice.
+- In Settings, a long choice goes under its label on a narrow screen instead of past the dialog's edge.
 
 ## [8.11.0] - 2026-12-15
 A steadier layout while you play, and My games that is easier to use with many games, in the browser version. The desktop game is unchanged.

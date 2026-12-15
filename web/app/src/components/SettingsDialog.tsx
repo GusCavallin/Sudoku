@@ -1,5 +1,5 @@
 import type { Difficulty } from '../engine/types';
-import type { Settings } from '../storage/settings';
+import type { CheckProgress, Settings } from '../storage/settings';
 import { DEFAULT_SETTINGS } from '../storage/settings';
 import { Modal } from './Modal';
 
@@ -54,10 +54,14 @@ export function SettingsDialog({ open, settings, onChange, onClose }: {
 
       <fieldset>
         <legend>Playing</legend>
-        <label className="check">
-          <input type="checkbox" checked={settings.showMistakes}
-            onChange={(e) => onChange({ ...settings, showMistakes: e.target.checked })} />
-          Check progress shows the mistakes (when off, it only says there are some)
+        <label className="row">
+          Check progress
+          <select value={settings.checkProgress}
+            onChange={(e) => onChange({ ...settings, checkProgress: e.target.value as CheckProgress })}>
+            <option value="mistakes">Shows the mistakes</option>
+            <option value="whether">Only says if there are mistakes</option>
+            <option value="off">Off: no checking</option>
+          </select>
         </label>
       </fieldset>
 

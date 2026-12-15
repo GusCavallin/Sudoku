@@ -125,7 +125,7 @@ export function App() {
       clearInitial: [settings.confirm.clearInitialBoard, 'clear the initial board'],
     };
     const ask = asks[action.type];
-    if (action.type === 'check') action = { ...action, showMistakes: settings.showMistakes };
+    if (action.type === 'check') action = { ...action, showMistakes: settings.checkProgress === 'mistakes' };
     if (!ask || (await confirmed(...ask))) dispatch(action);
   };
 
@@ -379,7 +379,7 @@ export function App() {
               { label: 'Save game to a file', title: 'Save the game with its entries and notes as a .gxml file', onSelect: () => save('game'), disabled: !canSave },
             ]}
           />
-          <Menu label="Play" items={gameMenuItems(state, run, setInitial)} />
+          <Menu label="Play" items={gameMenuItems(state, run, setInitial, settings.checkProgress !== 'off')} />
           <button type="button" className="menu-button" onClick={() => setShowSettings(true)}>Settings</button>
           <button type="button" className="menu-button" onClick={() => setShowAbout(true)}>About</button>
         </nav>
@@ -409,7 +409,7 @@ export function App() {
           </div>
         )}
       />
-      <GameActions state={state} run={run} onSetInitial={setInitial} />
+      <GameActions state={state} run={run} onSetInitial={setInitial} checking={settings.checkProgress !== 'off'} />
       {applyUpdate && (
         <p className="update" role="status">
           A new version is ready.

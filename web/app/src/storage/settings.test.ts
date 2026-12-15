@@ -39,12 +39,24 @@ describe('settings', () => {
     expect(settings.confirm.restart).toBe(false);
   });
 
-  it('show mistakes unless turned off, also when saved before the setting existed', () => {
+  it('check progress says only whether there are mistakes unless changed', () => {
     const storage = memoryStorage();
     storage.setItem('sudoku.settings', JSON.stringify({ difficulty: 'EASY' }));
-    expect(loadSettings(storage).showMistakes).toBe(true);
-    saveSettings(storage, { ...DEFAULT_SETTINGS, showMistakes: false });
-    expect(loadSettings(storage).showMistakes).toBe(false);
+    expect(loadSettings(storage).checkProgress).toBe('whether');
+    for (const choice of ['mistakes', 'whether', 'off'] as const) {
+      saveSettings(storage, { ...DEFAULT_SETTINGS, checkProgress: choice });
+      expect(loadSettings(storage).checkProgress).toBe(choice);
+    }
+    storage.setItem('sudoku.settings', JSON.stringify({ checkProgress: 'loads' }));
+    expect(loadSettings(storage).checkProgress).toBe('whether');
+  });
+
+  it('check progress keeps the choice of the 8.10.0 checkbox', () => {
+    const storage = memoryStorage();
+    storage.setItem('sudoku.settings', JSON.stringify({ showMistakes: true }));
+    expect(loadSettings(storage).checkProgress).toBe('mistakes');
+    storage.setItem('sudoku.settings', JSON.stringify({ showMistakes: false }));
+    expect(loadSettings(storage).checkProgress).toBe('whether');
   });
 
   it('take the defaults when unreadable', () => {

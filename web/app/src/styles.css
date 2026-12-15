@@ -688,10 +688,15 @@ button.danger {
 
 .modal label.row {
   display: flex;
+  flex-wrap: wrap; /* a long choice goes under its label on a narrow screen */
   justify-content: space-between;
   align-items: center;
   gap: 8px;
   margin: 8px 0;
+}
+
+.modal label.row select {
+  max-width: 100%;
 }
 
 .modal label.check {

@@ -3,7 +3,7 @@ title: Sudoku Changelog
 author: Gustavo L. Cavallin
 co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
 created: 2026-11-05
-covers: 1.0 (2006-07-13) to 8.13.0 (2026-12-23)
+covers: 1.0 (2006-07-13) to 8.13.1 (2026-12-23)
 sources: _Zips version archives, VERSION constants and code comments
 ---
 
@@ -21,6 +21,12 @@ See [docs/CHANGELOG-NOTES.md](docs/CHANGELOG-NOTES.md) for sources, method
 and judgement calls.
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
+
+## [8.13.1] - 2026-12-23
+A fix for opening finished games in the browser version. The desktop game is unchanged.
+
+### Fixed
+- A game with every cell filled in opened locked, as if its solution had been shown, whether it was right or not: mistakes in it could not be corrected, and Check progress said "The game is solved.". Now it is compared with the solution. A right one opens as solved, can still be edited, offers the next puzzle, and is not celebrated again; one with mistakes can be checked, corrected and solved. A full board file that breaks the rules says so on Check progress.
 
 ## [8.13.0] - 2026-12-23
 A Congratulations dialog, shown once per puzzle, and separate Open game and Save game dialogs that remember which saved game you are playing, in the browser version. The desktop game is unchanged.

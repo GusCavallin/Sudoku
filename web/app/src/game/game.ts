@@ -378,8 +378,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const found = { ...state, solution: action.solution.cells };
       // The last number may have gone in before the solution was found.
       if (state.solvedUnchecked) return announceSolved(found);
-      // A solved game brought back from last time was celebrated then (8.12.0 and before did
-      // not keep that).
+      // A solved game opened, or brought back from last time, was celebrated when it was solved
+      // (saved games, and 8.12.0 and before, do not keep that).
       return solvedByYou(found) ? { ...found, celebrated: true } : found;
     }
 
@@ -465,8 +465,6 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         notes: action.notes,
         pencil: state.pencil,
         saved: { cells: action.puzzle.cells.slice(), values: action.values.slice(), notes: action.notes },
-        // A full board is a solved one, as the desktop game takes it.
-        solutionShown: emptyCells(action.values) === 0,
         keptAs: action.keptAs ?? null,
         status: action.status,
       };

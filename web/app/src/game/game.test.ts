@@ -264,6 +264,31 @@ describe('undo and redo', () => {
   });
 });
 
+describe('opening a full game', () => {
+  const solutionFound = { type: 'solutionFound', name: 'Test', solution: { solved: true, complexity: 'Easy', cells: solution, millis: 0 } } as const;
+  const opened = (values: number[]) => play(initialState, { type: 'loaded', puzzle, values, notes: emptyNotes(16), status: '' }, solutionFound);
+
+  it('takes a right one as solved, still editable, without celebrating it again', () => {
+    const s = opened(solution);
+    expect(solvedByYou(s)).toBe(true);
+    expect(isEditable(s, 1)).toBe(true);
+    const again = play(s, { type: 'select', index: 1 }, { type: 'erase' }, { type: 'input', digit: solution[1] });
+    expect(solvedByYou(again)).toBe(true);
+    expect(again.celebrations).toBe(0);
+  });
+
+  it('leaves one with mistakes to be checked, corrected and celebrated', () => {
+    const s = opened(solution.map((v, i) => (i === 1 ? 3 : v)));
+    expect(solvedByYou(s)).toBe(false);
+    const checked = play(s, { type: 'check' });
+    expect(checked.status).toBe('Mistakes are highlighted. You have 1 to go!');
+    expect([...checked.mistakes]).toEqual([1]);
+    const fixed = play(checked, { type: 'select', index: 1 }, { type: 'input', digit: solution[1] });
+    expect(solvedByYou(fixed)).toBe(true);
+    expect(fixed.celebrations).toBe(1);
+  });
+});
+
 describe('the name in My games', () => {
   const kept = () => play(started(), { type: 'keptAs', name: 'Sunday' });
 

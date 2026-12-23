@@ -27,7 +27,7 @@ mvn clean package
 ```
 
 ```bash
-java -jar swing/target/sudoku-8.13.0.jar
+java -jar swing/target/sudoku-8.13.1.jar
 ```
 
 On Windows, after building once, you can also double-click `Sudoku.bat`. It starts the
@@ -169,7 +169,7 @@ served from a subfolder, as GitHub Pages does (`BASE_PATH=/Sudoku/ npm run build
 Every push to `main` and every pull request is built and tested by GitHub Actions
 ([`.github/workflows/build.yml`](.github/workflows/build.yml)). Pushing a release tag
 publishes to GitHub Pages; the tag must match the web app's version
-(`git push origin v8.13.0` for 8.13.0).
+(`git push origin v8.13.1` for 8.13.1).
 
 There is also a bare test page for the engine alone: after `mvn clean package`,
 run `jwebserver -d "$PWD/web/target/web" -p 8765` and open <http://localhost:8765>.

@@ -296,7 +296,7 @@ public class Sudoku
     private static final String SAVE_STEP_BY_STEP_SOLUTION = "Save step-by-step solution";
     private static final String ABOUT = "About";
 
-    public static final String VERSION = "8.13.0";
+    public static final String VERSION = "8.13.1";
 //    public static final String VERSION_DATE = "April 6, 2011"; // 6.0
 //    public static final String VERSION_DATE = "November 8, 2014"; // 6.1
 //    public static final String VERSION_DATE = "November 10, 2014"; // 6.5 - Updated solver.
@@ -314,5 +314,6 @@ public class Sudoku
 //    public static final String VERSION_DATE = "December 15, 2026"; // 8.10.0 - The browser version gets undo and redo, confetti and a hidden-mistakes setting; the desktop game is unchanged.
 //    public static final String VERSION_DATE = "December 15, 2026"; // 8.11.0 - The browser version gets a steadier layout and My games with rename and a filter; the desktop game is unchanged.
 //    public static final String VERSION_DATE = "December 15, 2026"; // 8.12.0 - The browser version lets you choose how much Check progress helps, or turn it off; the desktop game is unchanged.
-    public static final String VERSION_DATE = "December 23, 2026"; // 8.13.0 - The browser version congratulates once per puzzle, and has separate Open game and Save game dialogs; the desktop game is unchanged.
+//    public static final String VERSION_DATE = "December 23, 2026"; // 8.13.0 - The browser version congratulates once per puzzle, and has separate Open game and Save game dialogs; the desktop game is unchanged.
+    public static final String VERSION_DATE = "December 23, 2026"; // 8.13.1 - The browser version no longer locks a finished game when it is opened; the desktop game is unchanged.
 }

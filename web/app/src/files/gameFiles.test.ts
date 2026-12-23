@@ -34,9 +34,10 @@ describe('opening files', () => {
     expect(open('My puzzle.xml', xml).puzzle!.name).toBe('My puzzle');
   });
 
-  it('takes a full board as solved', () => {
+  it('leaves it to the solution to say whether a full board is solved', () => {
     const state = open('solved.xml', readFileSync(join(repo, 'core/src/test/resources/sudoku/boards/Sudoku_1_Solved.xml'), 'utf8'));
-    expect(state.solutionShown).toBe(true);
+    expect(state.values).not.toContain(0);
+    expect(state.solutionShown).toBe(false);
   });
 
   it('refuses a file that is neither', () => {

@@ -348,7 +348,8 @@ select:focus-visible {
   border-color: var(--button-bg);
 }
 
-.pad .solved .secondary {
+.pad .solved .secondary,
+.solved-dialog .next .secondary {
   background: var(--bg);
   color: var(--text);
   border-color: var(--thin);
@@ -362,6 +363,13 @@ select:focus-visible {
   height: 100vh;
   pointer-events: none;
   z-index: 1000;
+  /* Undo the browser's own look of a popover. */
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 .confetti[hidden] {
@@ -667,6 +675,38 @@ button.danger {
 .dialog-buttons {
   display: flex;
   justify-content: flex-end;
+}
+
+/* ---- Congratulations ---- */
+
+.modal.solved-dialog {
+  width: min(100vw - 32px, 400px);
+}
+
+.solved-dialog:focus {
+  outline: none; /* it only holds the focus until you choose */
+}
+
+.solved-dialog p {
+  margin: 8px 0 16px;
+  overflow-wrap: anywhere;
+}
+
+.solved-dialog .next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.solved-dialog .next button {
+  flex: 1 1 140px;
+  min-height: 44px;
+}
+
+.solved-dialog .support {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .modal p {

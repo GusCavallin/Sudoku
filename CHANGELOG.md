@@ -22,6 +22,14 @@ and judgement calls.
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Added
+- When a puzzle is solved, a Congratulations dialog opens over the board along with the confetti, with New random puzzle and New puzzle… buttons and a small link to support the game on Ko-fi. Closing it goes back to the finished board. No button has the focus when it opens, so a key pressed right after the last number does not start another puzzle. (Browser version.)
+
+### Changed
+- A puzzle is celebrated only the first time it is solved: undoing and redoing the last number, or erasing and typing it again, does not bring the confetti back, also after the page is opened again. Restart game lets it be celebrated again. (Browser version.)
+
 ## [8.12.0] - 2026-12-15
 Choose how much Check progress helps, from showing the mistakes to no checking at all, in the browser version. The desktop game is unchanged.
 

@@ -6,6 +6,7 @@ import { Confetti } from './components/Confetti';
 import { GameActions, gameMenuItems } from './components/GameActions';
 import { Menu } from './components/Menu';
 import { SettingsDialog } from './components/SettingsDialog';
+import { SolvedDialog } from './components/SolvedDialog';
 import { MyGames } from './components/MyGames';
 import { Grid } from './components/Grid';
 import { NewPuzzleDialog } from './components/NewPuzzle';
@@ -69,6 +70,13 @@ export function App() {
     () => setChoice({ box: settings.box, difficulty: settings.difficulty }),
     [settings.box.width, settings.box.height, settings.difficulty],
   );
+  // The last celebration whose dialog was closed.
+  const [congratulated, setCongratulated] = useState(0);
+  const congratulating = state.celebrations > congratulated;
+  // Another puzzle starts the count over.
+  useEffect(() => {
+    if (state.celebrations === 0) setCongratulated(0);
+  }, [state.celebrations]);
   const [question, setQuestion] = useState<Question | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const generation = useRef(0);
@@ -439,6 +447,20 @@ export function App() {
         onDelete={forgetGame}
         onClose={() => setShowGames(false)}
       />
+      <SolvedDialog
+        open={congratulating}
+        name={state.puzzle?.name ?? ''}
+        canGenerate={canGenerate}
+        onRandom={() => {
+          setCongratulated(state.celebrations);
+          newGame({ seed: null, ...choice });
+        }}
+        onNewPuzzle={() => {
+          setCongratulated(state.celebrations);
+          setShowNewPuzzle(true);
+        }}
+        onClose={() => setCongratulated(state.celebrations)}
+      />
       <NewPuzzleDialog
         key={JSON.stringify(choice)}
         open={showNewPuzzle}
@@ -451,6 +473,7 @@ export function App() {
       <SettingsDialog open={showSettings} settings={settings} onChange={changeSettings} onClose={() => setShowSettings(false)} />
       <AboutDialog open={showAbout} engine={engineName} onClose={() => setShowAbout(false)} />
       <ConfirmDialog question={question} />
+      {/* After the dialogs, so it opens after the congratulations and falls in front of them. */}
       <Confetti fire={state.celebrations} />
     </main>
   );

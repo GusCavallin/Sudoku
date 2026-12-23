@@ -41,13 +41,15 @@ export function CloseButton({ dialog }: { dialog: RefObject<HTMLDialogElement | 
 
 /**
  * A modal dialog (the browser's own <dialog>): it keeps focus inside, closes with Escape, and
- * hides the page from screen readers while open. It opens over the middle of the board.
+ * hides the page from screen readers while open. It opens over the middle of the board, with
+ * the focus on its first control, or with focusDialog on the dialog itself.
  */
-export function Modal({ open, title, onClose, className, children }: {
+export function Modal({ open, title, onClose, className, focusDialog = false, children }: {
   open: boolean;
   title: string;
   onClose: () => void;
   className?: string;
+  focusDialog?: boolean;
   children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -56,13 +58,17 @@ export function Modal({ open, title, onClose, className, children }: {
   useEffect(() => {
     const element = dialog.current;
     if (!element) return;
-    if (open && !element.open) element.showModal();
-    else if (!open && element.open) element.close();
-  }, [open]);
+    if (open && !element.open) {
+      element.showModal();
+      if (focusDialog) element.focus();
+    } else if (!open && element.open) {
+      element.close();
+    }
+  }, [open, focusDialog]);
   useOverBoard(dialog, open);
 
   return (
-    <dialog ref={dialog} className={`modal ${className ?? ''}`} aria-labelledby={titleId} onClose={onClose}>
+    <dialog ref={dialog} className={`modal ${className ?? ''}`} aria-labelledby={titleId} tabIndex={focusDialog ? -1 : undefined} onClose={onClose}>
       <h2 id={titleId}>{title}</h2>
       {children}
       {/* Last, so opening the dialog focuses its first control rather than the ×. */}

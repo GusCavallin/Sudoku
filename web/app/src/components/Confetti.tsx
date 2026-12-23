@@ -40,7 +40,8 @@ function piece(width: number): Piece {
 
 /**
  * Confetti falling over the whole page, each time `fire` goes up (0 is none). No sound; it
- * lets clicks through, and people who ask for less motion are spared it.
+ * lets clicks through, and people who ask for less motion are spared it. It is a popover, to
+ * fall in front of a dialog that is already open.
  */
 export function Confetti({ fire }: { fire: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -64,6 +65,7 @@ export function Confetti({ fire }: { fire: number }) {
     resize();
     window.addEventListener('resize', resize);
     element.hidden = false;
+    element.showPopover?.();
 
     // About as many pieces as the screen is wide, coming in over the first second or so.
     const total = Math.min(260, Math.max(120, Math.round(width / 5)));
@@ -109,11 +111,12 @@ export function Confetti({ fire }: { fire: number }) {
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', resize);
       context.clearRect(0, 0, width, height);
+      element.hidePopover?.();
       element.hidden = true;
     };
     frame = requestAnimationFrame(draw);
     return stop;
   }, [fire]);
 
-  return <canvas ref={canvas} className="confetti" aria-hidden="true" hidden />;
+  return <canvas ref={canvas} className="confetti" aria-hidden="true" popover="manual" hidden />;
 }

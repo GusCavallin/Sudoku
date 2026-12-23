@@ -31,7 +31,7 @@ export interface GameState {
    * The game in progress, kept when Restart or Show solution replaces it, for Resume game
    * (as the desktop game backs it up).
    */
-  backup: Progress | null;
+  backup: Backup | null;
   /**
    * The game as it was last generated, opened or saved, to tell whether there are unsaved
    * changes (as the desktop game's 8.6.1 does). Null when unknown: then there are.
@@ -42,8 +42,10 @@ export interface GameState {
   /** Your moves, last one last, for Undo; and the ones undone, for Redo. */
   undo: Move[];
   redo: Move[];
-  /** Goes up each time you solve the puzzle, to set off the confetti. */
+  /** Goes up when a puzzle is celebrated, to set off the confetti and its dialog. */
   celebrations: number;
+  /** This puzzle was celebrated already: only Restart game lets it be celebrated again. */
+  celebrated: boolean;
   /** The last number went in before the engine had found the solution: the solution tells. */
   solvedUnchecked: boolean;
   status: string;
@@ -65,6 +67,12 @@ export interface Progress {
   notes: number[][];
 }
 
+/** The game Resume game brings back. */
+export interface Backup extends Progress {
+  /** Missing in snapshots kept before it was added. */
+  celebrated?: boolean;
+}
+
 /** The givens, entries and notes: what "unsaved changes" compares. */
 export interface Baseline extends Progress {
   cells: number[];
@@ -75,9 +83,11 @@ export interface Snapshot extends Progress {
   puzzle: Puzzle;
   /** Missing in snapshots kept before it was added. */
   saved?: Baseline | null;
-  backup: Progress | null;
+  backup: Backup | null;
   solutionShown: boolean;
   pencil: boolean;
+  /** Missing in snapshots kept before it was added. */
+  celebrated?: boolean;
 }
 
 export type GameAction =
@@ -127,6 +137,7 @@ export const initialState: GameState = {
   undo: [],
   redo: [],
   celebrations: 0,
+  celebrated: false,
   solvedUnchecked: false,
   status: 'Welcome to Sudoku!',
 };
@@ -144,8 +155,8 @@ export function isEditable(state: GameState, index: number | null): index is num
   return index !== null && state.puzzle !== null && !isGiven(state, index) && !state.solutionShown;
 }
 
-function progress(state: GameState): Progress {
-  return { values: state.values.slice(), notes: state.notes };
+function progress(state: GameState): Backup {
+  return { values: state.values.slice(), notes: state.notes, celebrated: state.celebrated };
 }
 
 /**
@@ -199,8 +210,8 @@ function hasNotes(notes: number[][]): boolean {
 /** What the browser keeps of the game on screen. */
 export function snapshot(state: GameState): Snapshot | null {
   if (!state.puzzle) return null;
-  const { puzzle, values, notes, backup, solutionShown, pencil, saved } = state;
-  return { puzzle, values, notes, backup, solutionShown, pencil, saved };
+  const { puzzle, values, notes, backup, solutionShown, pencil, saved, celebrated } = state;
+  return { puzzle, values, notes, backup, solutionShown, pencil, saved, celebrated };
 }
 
 function baseline(state: GameState): Baseline {
@@ -239,11 +250,19 @@ const CONGRATULATIONS = 'Congratulations! You have solved the game!';
 
 /**
  * After the last number goes in: the status line says so at once, without Check progress,
- * and the confetti falls. With the solution not found yet, it waits for the solution.
+ * and the first time, it is celebrated. With the solution not found yet, it waits for the
+ * solution.
  */
 function announceSolved(state: GameState): GameState {
   if (solvedByYou(state)) {
-    return { ...state, mistakes: new Set(), solvedUnchecked: false, celebrations: state.celebrations + 1, status: CONGRATULATIONS };
+    return {
+      ...state,
+      mistakes: new Set(),
+      solvedUnchecked: false,
+      celebrations: state.celebrated ? state.celebrations : state.celebrations + 1,
+      celebrated: true,
+      status: CONGRATULATIONS,
+    };
   }
   const waiting = state.solution === null && hasGivens(state) && emptyCells(state.values) === 0;
   return state.solvedUnchecked === waiting ? state : { ...state, solvedUnchecked: waiting };
@@ -346,16 +365,18 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'failed':
       return { ...state, busy: false, status: action.message };
 
-    case 'solutionFound':
+    case 'solutionFound': {
       // Ignore a solution that arrives for a puzzle no longer on screen.
       if (state.puzzle?.name !== action.name || !action.solution.solved) {
         return state;
       }
-      // The last number may have gone in before the solution was found. (A solved game
-      // brought back from last time is not celebrated again.)
-      return state.solvedUnchecked
-        ? announceSolved({ ...state, solution: action.solution.cells })
-        : { ...state, solution: action.solution.cells };
+      const found = { ...state, solution: action.solution.cells };
+      // The last number may have gone in before the solution was found.
+      if (state.solvedUnchecked) return announceSolved(found);
+      // A solved game brought back from last time was celebrated then (8.12.0 and before did
+      // not keep that).
+      return solvedByYou(found) ? { ...found, celebrated: true } : found;
+    }
 
     case 'status':
       return { ...state, status: action.status };
@@ -373,6 +394,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         undo: [],
         redo: [],
         solutionShown: false,
+        celebrated: state.backup!.celebrated ?? false,
         status: `The game in progress is shown. Empty cells: ${emptyCells(state.backup!.values)}`,
       };
 
@@ -388,6 +410,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         undo: [],
         redo: [],
         backup: null,
+        celebrated: false,
         status: `The initial board has been set. Empty cells: ${emptyCells(state.values)}`,
       };
 
@@ -402,11 +425,12 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         undo: [],
         redo: [],
         backup: null,
+        celebrated: false,
         status: 'The initial board has been cleared.',
       };
 
     case 'restored': {
-      const { puzzle, values, notes, backup, solutionShown, pencil, saved } = action.snapshot;
+      const { puzzle, values, notes, backup, solutionShown, pencil, saved, celebrated } = action.snapshot;
       return {
         ...initialState,
         puzzle,
@@ -416,6 +440,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         saved: saved ?? null,
         solutionShown,
         pencil,
+        celebrated: celebrated ?? false,
         status: `'${puzzle.name}' is back where you left it. Empty cells: ${emptyCells(values)}`,
       };
     }
@@ -495,6 +520,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         undo: [],
         redo: [],
         solutionShown: false,
+        celebrated: false, // solved again from the start, it is celebrated again
         status: `Game restarted. Empty cells: ${emptyCells(state.puzzle.cells)}`,
       };
   }

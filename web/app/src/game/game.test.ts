@@ -253,13 +253,62 @@ describe('undo and redo', () => {
     expect(canUndo(play(typed, { type: 'generated', puzzle }))).toBe(false);
   });
 
-  it('celebrate a redone last number again, and an undone one no longer counts as solved', () => {
+  it('do not celebrate a redone last number again, and an undone one no longer counts as solved', () => {
     const solved = fillIn(started());
     const undone = play(solved, { type: 'undo' });
     expect(solvedByYou(undone)).toBe(false);
     const redone = play(undone, { type: 'redo' });
     expect(solvedByYou(redone)).toBe(true);
-    expect(redone.celebrations).toBe(solved.celebrations + 1);
+    expect(redone.status).toBe('Congratulations! You have solved the game!');
+    expect(redone.celebrations).toBe(solved.celebrations);
+  });
+});
+
+describe('a puzzle is celebrated once', () => {
+  const solutionFound = { type: 'solutionFound', name: 'Test', solution: { solved: true, complexity: 'Easy', cells: solution, millis: 0 } } as const;
+  /** Takes out the number at 14 (yours) and types it again. */
+  const again = (s: GameState) => play(s, { type: 'select', index: 14 }, { type: 'erase' }, { type: 'input', digit: solution[14] });
+
+  it('not again when a number is erased and typed again', () => {
+    const s = again(fillIn(started()));
+    expect(solvedByYou(s)).toBe(true);
+    expect(s.celebrations).toBe(1);
+  });
+
+  it('again when it is solved from the start after Restart game', () => {
+    const s = fillIn(play(fillIn(started()), { type: 'restart' }));
+    expect(solvedByYou(s)).toBe(true);
+    expect(s.celebrations).toBe(2);
+  });
+
+  it('not again when Resume game brings the solved game back', () => {
+    const solved = fillIn(started());
+    expect(again(play(solved, { type: 'restart' }, { type: 'resume' })).celebrations).toBe(1);
+    const unsolved = play(solved, { type: 'undo' }, { type: 'showSolution' }, { type: 'restart' }, { type: 'resume' }, { type: 'select', index: solved.undo.at(-1)!.index });
+    const s = play(unsolved, { type: 'input', digit: solution[unsolved.selected!] });
+    expect(solvedByYou(s)).toBe(true);
+    expect(s.celebrations).toBe(1);
+  });
+
+  it('not again after the page is opened again, solved or with a number taken out', () => {
+    const solved = fillIn(started());
+    for (const left of [solved, play(solved, { type: 'undo' })]) {
+      const kept = JSON.parse(JSON.stringify(snapshot(left)));
+      const s = again(fillIn(play(initialState, { type: 'restored', snapshot: kept }, solutionFound)));
+      expect(solvedByYou(s)).toBe(true);
+      expect(s.celebrations).toBe(0);
+    }
+  });
+
+  it('not again for a solved game kept by a version that did not remember it', () => {
+    const { celebrated: _, ...kept } = snapshot(fillIn(started()))!;
+    expect(again(play(initialState, { type: 'restored', snapshot: kept }, solutionFound)).celebrations).toBe(0);
+  });
+
+  it('for each new puzzle', () => {
+    const next = play(fillIn(started()), { type: 'generated', puzzle }, solutionFound);
+    expect(next.celebrations).toBe(0);
+    expect(fillIn(next).celebrations).toBe(1);
   });
 });
 

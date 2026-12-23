@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canClearInitial, canRedo, canResume, canUndo, canSetInitial, gameReducer, hasGivens, hasUnsavedChanges, initialState, isEditable, snapshot, solvedByYou, toggleNote, typeDigit, visibleNotes } from './game';
+import { canClearInitial, canRedo, canResume, canUndo, canSetInitial, emptyNotes, gameReducer, hasGivens, hasUnsavedChanges, initialState, isEditable, snapshot, solvedByYou, toggleNote, typeDigit, visibleNotes } from './game';
 import type { GameState } from './game';
 import type { Puzzle } from '../engine/types';
 
@@ -261,6 +261,32 @@ describe('undo and redo', () => {
     expect(solvedByYou(redone)).toBe(true);
     expect(redone.status).toBe('Congratulations! You have solved the game!');
     expect(redone.celebrations).toBe(solved.celebrations);
+  });
+});
+
+describe('the name in My games', () => {
+  const kept = () => play(started(), { type: 'keptAs', name: 'Sunday' });
+
+  it('stays with the game as you play, restart and resume it', () => {
+    const s = play(kept(), { type: 'select', index: 1 }, { type: 'input', digit: 2 }, { type: 'restart' }, { type: 'resume' });
+    expect(s.keptAs).toBe('Sunday');
+  });
+
+  it('comes from the saved game that was opened, not from a file', () => {
+    const loaded = { type: 'loaded', puzzle, values: puzzle.cells, notes: emptyNotes(16), status: '' } as const;
+    expect(play(started(), { ...loaded, keptAs: 'Sunday' }).keptAs).toBe('Sunday');
+    expect(play(kept(), loaded).keptAs).toBeNull();
+  });
+
+  it('is forgotten with a new puzzle', () => {
+    expect(play(kept(), { type: 'generated', puzzle }).keptAs).toBeNull();
+  });
+
+  it('comes back with the game from last time, if it was remembered', () => {
+    const last = JSON.parse(JSON.stringify(snapshot(kept())));
+    expect(play(initialState, { type: 'restored', snapshot: last }).keptAs).toBe('Sunday');
+    delete last.keptAs;
+    expect(play(initialState, { type: 'restored', snapshot: last }).keptAs).toBeNull();
   });
 });
 

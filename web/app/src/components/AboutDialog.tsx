@@ -1,3 +1,4 @@
+import { KofiLink } from './KofiLink';
 import { Modal } from './Modal';
 
 /** The desktop game's Help > About, with links to the project. */
@@ -24,7 +25,7 @@ export function AboutDialog({ open, engine, onClose }: { open: boolean; engine: 
       <p>
         <a href="https://github.com/GusCavallin/Sudoku" target="_blank" rel="noopener noreferrer">Source code on GitHub</a>
         {' · '}
-        <a href="https://ko-fi.com/gustavocavallin" target="_blank" rel="noopener noreferrer">Support it on Ko-fi ❤️</a>
+        <KofiLink>Support it on</KofiLink>
       </p>
       <form method="dialog" className="dialog-buttons">
         <button type="submit">Close</button>

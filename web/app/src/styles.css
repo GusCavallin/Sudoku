@@ -587,7 +587,7 @@ select:focus-visible {
   border-top: 1px solid var(--thin);
 }
 
-.game-list .game-open {
+.game-list .game-pick {
   grid-row: 1 / span 2;
   grid-column: 1;
   display: grid;
@@ -600,7 +600,8 @@ select:focus-visible {
   color: var(--text);
 }
 
-.game-list .game-open:hover {
+.game-list .game-pick:hover,
+.game-list .game-pick[aria-pressed='true'] {
   background: var(--surface);
 }
 
@@ -629,10 +630,14 @@ select:focus-visible {
   overflow-wrap: anywhere;
 }
 
-.game-list time {
+.game-list .saved-at {
   grid-row: 2;
   color: var(--muted);
   font-size: 13px;
+}
+
+.game-list .playing-now {
+  color: var(--entry);
 }
 
 .game-list .game-buttons {
@@ -675,6 +680,41 @@ button.danger {
 .dialog-buttons {
   display: flex;
   justify-content: flex-end;
+}
+
+/* ---- The Ko-fi link's heart: two soft beats and a rest ---- */
+
+.kofi-name {
+  white-space: nowrap; /* the heart stays beside the name */
+}
+
+.kofi .heart {
+  display: inline-block; /* so it can grow */
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A few beats when its dialog opens, then only while pointed at. */
+  .kofi .heart {
+    animation: heartbeat 1.5s ease-in-out 1s 4;
+  }
+
+  .kofi:hover .heart,
+  .kofi:focus-visible .heart {
+    animation: heartbeat-again 1.5s ease-in-out infinite;
+  }
+}
+
+@keyframes heartbeat {
+  0%, 40%, 100% { transform: scale(1); }
+  10%, 30% { transform: scale(1.2); }
+  20% { transform: scale(1.05); }
+}
+
+/* The same, under another name so that pointing at it starts it over. */
+@keyframes heartbeat-again {
+  0%, 40%, 100% { transform: scale(1); }
+  10%, 30% { transform: scale(1.2); }
+  20% { transform: scale(1.05); }
 }
 
 /* ---- Congratulations ---- */

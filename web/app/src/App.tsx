@@ -7,7 +7,7 @@ import { GameActions, gameMenuItems } from './components/GameActions';
 import { Menu } from './components/Menu';
 import { SettingsDialog } from './components/SettingsDialog';
 import { SolvedDialog } from './components/SolvedDialog';
-import { MyGames } from './components/MyGames';
+import { OpenMyGames, SaveMyGame } from './components/MyGames';
 import { Grid } from './components/Grid';
 import { NewPuzzleDialog } from './components/NewPuzzle';
 import type { PuzzleRequest } from './components/NewPuzzle';
@@ -58,7 +58,8 @@ export function App() {
   const storage = useMemo(browserStorage, []);
   const [state, dispatch] = useReducer(gameReducer, storage, restoredState);
   const [games, setGames] = useState(() => (storage ? listGames(storage) : []));
-  const [showGames, setShowGames] = useState(false);
+  const [showOpen, setShowOpen] = useState(false);
+  const [showSave, setShowSave] = useState(false);
   const [settings, setSettings] = useState(() => loadSettings(storage));
   const [showSettings, setShowSettings] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
@@ -192,9 +193,9 @@ export function App() {
   );
 
   const openXml = useCallback(
-    async (fileName: string, xml: string, what: string) => {
+    async (fileName: string, xml: string, what: string, keptAs?: string) => {
       try {
-        const action = loadFile(fileName, xml);
+        const action = { ...loadFile(fileName, xml), keptAs };
         generation.current++; // a puzzle still being generated no longer replaces this one
         dispatch(action);
         await solveInBackground(action.puzzle);
@@ -268,17 +269,18 @@ export function App() {
     try {
       setGames(saveGame(storage!, name, writeGame(toGameFile(state))));
       dispatch({ type: 'markSaved' });
+      dispatch({ type: 'keptAs', name });
       dispatch({ type: 'status', status: `'${name}' saved in this browser.` });
-      setShowGames(false);
+      setShowSave(false);
     } catch (e) {
       dispatch({ type: 'status', status: `The game could not be saved in this browser: ${(e as Error).message}` });
     }
   };
 
   const openKept = async (game: SavedGame) => {
-    setShowGames(false);
+    setShowOpen(false);
     if (!(await confirmed(settings.confirm.newGame, 'open another game'))) return;
-    openXml(`${game.name}.gxml`, game.gxml, `The saved game '${game.name}'`);
+    openXml(`${game.name}.gxml`, game.gxml, `The saved game '${game.name}'`, game.name);
   };
 
   /** Renames a kept game; false (nothing changed) when another game has that name. */
@@ -287,6 +289,7 @@ export function App() {
       const renamed = renameGame(storage!, from, to);
       if (!renamed) return false;
       setGames(renamed);
+      if (state.keptAs === from) dispatch({ type: 'keptAs', name: to });
       dispatch({ type: 'status', status: `'${from}' renamed to '${to}'.` });
       return true;
     } catch (e) {
@@ -298,6 +301,7 @@ export function App() {
   const forgetGame = (name: string) => {
     try {
       setGames(deleteGame(storage!, name));
+      if (state.keptAs === name) dispatch({ type: 'keptAs', name: null });
       dispatch({ type: 'status', status: `'${name}' deleted from this browser.` });
     } catch (e) {
       dispatch({ type: 'status', status: `'${name}' could not be deleted: ${(e as Error).message}` });
@@ -366,6 +370,20 @@ export function App() {
 
   const solved = solvedByYou(state);
   const canSave = state.puzzle !== null && !state.busy;
+  const playing = games.some((g) => g.name === state.keptAs) ? state.keptAs : null;
+
+  // Ctrl+S (Cmd+S on a Mac): Save game, instead of the browser saving the web page.
+  useEffect(() => {
+    if (!storage) return;
+    const listener = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || event.key.toLowerCase() !== 's') return;
+      event.preventDefault();
+      if (canSave && !document.querySelector('dialog[open]')) setShowSave(true);
+    };
+    window.addEventListener('keydown', listener);
+    return () => window.removeEventListener('keydown', listener);
+  }, [storage, canSave]);
+
   const canGenerate = !state.busy && engine !== null;
   const choiceSize = choice.box.width * choice.box.height;
   const engineName = kind && (kind === 'wasm' ? 'WebAssembly' : 'JavaScript');
@@ -381,8 +399,11 @@ export function App() {
               { label: 'New random puzzle', title: `A random ${choiceSize}×${choiceSize} ${DIFFICULTY_NAMES[choice.difficulty]} puzzle (New puzzle… changes the size and difficulty)`, onSelect: () => newGame({ seed: null, ...choice }), disabled: !canGenerate },
               { label: 'New puzzle…', title: 'Choose the size, the difficulty and a seed', onSelect: () => setShowNewPuzzle(true), disabled: !canGenerate },
               { label: 'Empty board', title: `An empty ${choiceSize}×${choiceSize} board, to type in a puzzle from elsewhere`, onSelect: () => emptyBoard(choice.box), disabled: state.busy },
-              ...(storage ? [{ label: 'My games…', title: 'Games kept in this browser', onSelect: () => setShowGames(true), disabled: state.busy, separatorBefore: true }] : []),
-              { label: 'Open from a file…', title: 'Open a board (.xml) or game (.gxml), also from the desktop game', onSelect: chooseFile, disabled: state.busy, separatorBefore: !storage },
+              ...(storage ? [
+                { label: 'Open game…', title: 'Open, rename or delete a game kept in this browser', onSelect: () => setShowOpen(true), disabled: state.busy, separatorBefore: true },
+                { label: 'Save game…', title: 'Keep the game on screen in this browser (Ctrl+S)', onSelect: () => setShowSave(true), disabled: !canSave },
+              ] : []),
+              { label: 'Open from a file…', title: 'Open a board (.xml) or game (.gxml), also from the desktop game', onSelect: chooseFile, disabled: state.busy, separatorBefore: true },
               { label: 'Save board to a file', title: 'Save the board on screen as a .xml file', onSelect: () => save('board'), disabled: !canSave },
               { label: 'Save game to a file', title: 'Save the game with its entries and notes as a .gxml file', onSelect: () => save('game'), disabled: !canSave },
             ]}
@@ -436,16 +457,22 @@ export function App() {
           if (file) open(file);
         }}
       />
-      <MyGames
-        open={showGames}
+      <SaveMyGame
+        open={showSave}
         games={games}
-        suggestedName={state.puzzle?.name ?? ''}
-        canSave={canSave}
+        playing={playing}
+        puzzleName={state.puzzle?.name ?? ''}
         onSave={keepGame}
+        onClose={() => setShowSave(false)}
+      />
+      <OpenMyGames
+        open={showOpen}
+        games={games}
+        playing={playing}
         onOpen={openKept}
         onRename={renameKept}
         onDelete={forgetGame}
-        onClose={() => setShowGames(false)}
+        onClose={() => setShowOpen(false)}
       />
       <SolvedDialog
         open={congratulating}

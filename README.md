@@ -132,8 +132,8 @@ desktop game. It does what the desktop game does:
   Pencil key, P or Space, or right-click (or press and hold) a cell;
 - check your progress, show the solution, restart and resume;
 - open and save the desktop game's board (`.xml`) and game (`.gxml`) files, both ways;
-- keep games in the browser ("My games"); the game on screen comes back when you
-  return;
+- keep games in the browser (Puzzle ▸ Open game, and Save game or Ctrl+S); the game on
+  screen comes back when you return;
 - settings like `conf/sudoku.config`'s, and the same "ignore current changes?"
   questions, asked only when there are unsaved changes.
 
@@ -141,7 +141,7 @@ It also has a few things the desktop game does not have yet: undo and redo (Ctrl
 Ctrl+Shift+Z or Ctrl+Y, or the Undo and Redo buttons), confetti when you solve a
 puzzle, with buttons for the next one, a choice of how much Check progress helps (show
 the mistakes, only say there are some, or no checking at all), and renaming and finding
-games in My games.
+the games you keep.
 
 Your browser can install it as an app, with its own icon and window ("Install" or "Add
 to Home Screen"). After the first visit it works offline, generating puzzles included,

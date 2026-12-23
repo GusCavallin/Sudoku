@@ -1,3 +1,4 @@
+import { KofiLink } from './KofiLink';
 import { Modal } from './Modal';
 
 /**
@@ -23,7 +24,7 @@ export function SolvedDialog({ open, name, canGenerate, onRandom, onNewPuzzle, o
       </div>
       <p className="support">
         Enjoying the game? You can{' '}
-        <a href="https://ko-fi.com/gustavocavallin" target="_blank" rel="noopener noreferrer">support it on Ko-fi&nbsp;❤️</a>
+        <KofiLink>support it on</KofiLink>
       </p>
     </Modal>
   );

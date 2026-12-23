@@ -46,6 +46,8 @@ export interface GameState {
   celebrations: number;
   /** This puzzle was celebrated already: only Restart game lets it be celebrated again. */
   celebrated: boolean;
+  /** The name in My games this game was opened from or last saved under, to save it there again. */
+  keptAs: string | null;
   /** The last number went in before the engine had found the solution: the solution tells. */
   solvedUnchecked: boolean;
   status: string;
@@ -86,8 +88,9 @@ export interface Snapshot extends Progress {
   backup: Backup | null;
   solutionShown: boolean;
   pencil: boolean;
-  /** Missing in snapshots kept before it was added. */
+  /** Missing in snapshots kept before they were added. */
   celebrated?: boolean;
+  keptAs?: string | null;
 }
 
 export type GameAction =
@@ -99,10 +102,11 @@ export type GameAction =
   | { type: 'status'; status: string }
   | { type: 'resume' }
   | { type: 'markSaved' }
+  | { type: 'keptAs'; name: string | null }
   | { type: 'setInitial'; solution: number[] | null }
   | { type: 'clearInitial' }
   | { type: 'restored'; snapshot: Snapshot }
-  | { type: 'loaded'; puzzle: Puzzle; values: number[]; notes: number[][]; status: string }
+  | { type: 'loaded'; puzzle: Puzzle; values: number[]; notes: number[][]; status: string; keptAs?: string }
   | { type: 'select'; index: number }
   | { type: 'move'; dx: number; dy: number }
   | { type: 'input'; digit: number }
@@ -138,6 +142,7 @@ export const initialState: GameState = {
   redo: [],
   celebrations: 0,
   celebrated: false,
+  keptAs: null,
   solvedUnchecked: false,
   status: 'Welcome to Sudoku!',
 };
@@ -210,8 +215,8 @@ function hasNotes(notes: number[][]): boolean {
 /** What the browser keeps of the game on screen. */
 export function snapshot(state: GameState): Snapshot | null {
   if (!state.puzzle) return null;
-  const { puzzle, values, notes, backup, solutionShown, pencil, saved, celebrated } = state;
-  return { puzzle, values, notes, backup, solutionShown, pencil, saved, celebrated };
+  const { puzzle, values, notes, backup, solutionShown, pencil, saved, celebrated, keptAs } = state;
+  return { puzzle, values, notes, backup, solutionShown, pencil, saved, celebrated, keptAs };
 }
 
 function baseline(state: GameState): Baseline {
@@ -384,6 +389,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'markSaved':
       return state.puzzle ? { ...state, saved: baseline(state) } : state;
 
+    case 'keptAs':
+      return { ...state, keptAs: action.name };
+
     case 'resume':
       if (!canResume(state)) return state;
       return {
@@ -430,7 +438,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       };
 
     case 'restored': {
-      const { puzzle, values, notes, backup, solutionShown, pencil, saved, celebrated } = action.snapshot;
+      const { puzzle, values, notes, backup, solutionShown, pencil, saved, celebrated, keptAs } = action.snapshot;
       return {
         ...initialState,
         puzzle,
@@ -441,6 +449,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         solutionShown,
         pencil,
         celebrated: celebrated ?? false,
+        keptAs: keptAs ?? null,
         status: `'${puzzle.name}' is back where you left it. Empty cells: ${emptyCells(values)}`,
       };
     }
@@ -458,6 +467,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         saved: { cells: action.puzzle.cells.slice(), values: action.values.slice(), notes: action.notes },
         // A full board is a solved one, as the desktop game takes it.
         solutionShown: emptyCells(action.values) === 0,
+        keptAs: action.keptAs ?? null,
         status: action.status,
       };
 

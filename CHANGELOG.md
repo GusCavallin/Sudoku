@@ -26,8 +26,12 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
 ### Added
 - When a puzzle is solved, a Congratulations dialog opens over the board along with the confetti, with New random puzzle and New puzzle… buttons and a small link to support the game on Ko-fi. Closing it goes back to the finished board. No button has the focus when it opens, so a key pressed right after the last number does not start another puzzle. (Browser version.)
+- The heart on the Ko-fi link, there and in About, beats a few times when the dialog opens, and while you point at it. It stays still for people who ask their system for less motion. (Browser version.)
+- The game remembers which saved game you are playing, also after a rename and when the page is opened again. That game is marked "playing now" in the lists, and saving suggests its name. Before, saving always suggested the puzzle's own name, so replacing a game saved under another name meant typing that name again. (Browser version.)
+- Ctrl+S (Cmd+S on a Mac) opens Save game. (Browser version.)
 
 ### Changed
+- My games is now two dialogs in the Puzzle menu. **Open game…** opens, renames and deletes the games kept in the browser. **Save game…** keeps the game on screen there: clicking a game there puts its name in the box, to replace it, and never opens it. Replacing a game other than the one you are playing asks "Really replace?". (Browser version.)
 - A puzzle is celebrated only the first time it is solved: undoing and redoing the last number, or erasing and typing it again, does not bring the confetti back, also after the page is opened again. Restart game lets it be celebrated again. (Browser version.)
 
 ## [8.12.0] - 2026-12-15
